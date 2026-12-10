@@ -40,3 +40,15 @@ Mesure du 10 décembre 2026 en Basse : place 168 / 643 k, marché 232 / 678 k, t
 2. **Trouver la cause.** Appels de rendu (matériaux non fusionnés), triangles (LOD), surcharge de fragments (transparences, pixelRatio).
 3. **Corriger, puis re-mesurer avec la même commande.**
 4. **Consigner** dans DECISIONS.md tout changement de budget.
+
+## Démo procédurale (`npm run demo`, 10 décembre 2026, medium, 1280×720, SwiftShader)
+| Scène | Appels de rendu par vue | Triangles | Programmes | Géométries / textures | Construction |
+|---|---|---|---|---|---|
+| Rue (6 vues) | 41 à 66 | 126k à 153k | 45 | 48 / 35 | 1,6 à 4,1 s |
+| Nature (5 vues) | 47 à 99 | 190k à 215k | 21 | 59 / 17 | ~2,3 s |
+
+- Le comptage inclut les passes de post-traitement.
+- Budgets par vue : 300 appels, 900k triangles, 60 programmes.
+- Test de fuite : 3 cycles `dispose()` + reconstruction, compteurs identiques (48g/35t et 59g/17t) ; il reste 1 géométrie et 8 textures après `dispose()`, celles du post-traitement de l'`Engine`.
+- La durée de construction (2 à 4 s sous SwiftShader, CPU) est à mesurer sur le S24 avant toute intégration en jeu.
+- En *low*, les compteurs sont les mêmes, sauf moins de textures (pas de cartes normales).

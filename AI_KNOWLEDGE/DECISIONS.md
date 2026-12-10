@@ -30,3 +30,38 @@ Format : `## AAAA-MM-JJ — titre`, puis Contexte, Décision, Conséquences. On 
 ## 2026-12-10 — Budgets de rendu dans la CI
 - **Décision.** `tools/studio/budgets.json` : environ 15 % de marge au-dessus des mesures du 10 décembre 2026, en low et medium.
 - **Conséquences.** Une régression d'appels de rendu fait échouer la PR. Augmenter un budget demande une entrée ici.
+
+## 2026-12-10 — Production 3D procédurale dans `src/procgen/`, hors du jeu
+- **Contexte.** Phase 02 : un système de génération réutilisable, sans Blender, compatible three r170 et mobile.
+- **Décision.**
+  - Une bibliothèque indépendante (`WorldBuilder` + 8 générateurs), validée par une démo hors APK (`dist/procgen.html`).
+  - **Aucune intégration au jeu** sans validation de l'auteur.
+  - Lots fusionnés par matériau, plus des instances pour tout élément répété.
+  - Règles artistiques explicites dans chaque générateur.
+- **Conséquences.** Le jeu est inchangé : APK et `smoke` identiques. L'intégration d'un générateur dans une scène sera un chantier à part, sur sa propre branche.
+
+## 2026-12-10 — Pipeline d'assets avec catalogue et empreintes
+- **Décision.**
+  - Tout asset externe passe par `tools/studio/assets/import-asset.mjs` : licence lue à la source, optimisation meshopt, validation, entrée `src/assets/catalog.json` avec sha256.
+  - Licences acceptées : CC0, CC-BY 4.0 (avec attribution), `original`. Licences refusées : SA, NC, ND, commerciales, inconnues.
+  - Pas de Draco ni de KTX2, car leurs décodeurs ne sont pas embarqués.
+  - Au runtime, `AssetLibrary` refuse un id hors catalogue.
+- **Conséquences.** `check:assets` (CI) bloque :
+  - un asset non catalogué ;
+  - une licence refusée ;
+  - un fichier modifié hors pipeline.
+
+## 2026-12-10 — Profil d'asset `procgen` et budgets de la démo
+- **Décision.**
+  - Profil `procgen` : 40 000 triangles, 10 matériaux, textures de 512 px au plus, 3 Mo. Un bâtiment complet utilise un matériau par type de surface.
+  - Budgets d'une vue de la démo (`demo-shots.cjs`) : 300 appels, 900 000 triangles, 60 programmes, soit l'ordre de grandeur des budgets *medium* du jeu (programmes : ~12 passes de post-traitement incluses).
+- **Conséquences.** Les exports procéduraux pèsent surtout par leurs textures (~40 Ko par carte). Pour l'APK, préférer les générateurs au runtime aux `.glb` exportés.
+
+## 2026-12-10 — Environnement cloud dédié
+- **Décision.**
+  - Environnement personnel « the-absence-of-everything », approuvé par l'auteur : hôtes Poly Haven, ambientCG (+ CDN), Sketchfab (API), Quaternius, `dl.google.com`.
+  - Script d'installation : `npm ci`.
+  - Aucun secret dans l'environnement : le jeton Sketchfab reste à fournir par l'auteur, via le formulaire de secrets.
+- **Conséquences.**
+  - Les fichiers Quaternius (itch.io) restent à importer manuellement (`manual`).
+  - Téléchargements Sketchfab impossibles sans jeton.

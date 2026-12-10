@@ -46,7 +46,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       r.autoReset = true; return s;
     });
     const views = await page.evaluate(() => window.__demo.views);
-    const res = { buildMs: (await page.evaluate(() => window.__demo.stats())).buildMs, views: {} };
+    const st0 = await page.evaluate(() => window.__demo.stats()); const res = { buildMs: Math.round(st0.buildMs), emitters: st0.emitters, views: {} };
     for (const v of views) {
       await page.evaluate((v) => window.__demo.setView(v), v);
       await sleep(1500);
