@@ -11,6 +11,7 @@
 | Android SDK, Gradle | **absents** | l'APK se construit seulement en CI GitHub Actions |
 | Réseau | limité : registres de paquets, Poly Haven, ambientCG, `dl.google.com`, GitHub via proxy | autres sources d'assets indisponibles sans modifier l'environnement (validation de l'auteur) |
 | `gh` (GitHub CLI) | disponible, API REST ; GraphQL indisponible | utiliser `gh api repos/...` (REST) |
+| Paramètres du dépôt GitHub (protection de branche, secrets, règles) | **écriture refusée par le proxy** (HTTP 403) | l'auteur les modifie dans GitHub ; Claude peut seulement les lire et les vérifier |
 | Commandes `/plugin` | **indisponibles** dans le cloud | les plugins (ex. `game-pipeline`) ne s'installent pas ; leur rôle est couvert par `.claude/agents` et `.claude/skills` du dépôt |
 | Disque | quota par session | supprimer `smoke-out/`, `model-out/` et les captures temporaires après usage |
 | Conteneur | éphémère | **tout ce qui compte est commité et poussé**, sinon c'est perdu à la fin de la session |

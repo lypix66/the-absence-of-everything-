@@ -77,6 +77,6 @@ Tous passaient lors de la reconstruction du Chapitre I (voir `docs/07-RAPPORT-FI
 
 ## Risques relevés
 1. **APK signé avec la clé debug.** Suffisant pour l'installation manuelle, insuffisant pour le Play Store (il faudra une clé dans les secrets GitHub, jamais dans le dépôt).
-2. **`main` sans protection**, et chaque push publie l'APK. Corrigé en phase 01, voir PIPELINE.md.
+2. **`main` sans protection**, et chaque push publie l'APK. En phase 01 : garde-fou local, CI obligatoire et procédure d'activation (PIPELINE.md). L'activation sur GitHub revient à l'auteur, car le proxy refuse l'écriture des paramètres.
 3. **Pas de mesure de fluidité sur appareil réel.**
 4. **`tools/shoot.cjs` écrit par défaut dans un chemin propre à une session cloud.** Il faut passer un dossier de sortie en argument.

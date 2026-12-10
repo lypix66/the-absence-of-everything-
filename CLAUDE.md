@@ -23,7 +23,7 @@ node tools/shoot.cjs story <dir>      # partie complète automatisée (longue : 
 Le détail est dans `AI_KNOWLEDGE/PIPELINE.md`. Paramètres de test : `?q=low|medium|high`, `?cp=<point de contrôle>`, `?debug=autostart,skipintro,fast`.
 
 ## Règles non négociables
-1. **Une branche par chantier.** `studio/<chantier>` ou `claude/<sujet>`. Jamais de commit ni de push sur `main` : la branche est protégée sur GitHub, et le hook `.claude/hooks/guard.mjs` refuse.
+1. **Une branche par chantier.** `studio/<chantier>` ou `claude/<sujet>`. Jamais de commit ni de push sur `main` : le hook `.claude/hooks/guard.mjs` refuse, et la protection GitHub doit l'interdire aussi (vérifie avec `gh api repos/lypix66/the-absence-of-everything-/branches/main/protection` ; si elle n'est pas active, rappelle-le à l'auteur).
 2. **Commits réguliers.** Un commit à chaque étape qui passe `npm run check`. Push de la branche de chantier aussi souvent que possible : le conteneur cloud est éphémère, et un travail non poussé est perdu.
 3. **Tests avant fusion.** `npm test` en local, puis CI verte (`checks` et `smoke`) sur la PR. Ajoute les tests ciblés du skill `visual-testing` selon la zone touchée.
 4. **Validation de l'auteur obligatoire** avant toute action destructive ou toute publication :

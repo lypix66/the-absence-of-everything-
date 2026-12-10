@@ -1,0 +1,9 @@
+{
+  "_doc": "Protection de main attendue (API REST PUT /repos/{owner}/{repo}/branches/main/protection). Le proxy des sessions cloud refuse cette écriture : l'auteur l'active dans GitHub (voir AI_KNOWLEDGE/PIPELINE.md). Vérification : gh api repos/lypix66/the-absence-of-everything-/branches/main/protection",
+  "required_status_checks": { "strict": false, "contexts": ["checks", "smoke"] },
+  "enforce_admins": true,
+  "required_pull_request_reviews": { "required_approving_review_count": 0 },
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}

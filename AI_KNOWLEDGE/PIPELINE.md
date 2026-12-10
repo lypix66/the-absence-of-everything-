@@ -15,7 +15,17 @@
 `smoke` et `shoot` exigent Playwright : il est préinstallé dans le cloud et installé à la volée en CI.
 
 ## Branches
-- `main` est **protégée**. Pas de push direct ni de push forcé ; la fusion se fait par pull request, et seulement si les vérifications `checks` et `smoke` sont vertes.
+- `main` doit être **protégée** : pas de push direct ni de push forcé, pas de suppression ; fusion par pull request seulement, avec `checks` et `smoke` verts. La configuration attendue est dans `tools/studio/main-protection.json`.
+  - **L'activation se fait par l'auteur.** Le proxy GitHub des sessions cloud refuse les écritures de paramètres de dépôt, avec ou sans validation.
+  - Depuis le téléphone (github.com dans le navigateur, en mode « site pour ordinateur ») : dépôt, puis **Settings**, **Branches**, **Add branch protection rule** (ou **Add classic branch protection rule**). Remplir :
+    - Branch name pattern : `main` ;
+    - cocher **Require a pull request before merging**, avec « Required approvals » à 0 ;
+    - cocher **Require status checks to pass before merging**, puis chercher et ajouter `checks` et `smoke` ;
+    - cocher **Do not allow bypassing the above settings** ;
+    - laisser décochés « Allow force pushes » et « Allow deletions » ;
+    - **Create**.
+  - Vérifier : `gh api repos/lypix66/the-absence-of-everything-/branches/main/protection`. Lecture autorisée ; une erreur 404 signifie que la protection n'est pas active.
+  - En attendant, et en plus de cette protection, le hook `guard.mjs` et les permissions de `.claude/settings.json` empêchent Claude de committer ou de pousser sur `main`.
 - **Une branche par chantier** : `studio/<phase-ou-chantier>` (ex. `studio/phase-02-ville`), ou `claude/<sujet>` pour les sessions ponctuelles.
 - **Commits réguliers.** Un commit par étape qui compile et passe `npm run check`. Messages à l'impératif, en anglais ou en français, cohérents dans un même chantier.
 - **Fusion = publication.** Chaque push sur `main` publie un APK sur la release `latest`, donc **une fusion exige la validation explicite de l'auteur.**

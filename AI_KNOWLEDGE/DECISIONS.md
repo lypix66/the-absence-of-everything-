@@ -23,7 +23,7 @@ Format : `## AAAA-MM-JJ — titre`, puis Contexte, Décision, Conséquences. On 
   - CLAUDE.md, 9 agents et 11 skills dans le dépôt.
   - Garde-fou `PreToolUse` et permissions.
   - CI `checks` et `smoke` obligatoire.
-  - `main` protégée, fusion seulement par PR validée.
+  - `main` protégée, fusion seulement par PR validée. Activation dans GitHub par l'auteur : le proxy cloud refuse l'écriture de paramètres (vérifié le 10 décembre 2026, HTTP 403).
   - Tags de restauration.
 - **Conséquences.** Plus de commit direct sur main. Chaque chantier se fait sur sa branche avec une PR. L'APK n'est publié qu'après la validation de l'auteur.
 

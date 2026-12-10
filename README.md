@@ -51,7 +51,7 @@ Le dépôt est organisé pour être développé par Claude Code, y compris depui
 - `.claude/agents/` — 9 spécialistes ; `.claude/skills/` — 11 compétences
 - `.claude/settings.json` + `.claude/hooks/guard.mjs` — autonomie pour le développement, garde-fous pour la publication et les secrets
 - CI : `ci.yml` (contrôles + smoke sur chaque branche et PR), `android.yml` (APK sur `main`), `restore-point.yml` (tags de restauration)
-- `main` est protégée : on y arrive par une pull request testée et validée.
+- `main` est réservée aux pull requests testées et validées. La protection GitHub s'active une fois dans les paramètres : voir `AI_KNOWLEDGE/PIPELINE.md`.
 
 ## Documentation
 
