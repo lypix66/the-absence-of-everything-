@@ -39,6 +39,7 @@ Variables : `Q` (qualité), `W`/`H` (résolution).
 
 ## Documentation
 
+- [docs/references/](docs/references/) — **planches de concept de référence** et leur analyse
 - [docs/01-AUDIT.md](docs/01-AUDIT.md) — état initial, choix du moteur, limites
 - [docs/02-DIRECTION-ARTISTIQUE.md](docs/02-DIRECTION-ARTISTIQUE.md) — bible visuelle des six mondes
 - [docs/03-GAME-DESIGN.md](docs/03-GAME-DESIGN.md) — mécaniques, déroulé, écriture

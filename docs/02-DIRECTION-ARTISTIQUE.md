@@ -1,5 +1,7 @@
 # Bible de direction artistique
 
+> **Référence visuelle principale : [docs/references/](references/)** — cinq planches de concept fournies par l'auteur, qui priment sur ce document (Ville du Seuil, compagnon Kai, alignement du regard, palette chaude). Voir [references/README.md](references/README.md) pour leur analyse et le plan d'intégration.
+
 ## Principe directeur
 
 **Chaque monde retire quelque chose.** Le jeu va du plein au vide : couleurs, sons, repères, interface,
