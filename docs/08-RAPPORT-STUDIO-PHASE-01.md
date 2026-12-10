@@ -57,7 +57,7 @@ Aucune scène jouable n'a été modifiée. La reconstruction de la ville n'est p
 |---|---|
 | `npm test` (local) | OK : syntaxe (jeu et 12 scripts), secrets (0), assets (21 licenciés), narration (33 dialogues, 286 répliques, 7 répliques canoniques), build, smoke low |
 | `smoke.cjs --q=medium` (local) | OK : 0 erreur ; place 180/230 appels, marché 274/310, temple 119/135, observatoire 100/120 |
-| CI sur la branche (run 48608795222) | `checks` OK, `smoke` OK (low et medium), artefact de captures produit |
+| CI sur la branche | 1er run (48608795222) : `checks` et `smoke` OK. 2e run : `smoke` en échec sur un dépassement de délai de **capture d'écran** (rendu logiciel lent sur le runner GitHub), sans erreur de jeu. Corrigé : délai de 90 s, nouvel essai, capture manquée signalée comme avertissement. 3e run (48610658417) : `checks` et `smoke` OK, mêmes mesures qu'en local |
 | Contrôles négatifs | réplique canonique modifiée : détectée ; jeton GitHub factice dans une modification : refusé |
 | Garde-fou (19 cas simulés) | push main, push forcé, `--no-verify`, commit sur main, `.env`, secret : refusés ; merge, `rm -rf src`, `reset --hard`, API en écriture : validation demandée ; push de branche, tests, édition normale : autorisés |
 | `model-lab` sur `examples/lanterne.js` | `.glb` de 30 Ko, planche 4 vues correcte, 920 triangles, 3 matériaux |
