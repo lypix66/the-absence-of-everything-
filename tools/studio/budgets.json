@@ -1,0 +1,15 @@
+{
+  "_doc": "Budgets de rendu par vue (renderer.info sur une image, 640x360). Mesurés en décembre 2026 puis arrondis avec ~15 % de marge. Un dépassement fait échouer smoke.cjs. Les modifier exige une justification dans AI_KNOWLEDGE/DECISIONS.md.",
+  "low": {
+    "c-plaza":  { "x": 0,  "y": 10,  "z": 12,  "yaw": 0, "pitch": 0.05, "calls": 215, "tris": 760000 },
+    "c-market": { "x": 0,  "y": 10,  "z": 39,  "yaw": 0, "pitch": 0.02, "calls": 270, "tris": 790000 },
+    "c-temple": { "x": 8,  "y": 10,  "z": 2,   "yaw": -1.5708, "pitch": 0.08, "calls": 135, "tris": 600000 },
+    "c-obs":    { "x": 0,  "y": 17,  "z": -47, "yaw": 0, "pitch": 0.1, "calls": 115, "tris": 600000 }
+  },
+  "medium": {
+    "c-plaza":  { "x": 0,  "y": 10,  "z": 12,  "yaw": 0, "pitch": 0.05, "calls": 230, "tris": 850000 },
+    "c-market": { "x": 0,  "y": 10,  "z": 39,  "yaw": 0, "pitch": 0.02, "calls": 310, "tris": 900000 },
+    "c-temple": { "x": 8,  "y": 10,  "z": 2,   "yaw": -1.5708, "pitch": 0.08, "calls": 135, "tris": 680000 },
+    "c-obs":    { "x": 0,  "y": 17,  "z": -47, "yaw": 0, "pitch": 0.1, "calls": 120, "tris": 680000 }
+  }
+}

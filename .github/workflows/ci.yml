@@ -1,0 +1,63 @@
+# ABSOLUTE STUDIO AI — quality gate. Runs on every working branch and on every
+# pull request to main. Both jobs are required checks for merging into main.
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Syntaxe, secrets, licences, narration
+        run: npm run check
+      - name: Build
+        run: npm run build
+
+  smoke:
+    name: smoke
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright (CI only, not a project dependency)
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Smoke test (low + medium, rendu logiciel)
+        run: |
+          node tools/studio/smoke.cjs --q=low --out=smoke-out
+          node tools/studio/smoke.cjs --q=medium --out=smoke-out
+      - name: Captures et mesures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ github.sha }}
+          path: smoke-out/
+          retention-days: 14

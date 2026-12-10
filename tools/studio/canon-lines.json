@@ -1,0 +1,12 @@
+{
+  "_doc": "Répliques imposées par l'auteur (prompt 02). lint-story.mjs vérifie qu'elles existent mot pour mot dans les dialogues. Ne jamais les reformuler.",
+  "src/worlds/threshold/story.js": [
+    "Tu es réveillé.",
+    "Je pensais que tu ne reviendrais pas.",
+    "C'est étrange... Je sais que tu es là, mais je ne sais pas qui tu es.",
+    "Si mes souvenirs sont fabriqués... est-ce que ce que je ressens est faux ?",
+    "Pourquoi crois-tu qu'il doit exister quelque chose après la mort ?",
+    "La valeur d'une vie ne dépend pas de sa longueur.",
+    "Peut-être que la question n'était pas de savoir ce qui nous attend après la mort... mais ce que nous faisons du temps pendant lequel nous existons."
+  ]
+}

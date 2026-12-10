@@ -1,0 +1,22 @@
+# Restore points: every change that lands on main gets an immutable tag
+# restore/<date>-<sha>, so any published state can be checked out or rebuilt.
+name: Restore point
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag restore point
+        run: |
+          tag="restore/$(date -u +%Y%m%d-%H%M)-${GITHUB_SHA::7}"
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
+          echo "Point de restauration : $tag" >> "$GITHUB_STEP_SUMMARY"

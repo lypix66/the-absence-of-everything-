@@ -1,0 +1,41 @@
+# Pipeline de production
+
+## Commandes
+| Commande | Rôle | Durée (cloud) |
+|---|---|---|
+| `npm ci` | installe three et esbuild | ~5 s |
+| `npm run build` | empaquette `dist/` | ~1 s |
+| `npm run check` | syntaxe et imports, secrets, licences d'assets, narration | ~3 s |
+| `npm run smoke` | navigateur : chargement, erreurs JS et shader, budgets, captures | ~20 s |
+| `npm test` | `check`, puis `build`, puis `smoke` | ~25 s |
+| `npm run model -- <modele.js> --out=<dir>` | modèle procédural vers `.glb` et planche 4 vues | ~10 s |
+| `node tools/shoot.cjs story <dir>` | partie complète automatisée (actes I à VI) | 10 à 25 min |
+| `node tools/touch.cjs`, `node tools/continue.cjs` | tactile, sauvegarde et reprise | ~2 min |
+
+`smoke` et `shoot` exigent Playwright : il est préinstallé dans le cloud et installé à la volée en CI.
+
+## Branches
+- `main` est **protégée**. Pas de push direct ni de push forcé ; la fusion se fait par pull request, et seulement si les vérifications `checks` et `smoke` sont vertes.
+- **Une branche par chantier** : `studio/<phase-ou-chantier>` (ex. `studio/phase-02-ville`), ou `claude/<sujet>` pour les sessions ponctuelles.
+- **Commits réguliers.** Un commit par étape qui compile et passe `npm run check`. Messages à l'impératif, en anglais ou en français, cohérents dans un même chantier.
+- **Fusion = publication.** Chaque push sur `main` publie un APK sur la release `latest`, donc **une fusion exige la validation explicite de l'auteur.**
+
+## Points de restauration
+- À chaque arrivée sur `main`, le workflow `restore-point.yml` crée un tag `restore/<date>-<sha>`.
+- Avant une opération risquée sur une branche : `git tag restore/wip-<sujet>-<date>` en local, ou un commit WIP poussé sur la branche de chantier.
+- Revenir à un état : `git switch -c rescue/<x> restore/<tag>`. On ne réécrit jamais l'historique de `main`.
+
+## CI (`.github/workflows/`)
+| Workflow | Déclencheur | Rôle |
+|---|---|---|
+| `ci.yml` | push sur toute branche sauf main, PR vers main | `checks` (npm ci, check, build), puis `smoke` (Playwright, budgets low et medium, captures en artefact) |
+| `android.yml` | push sur main, manuel | `check`, build, APK Gradle, release `latest` |
+| `restore-point.yml` | push sur main | tag de restauration |
+
+## Garde-fous locaux (Claude Code)
+- `.claude/settings.json` : liste de permissions (développement et tests sans confirmation ; publication et destruction sur demande ; secrets refusés).
+- `.claude/hooks/guard.mjs` : hook `PreToolUse` qui refuse un commit ou un push sur main, un push forcé, `--no-verify`, l'écriture de secrets, un commit contenant un secret, et qui fait demander validation pour une fusion, une release, `reset --hard`, `rm -rf` hors des dossiers de build et les appels API GitHub en écriture.
+
+## Secrets
+- Jamais dans le dépôt. Les clés vont dans les **secrets GitHub** (Settings, Secrets and variables, Actions) ou dans les secrets réseau de l'environnement cloud.
+- `npm run check:secrets` analyse tout le dépôt, en local comme en CI.

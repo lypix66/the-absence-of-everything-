@@ -1,0 +1,42 @@
+# Performance
+
+## Cible
+60 images/s sur Samsung S24 (Snapdragon 8 Gen 3 / Exynos 2400, WebView Chrome). Au minimum 30 images/s stables sur un téléphone d'entrée de gamme en qualité Basse.
+
+**Limite honnête :** l'environnement cloud rend en logiciel (SwiftShader, 1 à 2 images/s). Les images par seconde réelles **ne peuvent pas** y être mesurées. On mesure donc des coûts déterministes (appels de rendu, triangles, nombre de shaders). La fluidité réelle se vérifie sur l'appareil : l'auteur installe l'APK et lit le compteur, qui reste à ajouter (voir STATUS.md).
+
+## Profils (`src/render/Engine.js`, `QUALITY`)
+| Profil | pixelRatio | reflet | bloom | particules | god rays |
+|---|---|---|---|---|---|
+| Basse (défaut tactile) | 0,7 | 0,3 | 0,5 | 0,45 | non |
+| Moyenne | 1,0 | 0,45 | 0,5 | 0,75 | oui |
+| Haute | 1,5 | 0,6 | 1,0 | 1,0 | oui |
+
+Descente automatique : après la phase de chauffe, si la moyenne des images dépasse 1/26 s, on passe de high à medium puis à low.
+
+## Budgets (font échouer la CI)
+Fichier de référence : `tools/studio/budgets.json`, vérifié par `node tools/studio/smoke.cjs --q=low|medium`.
+
+| Vue | Basse : appels / triangles | Moyenne : appels / triangles |
+|---|---|---|
+| Place | ≤ 215 / 760 k | ≤ 230 / 850 k |
+| Marché | ≤ 270 / 790 k | ≤ 310 / 900 k |
+| Temple | ≤ 135 / 600 k | ≤ 135 / 680 k |
+| Observatoire | ≤ 115 / 600 k | ≤ 120 / 680 k |
+
+Mesure du 10 décembre 2026 en Basse : place 168 / 643 k, marché 232 / 678 k, temple 119 / 506 k, observatoire 98 / 507 k.
+
+## Règles
+1. Toute géométrie statique passe par le `Kit` (fusion par matériau). Un élément répété passe par `InstancedMesh`.
+2. Au plus 4 lumières dynamiques (pool réattribué).
+3. Les acteurs sont masqués au-delà de `Inhabitant.cullDistance` : 26 m en Basse, 42 m sinon.
+4. Les détails fins sont sur le calque 1 (hors reflet).
+5. Textures en 512 px, 3 cartes par matériau (diffuse, normale, ARM). Pas de nouvelle texture au-delà de 1024 px.
+6. Pas d'allocation dans `update()` : réutiliser les `Vector3` et `Color` temporaires.
+7. Un nouveau programme de shader coûte une compilation au chargement. Surveiller `programs` dans le rapport de `smoke.cjs` (environ 120 aujourd'hui).
+
+## Méthode de l'Optimization Engineer
+1. **Mesurer avant.** `smoke.cjs` (rapport JSON) et `PERF=1 node tools/shoot.cjs city <dossier>`.
+2. **Trouver la cause.** Appels de rendu (matériaux non fusionnés), triangles (LOD), surcharge de fragments (transparences, pixelRatio).
+3. **Corriger, puis re-mesurer avec la même commande.**
+4. **Consigner** dans DECISIONS.md tout changement de budget.

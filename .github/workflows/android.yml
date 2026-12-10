@@ -18,6 +18,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Quality gate (syntaxe, secrets, licences, narration)
+        run: npm run check
       - run: node tools/build.mjs
       - uses: actions/setup-java@v4
         with:

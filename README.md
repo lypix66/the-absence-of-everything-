@@ -33,6 +33,7 @@ Paramètres d'URL : `?q=low|medium|high` (qualité), `?debug=skipintro`, `?cp=ci
 ## Tests
 
 ```bash
+npm test                                          # contrôles + build + smoke (obligatoire avant tout push)
 DEBUG=autostart,fast node tools/shoot.cjs story   # partie complète du Chapitre I (6 actes)
 node tools/shoot.cjs city      # visite photographique de la ville (+ PERF=1)
 node tools/shoot.cjs flow      # ancien parcours du Monde I (?world=awakening)
@@ -41,6 +42,16 @@ node tools/shoot.cjs audio     # niveaux sonores
 node tools/shoot.cjs perf      # coût de rendu
 ```
 Variables : `Q` (qualité), `W`/`H` (résolution).
+
+## ABSOLUTE STUDIO AI (production assistée par IA)
+
+Le dépôt est organisé pour être développé par Claude Code, y compris depuis un téléphone, dans le cloud :
+- [CLAUDE.md](CLAUDE.md) — règles du studio et orchestration (agent principal)
+- [AI_KNOWLEDGE/](AI_KNOWLEDGE/README.md) — mémoire du projet (architecture, moteur, art, canon, audio, performance, pipeline)
+- `.claude/agents/` — 9 spécialistes ; `.claude/skills/` — 11 compétences
+- `.claude/settings.json` + `.claude/hooks/guard.mjs` — autonomie pour le développement, garde-fous pour la publication et les secrets
+- CI : `ci.yml` (contrôles + smoke sur chaque branche et PR), `android.yml` (APK sur `main`), `restore-point.yml` (tags de restauration)
+- `main` est protégée : on y arrive par une pull request testée et validée.
 
 ## Documentation
 
