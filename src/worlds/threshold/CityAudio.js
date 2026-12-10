@@ -27,7 +27,7 @@ export class CityAudio {
   start() {
     const a = this.a; if (!a.ctx || this.on) return;
     this.on = true;
-    this.sea = a.noiseBed({ type: 'lowpass', freq: 520, q: 0.4, gain: 0.07, lfoRate: 0.09, lfoDepth: 0.8 });
+    this.sea = a.noiseBed({ type: 'lowpass', freq: 520, q: 0.4, gain: 0.11, lfoRate: 0.09, lfoDepth: 0.8 });
     this.wind = a.noiseBed({ type: 'bandpass', freq: 900, q: 0.5, gain: 0.035, lfoRate: 0.05, lfoDepth: 0.7 });
     this.thin = a.noiseBed({ type: 'bandpass', freq: 3200, q: 2.5, gain: 0.02, lfoRate: 0.11, lfoDepth: 0.9 });
     this.crowd = a.noiseBed({ type: 'bandpass', freq: 480, q: 1.4, gain: 0.05, lfoRate: 0.6, lfoDepth: 0.7 });

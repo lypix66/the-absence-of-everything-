@@ -49,6 +49,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await ev(() => window.__game.audio.revelation(74)); await sleep(500); console.log('revelation', JSON.stringify(await rms()));
     await ev(() => window.__game.audio.setSilence(0, 0.2)); await sleep(1500); console.log('silence', JSON.stringify(await rms()));
   }
+  if (scenario === 'cityaudio') {
+    // per-zone loudness of the Threshold (must never be silent), zone weights
+    const rms = () => ev(() => { const a = window.__game.audio; if (!a._an) { a._an = a.ctx.createAnalyser(); a._an.fftSize = 4096; a.limiter.connect(a._an); } const d = new Float32Array(4096); let s = 0; a._an.getFloatTimeDomainData(d); for (const v of d) s += v * v; return Math.sqrt(s / d.length).toFixed(4); });
+    await gsleep(2); await rms();
+    for (const [name, x, y, z] of [['shore', 2, 0.5, 80], ['market', 0, 10, 27], ['plaza', 4, 10, 4], ['garden', -30, 10, 18], ['temple', 36, 12.4, 0], ['lookout', -62, 9, 34], ['bridge', 0, 13, -33], ['observatory', 0, 17, -56]]) {
+      await tp(x, y, z, 0, 0); await gsleep(5);
+      const r = []; for (let i = 0; i < 4; i++) { r.push(Number(await rms())); await sleep(300); }
+      const w = await ev(() => Object.entries(window.__game.world.cityAudio.w).filter(([, v]) => v > 0.2).map(([k, v]) => k + ':' + v.toFixed(2)).join(' '));
+      console.log(name.padEnd(12), 'rms', (r.reduce((a, b) => a + b) / r.length).toFixed(4), 'min', Math.min(...r).toFixed(4), '|', w);
+    }
+    await page.keyboard.down('KeyF'); await gsleep(2); console.log('eyes closed  rms', await rms()); await page.keyboard.up('KeyF');
+  }
   if (scenario === 'title') {
     await sleep(3000); console.log('fps', (await fps()).toFixed(1)); await shot('title');
   }

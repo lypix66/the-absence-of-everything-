@@ -120,7 +120,7 @@ export class Inhabitant {
     head.add(hood);
     if (def.hat) { const hat = new Mesh(colored(new ConeGeometry(0.2, 0.55, 12).translate(0, 0.42, -0.03).rotateX(-0.12), trim), this.partMat); head.add(hat); }
     this.maskMat = maskMaterial(def.hue ?? (def.palette ?? 0) * 0.13 % 1);
-    const mask = new Mesh(new SphereGeometry(0.15 * (s < 0.7 ? 0.9 : 1), 16, 12, 0, Math.PI, 0.25, Math.PI * 0.62).scale(0.95, 1.12, 0.9).translate(0, 0, 0.035), this.maskMat);
+    const mask = new Mesh(new SphereGeometry(0.16 * (s < 0.7 ? 0.9 : 1), 16, 12, 0, Math.PI, 0.25, Math.PI * 0.62).scale(0.95, 1.12, 0.9).translate(0, 0, 0.07), this.maskMat);
     head.add(mask);
     mergeByMaterial(head);
     // sleeves (arms)
