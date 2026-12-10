@@ -1,0 +1,154 @@
+// Reusable, shared materials for every generator. One material per surface
+// family; per-object variation comes from vertex colours or instance colours,
+// so a whole street renders in a handful of draw calls. Materials are patched
+// with the game's shader bus (fog, breathing, time) via patchStandard.
+import {
+  MeshStandardMaterial, TextureLoader, RepeatWrapping, SRGBColorSpace, Color, ShaderMaterial, DoubleSide, AdditiveBlending, BackSide,
+} from 'three';
+import { G, FOG_PARS, NOISE, patchStandard } from '../../render/glsl.js';
+
+import plasterD from '../../assets/textures/plastered_stone_wall_diff.jpg';
+import plasterN from '../../assets/textures/plastered_stone_wall_nor.jpg';
+import plasterA from '../../assets/textures/plastered_stone_wall_arm.jpg';
+import stoneD from '../../assets/textures/large_sandstone_blocks_diff.jpg';
+import stoneN from '../../assets/textures/large_sandstone_blocks_nor.jpg';
+import stoneA from '../../assets/textures/large_sandstone_blocks_arm.jpg';
+import cobbleD from '../../assets/textures/mossy_cobblestone_diff.jpg';
+import cobbleN from '../../assets/textures/mossy_cobblestone_nor.jpg';
+import cobbleA from '../../assets/textures/mossy_cobblestone_arm.jpg';
+import marbleD from '../../assets/textures/marble_tiles_diff.jpg';
+import marbleN from '../../assets/textures/marble_tiles_nor.jpg';
+import marbleA from '../../assets/textures/marble_tiles_arm.jpg';
+import roofD from '../../assets/textures/clay_roof_tiles_02_diff.jpg';
+import roofN from '../../assets/textures/clay_roof_tiles_02_nor.jpg';
+import roofA from '../../assets/textures/clay_roof_tiles_02_arm.jpg';
+import woodD from '../../assets/textures/wood_planks_diff.jpg';
+import woodN from '../../assets/textures/wood_planks_nor.jpg';
+import woodA from '../../assets/textures/wood_planks_arm.jpg';
+import rockD from '../../assets/textures/mossy_rock_diff.jpg';
+import rockN from '../../assets/textures/mossy_rock_nor.jpg';
+import rockA from '../../assets/textures/mossy_rock_arm.jpg';
+
+// Art bible palette (AI_KNOWLEDGE/ART-BIBLE.md)
+export const PALETTE = {
+  night: 0x120a24, deep: 0x1a1440, violet: 0x5b3a8c, violetDark: 0x3a2266, magenta: 0xd43a8a, pink: 0xff7ac0,
+  cyan: 0x40e0ff, turquoise: 0x2ec8b4, gold: 0xffb347, ember: 0xff9a3c, pearl: 0xf4f0ff,
+  // surface tints (multiplied over textures): plaster colours of the city
+  plasterRose: 0xe8b4c4, plasterLilac: 0xc4b0e8, plasterOchre: 0xe8c89a, plasterCream: 0xf2e6d8, plasterTeal: 0x9cd6d0,
+  stoneWarm: 0xd8c0a8, stoneCool: 0xb0a8c8, roofTerracotta: 0xd88a6a, roofViolet: 0x8a6ab0, roofTeal: 0x5aa8a0,
+  woodDark: 0x6a4a3a, bronze: 0x8a6a3e,
+};
+
+const TEX = {
+  plaster: [plasterD, plasterN, plasterA, 3], stone: [stoneD, stoneN, stoneA, 2.4], cobble: [cobbleD, cobbleN, cobbleA, 2.2],
+  marble: [marbleD, marbleN, marbleA, 3.5], roof: [roofD, roofN, roofA, 2.2], wood: [woodD, woodN, woodA, 2.0], rock: [rockD, rockN, rockA, 6],
+};
+
+export class MaterialLibrary {
+  constructor({ quality = 'medium' } = {}) {
+    this.quality = quality;
+    this.loader = new TextureLoader();
+    this.mats = new Map();
+    this.textures = [];
+    this.uWind = { value: 1 };
+  }
+  tex(url, srgb) {
+    const t = this.loader.load(url);
+    t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = this.quality === 'low' ? 1 : 4;
+    if (srgb) t.colorSpace = SRGBColorSpace;
+    t.userData.shared = true; this.textures.push(t);
+    return t;
+  }
+  // metres per texture repeat for projected UVs (GeometryBatch)
+  uvScale(key) { return TEX[key]?.[3] ?? 2; }
+  get(key) {
+    if (this.mats.has(key)) return this.mats.get(key);
+    const m = this.create(key);
+    m.userData.shared = true; m.name = 'pg-' + key;
+    this.mats.set(key, m);
+    return m;
+  }
+  create(key) {
+    const lowNormals = this.quality === 'low';
+    if (TEX[key]) {
+      const [d, n, a] = TEX[key];
+      const arm = this.tex(a, false);
+      const m = new MeshStandardMaterial({ map: this.tex(d, true), roughnessMap: arm, metalnessMap: arm, aoMap: arm, aoMapIntensity: 0.8, vertexColors: true, roughness: 1, metalness: key === 'wood' ? 0 : 0.02 });
+      if (!lowNormals) m.normalMap = this.tex(n, false);
+      return patchStandard(m, { key: 'pg-' + key });
+    }
+    switch (key) {
+      case 'plain': // untextured surfaces tinted by vertex colour (fabric, painted wood, flowers)
+        return patchStandard(new MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), { key: 'pg-plain' });
+      case 'metal':
+        return patchStandard(new MeshStandardMaterial({ vertexColors: true, color: 0xffffff, metalness: 0.75, roughness: 0.38 }), { key: 'pg-metal' });
+      case 'glass': // dark, slightly reflective unlit window
+        return patchStandard(new MeshStandardMaterial({ color: 0x1a1440, metalness: 0.2, roughness: 0.12, vertexColors: true }), { key: 'pg-glass' });
+      case 'glow': { // emissive from vertex/instance colour (values > 1 feed the bloom), breathing
+        const m = new MeshStandardMaterial({ color: 0x000000, vertexColors: true, roughness: 1 });
+        return patchStandard(m, { key: 'pg-glow', emissive: 'vColor * (1.0 + 0.12 * uBreath)' });
+      }
+      case 'foliage': case 'grass': { // vertex-coloured, swaying with the wind (instanced or merged)
+        const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: key === 'grass' ? DoubleSide : 0 });
+        return patchStandard(m, {
+          key: 'pg-' + key, uniforms: { uWind: this.uWind },
+          vertexHead: 'uniform float uWind;',
+          vertexBody: `
+            #ifdef USE_INSTANCING
+              vec3 ip = instanceMatrix[3].xyz;
+            #else
+              vec3 ip = vec3(modelMatrix[3].x, 0.0, modelMatrix[3].z) + position * 0.15;
+            #endif
+            float hw = clamp(position.y * ${key === 'grass' ? '1.6' : '0.12'}, 0.0, 1.0);
+            float ph = uTime * ${key === 'grass' ? '2.1' : '0.9'} + ip.x * 0.37 + ip.z * 0.23;
+            transformed.x += sin(ph) * ${key === 'grass' ? '0.12' : '0.08'} * uWind * hw;
+            transformed.z += cos(ph * 0.8) * ${key === 'grass' ? '0.08' : '0.05'} * uWind * hw;`,
+        });
+      }
+      case 'water': return waterMaterial();
+      case 'waterfall': return waterMaterial(true);
+      case 'cosmic': { // iridescent emissive structures: colour from vertex, shimmer along height
+        const m = new MeshStandardMaterial({ color: 0x0a0618, vertexColors: true, metalness: 0.6, roughness: 0.3 });
+        return patchStandard(m, { key: 'pg-cosmic', emissive: 'vColor * (0.9 + 0.5 * sin(uTime * 0.8 + vObjPos.y * 1.7 + vObjPos.x * 0.6)) * (1.0 + 0.2 * uBreath)' });
+      }
+      default: throw new Error(`MaterialLibrary: matériau inconnu « ${key} »`);
+    }
+  }
+  dispose() { for (const m of this.mats.values()) m.dispose(); for (const t of this.textures) t.dispose(); this.mats.clear(); this.textures = []; }
+}
+
+// Flowing water: scrolling noise bands, fresnel tint, foam at edges (uv.x
+// across the river, uv.y along the flow in metres). Includes the game's fog.
+function waterMaterial(fall = false) {
+  const m = new ShaderMaterial({
+    uniforms: { ...G, uDeep: { value: new Color(0x1a2a6a) }, uShallow: { value: new Color(0x2ec8b4) }, uFoam: { value: new Color(0xf4f0ff) }, uSpeed: { value: fall ? 3.2 : 0.7 } },
+    transparent: true, depthWrite: false, side: DoubleSide,
+    vertexShader: /* glsl */`
+      varying vec2 vUv; varying vec3 vFogWorld; varying vec3 vN;
+      void main() { vUv = uv; vec4 lp = vec4(position, 1.0); vec3 ln = normal;
+        #ifdef USE_INSTANCING
+          lp = instanceMatrix * lp; ln = mat3(instanceMatrix) * ln;
+        #endif
+        vec4 w = modelMatrix * lp; vFogWorld = w.xyz; vN = normalize(mat3(modelMatrix) * ln);
+        gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: /* glsl */`
+      uniform float uTime; uniform float uSpeed; uniform vec3 uDeep, uShallow, uFoam;
+      varying vec2 vUv; varying vec3 vFogWorld; varying vec3 vN;
+      ${NOISE}
+      ${FOG_PARS}
+      void main() {
+        float t = uTime * uSpeed;
+        float n = (vnoise(vec3(vUv.x * 2.0, vUv.y * 0.6 - t, uTime * 0.15)) - 0.5) + (vnoise(vec3(vUv.x * 6.0, vUv.y * 1.8 - t * 1.6, 1.0)) - 0.5) * 0.5;
+        float edge = smoothstep(0.42, 0.5, abs(vUv.x - 0.5));
+        vec3 col = mix(uDeep, uShallow, 0.35 + 0.35 * n);
+        float foam = smoothstep(0.55, 0.9, n + edge * 0.8) * ${fall ? '1.2' : '0.6'};
+        col = mix(col, uFoam * 1.4, foam);
+        vec3 V = normalize(cameraPosition - vFogWorld);
+        float fr = pow(1.0 - abs(dot(V, normalize(vN))), 3.0);
+        col += vec3(0.6, 0.4, 0.9) * fr * 0.6;
+        gl_FragColor = vec4(applyFog(col, vFogWorld), ${fall ? '0.82 + 0.15 * foam' : '0.88'});
+      }`,
+  });
+  m.userData.shared = true;
+  return m;
+}

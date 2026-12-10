@@ -9,3 +9,4 @@ model-out/
 !.env.example
 *.keystore
 *.jks
+demo-out/

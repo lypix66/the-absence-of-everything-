@@ -1,11 +1,12 @@
-// Bundles the game into dist/ (game.js + index.html). Usage: node tools/build.mjs [--dev]
+// Bundles the game into dist/ (game.js + index.html) and the procedural demo
+// (procgen.js + procgen.html, never copied into the APK). Usage: node tools/build.mjs [--dev]
 import { build } from 'esbuild';
 import { copyFileSync, mkdirSync } from 'fs';
 const dev = process.argv.includes('--dev');
 mkdirSync('dist', { recursive: true });
-await build({
-  entryPoints: ['src/main.js'], bundle: true, format: 'iife', outfile: 'dist/game.js',
-  minify: !dev, sourcemap: dev ? 'inline' : false, target: ['es2020'], legalComments: 'none', loader: { '.jpg': 'dataurl' },
-});
+const common = { bundle: true, format: 'iife', minify: !dev, sourcemap: dev ? 'inline' : false, target: ['es2020'], legalComments: 'none' };
+await build({ ...common, entryPoints: ['src/main.js'], outfile: 'dist/game.js', loader: { '.jpg': 'dataurl' } });
 copyFileSync('src/index.html', 'dist/index.html');
+await build({ ...common, entryPoints: ['src/demo/procgen-demo.js'], outfile: 'dist/procgen.js', loader: { '.jpg': 'dataurl', '.glb': 'binary' } });
+copyFileSync('src/demo/procgen.html', 'dist/procgen.html');
 console.log('built dist/');

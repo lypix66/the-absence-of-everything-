@@ -11,3 +11,4 @@ Toutes les textures de ce dossier proviennent de [Poly Haven](https://polyhaven.
 | `clay_roof_tiles_02_*` | [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) | Amal Kumar |
 | `wood_planks_*` | [Wood Planks](https://polyhaven.com/a/wood_planks) | Amal Kumar |
 | `mossy_rock_*` | [Mossy Rock](https://polyhaven.com/a/mossy_rock) | Rob Tuytel |
+| `ground037_*` | [Ground 037](https://ambientcg.com/view?id=Ground037) (ambientCG, CC0) | ambientCG (Lennart Demes) |

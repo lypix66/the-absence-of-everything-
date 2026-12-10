@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "barrel_03",
+      "name": "Barrel 03",
+      "source": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/barrel_03",
+      "author": "Serhii Khromov",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Poly Haven publie tous ses assets en CC0 (https://polyhaven.com/license) ; métadonnées de l'API api.polyhaven.com/info",
+      "retrieved": "2026-12-10",
+      "importedWith": "tools/studio/assets/import-asset.mjs",
+      "original": {
+        "format": "glTF",
+        "resolution": "1k",
+        "triangles": 1473
+      },
+      "type": "model",
+      "profile": "prop",
+      "file": "src/assets/models/barrel_03.glb",
+      "sha256": "d3da733e5588d8eee496ec54eb57a7350312bbc87e46e3071b83664b802f11d3",
+      "processed": {
+        "bytes": 157688,
+        "extensions": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization"
+        ],
+        "triangles": 1473,
+        "materials": 1,
+        "textures": [
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg"
+        ],
+        "size": [
+          0.634,
+          0.93,
+          0.639
+        ],
+        "textureMax": 512,
+        "compression": "EXT_meshopt_compression + KHR_mesh_quantization"
+      }
+    },
+    {
+      "id": "clay_roof_tiles_02",
+      "name": "Clay Roof Tiles 02",
+      "type": "texture-set",
+      "source": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/clay_roof_tiles_02",
+      "author": "Amal Kumar",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Poly Haven publie tous ses assets en CC0 (https://polyhaven.com/license)",
+      "retrieved": "2026-12-09",
+      "importedWith": "tools/fetch_textures.py",
+      "files": [
+        "src/assets/textures/clay_roof_tiles_02_diff.jpg",
+        "src/assets/textures/clay_roof_tiles_02_nor.jpg",
+        "src/assets/textures/clay_roof_tiles_02_arm.jpg"
+      ],
+      "sha256s": {
+        "src/assets/textures/clay_roof_tiles_02_diff.jpg": "8965aae453e0153b4f46d542f7c67a5f2f0c8e7e9a8f48affcdad2160f855b16",
+        "src/assets/textures/clay_roof_tiles_02_nor.jpg": "f29996bd9cbb422a521bc7097e9bf3ab33ac51ef230490d03aefda5bcf1996e1",
+        "src/assets/textures/clay_roof_tiles_02_arm.jpg": "89b5bf8a77146543c8706a7c8583b4723ae7bd3767316eaf4d6bcfded168fc27"
+      },
+      "processed": {
+        "size": "512×512",
+        "maps": "diffuse, normale OpenGL, ARM"
+      }
+    },
+    {
+      "id": "ground037",
+      "name": "Ground 037",
+      "source": "ambientCG",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground037",
+      "author": "ambientCG (Lennart Demes)",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "ambientCG publie tous ses assets en CC0 (https://docs.ambientcg.com/license/)",
+      "retrieved": "2026-12-10",
+      "importedWith": "tools/studio/assets/import-asset.mjs",
+      "type": "texture-set",
+      "files": [
+        "src/assets/textures/ground037_diff.jpg",
+        "src/assets/textures/ground037_nor.jpg",
+        "src/assets/textures/ground037_arm.jpg"
+      ],
+      "sha256s": {
+        "src/assets/textures/ground037_diff.jpg": "c6304df619bc8756ff1955b9c07ef3a7b1c90fc91e7d3412813b182a4b8a6045",
+        "src/assets/textures/ground037_nor.jpg": "34c39e34766b17661bb48cd9ffd34301761bf074c7481d39d5a6c7c0f5f9e82e",
+        "src/assets/textures/ground037_arm.jpg": "0b8eefa8f5ce8a80c24010de92564a109650c1e4ece891085ae772b9bf854e27"
+      },
+      "processed": {
+        "size": "512×512",
+        "maps": "diffuse, normale OpenGL, ARM (AO/rugosité/métal)"
+      }
+    },
+    {
+      "id": "large_sandstone_blocks",
+      "name": "Large Sandstone Blocks",
+      "type": "texture-set",
+      "source": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/large_sandstone_blocks",
+      "author": "Rob Tuytel",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Poly Haven publie tous ses assets en CC0 (https://polyhaven.com/license)",
+      "retrieved": "2026-12-09",
+      "importedWith": "tools/fetch_textures.py",
+      "files": [
+        "src/assets/textures/large_sandstone_blocks_diff.jpg",
+        "src/assets/textures/large_sandstone_blocks_nor.jpg",
+        "src/assets/textures/large_sandstone_blocks_arm.jpg"
+      ],
+      "sha256s": {
+        "src/assets/textures/large_sandstone_blocks_diff.jpg": "5b1843cef8a423ed0b8591a99e7837209b149a8fbc240e397e6d0e4d87543b83",
+        "src/assets/textures/large_sandstone_blocks_nor.jpg": "81a3401fe9b7713874881f679fc6ee97c51868bac94ded96d81a82617198fdd3",
+        "src/assets/textures/large_sandstone_blocks_arm.jpg": "6a98628c8804e5a85faa60c956ba672841135621d03185a3f94e1e32f456c46e"
+      },
+      "processed": {
+        "size": "512×512",
+        "maps": "diffuse, normale OpenGL, ARM"
+      }
+    },
+    {
+      "id": "marble_tiles",
+      "name": "Marble Tiles",
+      "type": "texture-set",
+      "source": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/marble_tiles",
+      "author": "Charlotte Baglioni",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Poly Haven publie tous ses assets en CC0 (https://polyhaven.com/license)",
+      "retrieved": "2026-12-09",
+      "importedWith": "tools/fetch_textures.py",
+      "files": [
+        "src/assets/textures/marble_tiles_diff.jpg",
+        "src/assets/textures/marble_tiles_nor.jpg",
+        "src/assets/textures/marble_tiles_arm.jpg"
+      ],
+      "sha256s": {
+        "src/assets/textures/marble_tiles_diff.jpg": "d4fbd6bc8c836fdefa2b03a3882f2da2b0e1af6981fabf2afdab728dc924625f",
+        "src/assets/textures/marble_tiles_nor.jpg": "a8f30ef449a91790e4dbdb326366c2f3a42a82730c213d15bdcde551edcc443b",
+        "src/assets/textures/marble_tiles_arm.jpg": "206c93f0f3d9ea1f24b4e8c3de7dd192590fb45611920269d2f472ff93ee8d97"
+      },
+      "processed": {
+        "size": "512×512",
+        "maps": "diffuse, normale OpenGL, ARM"
+      }
+    },
+    {
+      "id": "mossy_cobblestone",
+      "name": "Mossy Cobblestone",
+      "type": "texture-set",
+      "source": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/mossy_cobblestone",
+      "author": "Sơn Nguyễn",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Poly Haven publie tous ses assets en CC0 (https://polyhaven.com/license)",
+      "retrieved": "2026-12-09",
+      "importedWith": "tools/fetch_textures.py",
+      "files": [
+        "src/assets/textures/mossy_cobblestone_diff.jpg",
+        "src/assets/textures/mossy_cobblestone_nor.jpg",
+        "src/assets/textures/mossy_cobblestone_arm.jpg"
+      ],
+      "sha256s": {
+        "src/assets/textures/mossy_cobblestone_diff.jpg": "ec9b673afc9f1ccde19468d46d901e30e845993044ed03ea73b3ce7e9e3c57f3",
+        "src/assets/textures/mossy_cobblestone_nor.jpg": "fa0e2c96ad11cd22d58459b6cc21c5df7dd5768432cb5c0b39060630f5b7db8b",
+        "src/assets/textures/mossy_cobblestone_arm.jpg": "5f873e4797ed1188b70cac83c4923a113848e648f51615240d4e69c1fcf89d93"
+      },
+      "processed": {
+        "size": "512×512",
+        "maps": "diffuse, normale OpenGL, ARM"
+      }
+    },
+    {
+      "id": "mossy_rock",
+      "name": "Mossy Rock",
+      "type": "texture-set",
+      "source": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/mossy_rock",
+      "author": "Rob Tuytel",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Poly Haven publie tous ses assets en CC0 (https://polyhaven.com/license)",
+      "retrieved": "2026-12-09",
+      "importedWith": "tools/fetch_textures.py",
+      "files": [
+        "src/assets/textures/mossy_rock_diff.jpg",
+        "src/assets/textures/mossy_rock_nor.jpg",
+        "src/assets/textures/mossy_rock_arm.jpg"
+      ],
+      "sha256s": {
+        "src/assets/textures/mossy_rock_diff.jpg": "fe80480942dc0f11a79b6fcf646999c4706f3a3e654a20a72640f3730af71364",
+        "src/assets/textures/mossy_rock_nor.jpg": "4b335464c08f970e5972d684c894652e7b19683479fbce2e2aed45bfb9038a9a",
+        "src/assets/textures/mossy_rock_arm.jpg": "bad1c42a71c7175cab82b76249e978947e9a0989c75456d69503c8870b4ab47d"
+      },
+      "processed": {
+        "size": "512×512",
+        "maps": "diffuse, normale OpenGL, ARM"
+      }
+    },
+    {
+      "id": "painted_wooden_bench",
+      "name": "Painted Wooden Bench",
+      "source": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_bench",
+      "author": "Kirill Sannikov",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Poly Haven publie tous ses assets en CC0 (https://polyhaven.com/license) ; métadonnées de l'API api.polyhaven.com/info",
+      "retrieved": "2026-12-10",
+      "importedWith": "tools/studio/assets/import-asset.mjs",
+      "original": {
+        "format": "glTF",
+        "resolution": "1k",
+        "triangles": 630
+      },
+      "type": "model",
+      "profile": "prop",
+      "file": "src/assets/models/painted_wooden_bench.glb",
+      "sha256": "6a709f7ab9fbe22f6c49590ba7123a18e372216d26317523ca865aa3f56e7c83",
+      "processed": {
+        "bytes": 132924,
+        "extensions": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization"
+        ],
+        "triangles": 630,
+        "materials": 1,
+        "textures": [
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg"
+        ],
+        "size": [
+          1.165,
+          0.889,
+          0.496
+        ],
+        "textureMax": 512,
+        "compression": "EXT_meshopt_compression + KHR_mesh_quantization"
+      }
+    },
+    {
+      "id": "plastered_stone_wall",
+      "name": "Plastered Stone Wall",
+      "type": "texture-set",
+      "source": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/plastered_stone_wall",
+      "author": "Rob Tuytel",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Poly Haven publie tous ses assets en CC0 (https://polyhaven.com/license)",
+      "retrieved": "2026-12-09",
+      "importedWith": "tools/fetch_textures.py",
+      "files": [
+        "src/assets/textures/plastered_stone_wall_diff.jpg",
+        "src/assets/textures/plastered_stone_wall_nor.jpg",
+        "src/assets/textures/plastered_stone_wall_arm.jpg"
+      ],
+      "sha256s": {
+        "src/assets/textures/plastered_stone_wall_diff.jpg": "c2ad4d707afc2db2d3d4f7a7b1c739bf5fcec0ba5c9fdfb6cb4d933b2a349906",
+        "src/assets/textures/plastered_stone_wall_nor.jpg": "350631665daa373165015f2e7b1edf480ff5a85eac777b823e2eb6f3f0953bfd",
+        "src/assets/textures/plastered_stone_wall_arm.jpg": "5cccdec50efd57b2c093eb721da0d7b8b123e6d53dbde4243457cfe5968d611f"
+      },
+      "processed": {
+        "size": "512×512",
+        "maps": "diffuse, normale OpenGL, ARM"
+      }
+    },
+    {
+      "id": "wood_planks",
+      "name": "Wood Planks",
+      "type": "texture-set",
+      "source": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/wood_planks",
+      "author": "Amal Kumar",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "Poly Haven publie tous ses assets en CC0 (https://polyhaven.com/license)",
+      "retrieved": "2026-12-09",
+      "importedWith": "tools/fetch_textures.py",
+      "files": [
+        "src/assets/textures/wood_planks_diff.jpg",
+        "src/assets/textures/wood_planks_nor.jpg",
+        "src/assets/textures/wood_planks_arm.jpg"
+      ],
+      "sha256s": {
+        "src/assets/textures/wood_planks_diff.jpg": "c897b4d7c40dc8e80e640f87b830e4832bcb52d7dca5c9003f1295592dada4d1",
+        "src/assets/textures/wood_planks_nor.jpg": "47bb0de499d7aee2f22aa2e4274540828d7d85db2086b4405d8af7eba511951c",
+        "src/assets/textures/wood_planks_arm.jpg": "48ee5d79174a3262ac64e0f930921f00af63bcb3207f61e2b872983d6fa3aa12"
+      },
+      "processed": {
+        "size": "512×512",
+        "maps": "diffuse, normale OpenGL, ARM"
+      }
+    }
+  ]
+}

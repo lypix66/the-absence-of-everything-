@@ -3,6 +3,8 @@
 // Usage: node tools/studio/check-assets.mjs        Exit 1 on any unlicensed asset.
 import { readdirSync, readFileSync, existsSync, statSync } from 'fs';
 import { join, relative } from 'path';
+import { validateCatalog } from './assets/validate.mjs';
+import { readCatalog } from './assets/catalog.mjs';
 
 const ROOT = 'src/assets';
 const ACCEPTED = /\b(CC0|CC-BY 4\.0|CC BY 4\.0|domaine public|public domain|MIT|original|procédural)\b/i;
@@ -29,5 +31,10 @@ function walk(dir) {
   for (const e of entries) { const p = join(dir, e); if (statSync(p).isDirectory()) walk(p); }
 }
 if (existsSync(ROOT)) walk(ROOT);
+// catalogue: rights + technical validation of every catalogued asset; every model must be catalogued
+const cat = readCatalog(), catalogued = new Set(cat.assets.flatMap((a) => a.files || [a.file]));
+if (existsSync('src/assets/models')) for (const f of readdirSync('src/assets/models')) if (/\.(glb|gltf)$/.test(f) && !catalogued.has(`src/assets/models/${f}`)) { console.log(`✗ src/assets/models/${f}: absent du catalogue`); bad++; }
+for (const r of await validateCatalog()) if (!r.ok) { console.log(`✗ ${r.file}: ${r.errors.join(' ; ')}`); bad++; }
+console.log(`catalogue: ${cat.assets.length} entrées vérifiées (droits, empreintes, limites techniques)`);
 if (bad) { console.log(`\ncheck-assets: ${bad} problème(s)`); process.exit(1); }
 console.log(`check-assets: OK (${ok} assets licenciés)`);
