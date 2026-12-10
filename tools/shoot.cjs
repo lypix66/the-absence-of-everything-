@@ -188,6 +188,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await ev(() => { window.__game.engine.bloom.enabled = false; }); await gsleep(0.5); await shot('iso-nobloom');
     await ev(() => { window.__game.engine.bloom.enabled = true; window.__game.engine.final.enabled = false; window.__game.engine.bloom.renderToScreen = true; }); await gsleep(0.5); await shot('iso-nofinal');
   }
+  if (scenario === 'bloc') {
+    // isolate the square blocks / reflection streaks seen while turning
+    await gsleep(1.5);
+    const views = { A: [0, 0, 0, 5 * Math.PI / 4, 0.08], B: [-110, 0, -120, 7 * Math.PI / 4, 0.15] };
+    for (const [k, v] of Object.entries(views)) {
+      await tp(...v); await gsleep(1.2); await shot('bloc' + k + '-all');
+      await ev(() => { window.__game.engine.bloom.enabled = false; }); await gsleep(0.4); await shot('bloc' + k + '-nobloom');
+      await ev(() => { const e = window.__game.engine; e.bloom.enabled = true; e.rays.enabled = false; }); await gsleep(0.4); await shot('bloc' + k + '-norays');
+      await ev(() => { const e = window.__game.engine; e.rays.enabled = true; window.__game.world.sea.visible = false; }); await gsleep(0.4); await shot('bloc' + k + '-nosea');
+      await ev(() => { window.__game.world.sea.visible = true; }); 
+    }
+  }
   console.log('ERRORS', errors.length); errors.slice(0, 30).forEach((e) => console.log('  ', e.slice(0, 300)));
   await browser.close(); srv.close();
 })().catch((e) => { console.error(e); process.exit(1); });

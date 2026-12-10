@@ -1,6 +1,6 @@
 // The mirror sea. Perfectly still until touched: every footstep writes rings
 // of light into it, and luminous plankton gathers under the walker.
-import { PlaneGeometry, Vector4, Color } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Vector4, Color } from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { G, NOISE, FOG_PARS } from '../../render/glsl.js';
 
@@ -59,6 +59,7 @@ export function createOcean(engine) {
         // reflection (distortion fades with distance to keep the horizon a perfect mirror)
         vec2 uv = vUvR.xy / vUvR.w;
         uv += clamp(N.xz * 0.025, -0.012, 0.012) * (1.0 / (1.0 + dist*0.03));
+        uv = clamp(uv, vec2(0.001), vec2(0.999));
         vec3 refl = texture2D(tDiffuse, uv).rgb;
         float fres = 0.42 + 0.58 * pow(1.0 - max(dot(N, V), 0.0), 4.0);
         vec3 col = mix(uDeep, refl, fres);
@@ -67,7 +68,12 @@ export function createOcean(engine) {
         // sparse point-like plankton: one candidate per 0.4 m cell, twinkling
         vec2 cp = p * 2.5; vec2 ci = floor(cp); vec2 cf = fract(cp) - 0.5;
         vec3 hr = hash33(vec3(ci, 7.0));
-        float sz = smoothstep(0.13, 0.0, length(cf - (hr.xy - 0.5) * 0.7));
+        // Anti-aliased: a speck never shrinks below ~1 px (energy kept constant)
+        // and fades out where a cell is smaller than a couple of pixels.
+        // Sub-pixel HDR specks used to flicker into the bloom mips as squares.
+        float fw = max(fwidth(cp.x), fwidth(cp.y));
+        float rad = max(0.13, fw * 0.9);
+        float sz = smoothstep(rad, 0.0, length(cf - (hr.xy - 0.5) * 0.7)) * (0.0169 / (rad * rad)) * smoothstep(0.45, 0.2, fw);
         float speck = sz * step(0.72, hr.z) * (0.5 + 0.5 * sin(uTime * (1.0 + hr.x * 3.0) + hr.y * 40.0)) * 6.0;
         float near = exp(-dp*dp / 90.0) * (0.25 + uStill * 1.4);
         float plankton = speck * (near + f0.y * 4.0) + f0.y * 0.35;
@@ -79,10 +85,31 @@ export function createOcean(engine) {
         gl_FragColor = vec4(col, 1.0);
       }`,
   };
+  // A single 12 km quad made the projective reflection coordinates lose
+  // precision near the camera (the bottom of the screen sampled outside the
+  // reflection texture -> stretched streaks). The sea is now a radial mesh,
+  // dense under the player and following them.
+  const radialDisc = (rings = 72, segs = 96, r0 = 0.6, r1 = 7000) => {
+    const pos = [0, 0, 0], idx = [];
+    for (let i = 1; i <= rings; i++) {
+      const r = r0 * Math.pow(r1 / r0, (i - 1) / (rings - 1));
+      for (let j = 0; j < segs; j++) { const a = (j / segs) * Math.PI * 2; pos.push(Math.cos(a) * r, Math.sin(a) * r, 0); }
+    }
+    for (let j = 0; j < segs; j++) idx.push(0, 1 + j, 1 + ((j + 1) % segs));
+    for (let i = 0; i < rings - 1; i++) for (let j = 0; j < segs; j++) {
+      const a = 1 + i * segs + j, b = 1 + i * segs + ((j + 1) % segs), c = a + segs, d = b + segs;
+      idx.push(a, c, b, b, c, d);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeBoundingSphere();
+    return g;
+  };
   const q = engine.q;
   const w = Math.max(256, Math.floor(engine.width * engine.pr * q.reflection));
   const h = Math.max(256, Math.floor(engine.height * engine.pr * q.reflection));
-  const sea = new Reflector(new PlaneGeometry(12000, 12000, 1, 1), { shader, textureWidth: w, textureHeight: h, clipBias: 0.002, multisample: 0 });
+  const sea = new Reflector(radialDisc(), { shader, textureWidth: w, textureHeight: h, clipBias: 0.002, multisample: 0 });
   // Reflector clones the uniforms: re-link the shared global bus and ripple buffer.
   for (const k of Object.keys(G)) sea.material.uniforms[k] = G[k];
   sea.material.uniforms.uRipples = { value: ripples };
@@ -99,5 +126,7 @@ export function createOcean(engine) {
     ri = (ri + 1) % MAX_RIPPLES;
   };
   sea.userData.uniforms = sea.material.uniforms;
+  // keep the dense centre under the camera (snapped so the mesh never swims)
+  sea.userData.follow = (x, z) => { sea.position.x = Math.round(x / 4) * 4; sea.position.z = Math.round(z / 4) * 4; };
   return sea;
 }

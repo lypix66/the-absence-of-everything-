@@ -2,8 +2,8 @@
 import { WebGLRenderer, Scene, PerspectiveCamera, NoToneMapping, SRGBColorSpace, Vector2, Vector3, HalfFloatType, WebGLRenderTarget } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { DualBloomPass } from './Bloom.js';
 import { GodRaysPass, FinalShader, SoftClampShader } from './passes.js';
 import { G } from './glsl.js';
 
@@ -34,7 +34,7 @@ export class Engine {
     this.composer = new EffectComposer(this.renderer, rt);
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.rays = new GodRaysPass(1, 1);
-    this.bloom = new UnrealBloomPass(new Vector2(256, 256), 0.85, 0.7, 0.9);
+    this.bloom = new DualBloomPass({ strength: 0.85, radius: 0.7, threshold: 0.9 });
     this.final = new ShaderPass(FinalShader);
     this.composer.addPass(this.renderPass);
     this.composer.addPass(this.rays);
@@ -74,8 +74,8 @@ export class Engine {
     this.canvas.style.height = h + 'px';
     this.composer.setPixelRatio(pr);
     this.composer.setSize(w, h);
-    this.bloom.resolution.set(w * pr * this.q.bloom, h * pr * this.q.bloom);
-    this.bloom.setSize(w * pr * this.q.bloom, h * pr * this.q.bloom);
+    this.bloom.scale = this.q.bloom * 0.5;
+    this.bloom.setSize(w * pr, h * pr);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.fx.uRes.value.set(w * pr, h * pr);

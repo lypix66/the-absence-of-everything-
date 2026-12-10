@@ -455,6 +455,7 @@ export class Awakening {
     this.t += dt;
     const t = this.t;
     const cam = engine.camera;
+    this.sea.userData.follow(cam.position.x, cam.position.z);
     G.uBreath.value = Math.sin(t * (Math.PI * 2 / 11));
     G.uStill.value = damp(G.uStill.value, player.stillness, 2, dt);
     G.uPlayer.value.copy(player.pos);
