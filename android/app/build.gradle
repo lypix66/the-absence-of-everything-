@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+// The web game is built by esbuild into ../dist and copied in as assets.
+def webDist = file('../../dist')
+tasks.register('copyWebGame', Copy) {
+    from(webDist) { include 'index.html', 'game.js' }
+    into layout.buildDirectory.dir('generated/webassets')
+}
+
+android {
+    namespace 'com.absence.everything'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.absence.everything'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+    sourceSets { main { assets.srcDirs += layout.buildDirectory.dir('generated/webassets') } }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.debug }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+preBuild.dependsOn copyWebGame

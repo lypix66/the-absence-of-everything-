@@ -1,0 +1,45 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node tools/build.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk TheAbsenceOfEverything.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TheAbsenceOfEverything-apk
+          path: TheAbsenceOfEverything.apk
+      - name: Publish to the "latest" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: The Absence of Everything (dernière version)
+          prerelease: false
+          make_latest: true
+          files: TheAbsenceOfEverything.apk
+          body: |
+            APK Android construit automatiquement depuis `main` (commit ${{ github.sha }}).
+            Installation : télécharger le fichier `.apk` sur le téléphone, l'ouvrir, autoriser l'installation depuis cette source.
