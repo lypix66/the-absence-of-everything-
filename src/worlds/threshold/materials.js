@@ -30,6 +30,18 @@ import rockD from '../../assets/textures/mossy_rock_diff.jpg';
 import rockN from '../../assets/textures/mossy_rock_nor.jpg';
 import rockA from '../../assets/textures/mossy_rock_arm.jpg';
 
+// Act IV: the city stops being sure of itself. Geometry is merged in world
+// space, so object space = world space: tall things lean and breathe, edges
+// drift, more with height (the ground the player walks on stays put).
+export const REALITY_WARP = `
+  if (uReality > 0.001) {
+    float hgt = clamp((transformed.y - 10.5) / 12.0, 0.0, 1.0);
+    vec3 wp = transformed;
+    transformed.x += uReality * hgt * hgt * (sin(wp.z * 0.11 + uTime * 0.35) * 1.6 + sin(wp.y * 0.7 + uTime * 0.9) * 0.25);
+    transformed.z += uReality * hgt * hgt * (cos(wp.x * 0.09 + uTime * 0.3) * 1.6);
+    transformed.y += uReality * hgt * (sin(wp.x * 0.2 + wp.z * 0.15 + uTime * 0.5) * 0.9 + 0.6);
+  }`;
+
 const loader = new TextureLoader();
 const cache = {};
 function tex(url, srgb, anisotropy) {
@@ -50,7 +62,7 @@ function pbr(name, d, n, a, { color = 0xffffff, normalScale = 1, emissive = null
   });
   m.normalScale.set(normalScale, normalScale);
   m.name = name;
-  return patchStandard(m, { key: 'city-' + name, emissive, vertexBody, fragHead, onShader });
+  return patchStandard(m, { key: 'city-' + name, emissive, vertexBody: REALITY_WARP + vertexBody, vertexHead: 'uniform float uReality;', fragHead, onShader });
 }
 
 export function cityMaterials(quality) {

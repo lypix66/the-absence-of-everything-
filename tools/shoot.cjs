@@ -20,9 +20,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   const q = process.env.Q || 'medium';
-  const debug = scenario === 'title' ? '' : 'autostart,skipintro';
+  const debug = process.env.DEBUG ?? (scenario === 'title' ? '' : 'autostart,skipintro');
+  const extra = process.env.EXTRA || '';
   const t0 = Date.now();
-  await page.goto(`http://localhost:${port}/?q=${q}&debug=${debug}`);
+  await page.goto(`http://localhost:${port}/?q=${q}&debug=${debug}${extra}`);
   await page.waitForFunction(() => document.getElementById('loading').classList.contains('gone'), null, { timeout: 180000 });
   console.log('loaded in', Date.now() - t0, 'ms');
   const fps = async (ms = 4000) => page.evaluate((ms) => new Promise((r) => { let n = 0; const s = performance.now(); const f = () => { n++; if (performance.now() - s < ms) requestAnimationFrame(f); else r(n / (ms / 1000)); }; requestAnimationFrame(f); }), ms);
@@ -205,13 +206,59 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const views = JSON.parse(process.env.VIEWS || 'null') || [
       ['c-plaza', 0, 10, 12, 0, 0.05], ['c-market', 0, 10, 39, 0, 0.02], ['c-resid', -16, 10, 0, Math.PI / 2, 0.05],
       ['c-temple', 8, 10, 2, -Math.PI / 2, 0.08], ['c-hall', 29, 12.4, 0, -Math.PI / 2, 0.1], ['c-upper', -30, 12, -13, 0, 0.05],
-      ['c-shore', 3, 0.5, 84, 0.1, 0.12], ['c-obs', 0, 17, -47, 0, 0.1], ['c-garden', -20, 10, 17, Math.PI / 2 + 0.3, 0.05],
+      ['c-shore', 3, 0.5, 84, 0.1, 0.12], ['c-obs', 0, 17, -47, 0, 0.1], ['c-garden', -19, 10, 14.5, Math.PI / 2 - 0.35, 0.05],
     ];
     await gsleep(1.5);
     for (const [name, x, y, z, yaw, pitch] of views) {
       await tp(x, y, z, yaw, pitch); await gsleep(1.2); await shot(name);
       if (process.env.PERF) console.log(name, JSON.stringify(await ev(async () => { const i = window.__game.engine.renderer.info; i.autoReset = false; await new Promise((r) => requestAnimationFrame(r)); i.reset(); await new Promise((r) => requestAnimationFrame(r)); const o = { calls: i.render.calls, tris: i.render.triangles, points: i.render.points }; i.autoReset = true; return o; })));
     }
+  }
+
+  if (scenario === 'story') {
+    // Full chapter playthrough driven through the real systems. Dialogue lines are
+    // skipped and the first option chosen (or OPT env), as a hurried player would.
+    const W = () => ev(() => { const w = window.__game.world; if (!w.save) return { name: w.name }; return { act: w.act, obj: w.save.get('objective'), cp: w.save.state.checkpoint, busy: w.dialog.busy, flags: Object.keys(w.save.flags).filter((k) => !k.startsWith('poi.')).join(','), name: w.name }; });
+    await ev((opt) => { window.__auto = setInterval(() => { const ui = window.__game.ui; if (ui.choosing) ui.resolveChoice(Math.min(opt, ui.choiceState.all.length - 1)); else ui.skip(); }, 150); }, Number(process.env.OPT || 0));
+    const until = async (fn, label, max = 400) => { for (let i = 0; i < max; i++) { if (await ev(fn)) return true; await sleep(250); } console.log('TIMEOUT', label, JSON.stringify(await W())); if (process.env.STRICT) { console.log('ERRORS', errors.length); errors.filter((e) => !e.includes('GPU stall')).slice(0, 20).forEach((e) => console.log('  ', e.slice(0, 300))); process.exit(2); } return false; };
+    const log = async (l) => console.log(l, JSON.stringify(await W()));
+    const look = (x, y, z) => ev(([x, y, z]) => { const g = window.__game, c = g.engine.camera.position; const dx = x - c.x, dy = y - c.y, dz = z - c.z; g.player.yaw = Math.atan2(-dx, -dz); g.player.pitch = Math.atan2(dy, Math.hypot(dx, dz)); }, [x, y, z]);
+    const gazeHold = async (id) => { const p = await ev((id) => { const t = window.__game.world.gaze.get(id); const p = typeof t.pos === 'function' ? t.pos() : t.pos; return [p.x, p.y, p.z]; }, id); for (let i = 0; i < 60; i++) { await look(...p); if (await ev((id) => window.__game.world.gaze.get(id).done, id)) return true; await sleep(200); } console.log('GAZE FAIL', id, JSON.stringify(await ev((id) => { const g = window.__game.world.gaze; return { focus: g.focus?.id, prog: g.progress }; }, id))); return false; };
+    const blinkHold = async (sec = 2.2) => { await page.keyboard.down('KeyF'); await gsleep(sec); await page.keyboard.up('KeyF'); await gsleep(1); };
+    if (!process.env.FROM) {
+    await until(() => window.__game.world.act === 1 && !window.__game.world.cinematic, 'wake');
+    await log('ACT1 after wake'); await shot('s01-wake');
+    await tp(-3.4, 0.5, 72.5, 0.2, 0); await gazeHold('stele'); await log('stele (gaze L2 real)'); await shot('s02-stele');
+    await tp(0, 10, 45, 0, 0); await gsleep(1); await tp(0, 10, 40, 0, 0); await until(() => window.__game.world.act === 2, 'gate');
+    await log('ACT2 gate'); await shot('s03-city');
+    const talk = async (id, at, yaw) => { await tp(...at, yaw, 0); await gsleep(0.6); await until((id) => !window.__game.world.dialog.busy, 'free'); const p = await ev((id) => { const h = window.__game.world.npc[id].headPosition(); return [h.x, h.y, h.z]; }, id); await look(...p); await gsleep(0.5); await ev((id) => { window.__game.world.gaze.get('talk-' + id).act(); }, id); await gsleep(0.5); await until(() => !window.__game.world.dialog.busy, 'dlg ' + id); };
+    await talk('arch', [12.5, 10, 4.2], -Math.PI / 2); await log('arch'); await shot('s04-arch');
+    await talk('veil', [1.6, 10, -18.5], 0); await log('veil');
+    await tp(-29, 12, -13, 0, 0); await gsleep(1); await talk('enfant', [-27.6, 12, -12.8], 0); await log('enfant'); await shot('s05-enfant');
+    await tp(-30, 12, -17.5, 0, 0); await blinkHold(); await log('door blink'); await shot('s06-door');
+    await tp(-29.2, 12.9, -23.2, 0, 0); await gazeHold('drawing'); await gsleep(3); await log('drawing');
+    }
+    if (process.env.FROM !== 'choice') {
+    await until(() => window.__game.world.act === 3, 'temple open'); await log('ACT3 temple open');
+    await tp(30, 12.4, 0, -Math.PI / 2, 0); await gsleep(2); await until(() => window.__game.world.save.has('templeArch') && !window.__game.world.dialog.busy, 'temple arch');
+    await shot('s07-hall'); await gazeHold('statue'); await until(() => !window.__game.world.dialog.busy && window.__game.world.save.has('statue'), 'statue'); await log('statue'); await shot('s08-statue');
+    for (const i of [0, 1, 2]) { await tp(36, 12.4, 0, 0, 0); await gazeHold('shard' + i); }
+    await until(() => window.__game.world.save.has('mem1') && !window.__game.world.dialog.busy, 'mem1', 600); await log('mem1'); await shot('s09-mem1');
+    await gsleep(3); await blinkHold(2.4); await until(() => window.__game.world.save.has('mem2'), 'mem2'); await shot('s10-structures'); await until(() => !window.__game.world.dialog.busy, 'mem2 dlg'); await log('mem2');
+    await tp(33, 12.4, 0, 0, 0); await gazeHold('oculus'); await until(() => window.__game.world.act === 4, 'act4', 800); await log('ACT4');
+    await tp(22, 11.5, 0, Math.PI / 2, 0); await gsleep(2); await until(() => window.__game.world.save.has('mirrorTalk') && !window.__game.world.dialog.busy, 'mirror talk'); await gsleep(20); await shot('s11-mirror'); await log('mirror');
+    await tp(0, 10, -19.5, Math.PI, 0); await gsleep(1); await blinkHold(2.4); await gsleep(8); await log('bridge'); await shot('s12-bridge');
+    await tp(0, 17, -47, 0, 0); await gsleep(1); await gazeHold('armillary'); await until(() => window.__game.world.act === 5, 'act5', 400); await log('ACT5');
+    await tp(0, 17, -57, 0, 0); await gsleep(4); await shot('s13-entity'); await until(() => window.__game.world.save.has('conversationDone'), 'conversation', 1500); await log('conversation done');
+    for (const i of [0, 1, 2]) await gazeHold('star' + i);
+    }
+    await until(() => window.__game.world.act === 6, 'act6', 400); await shot('s14-portal');
+    await until(() => window.__game.world.awaitPortal, 'choice made', 1200); await log('ACT6 choice'); 
+    await tp(0, 17, -69.4, 0, 0); await gsleep(1); await tp(0, 17, -70, 0, 0);
+    await until(() => window.__game.world.finished, 'finale'); await gsleep(6); await shot('s15-final');
+    await until(() => window.__game.world.name !== 'threshold', 'next world', 1200); await log('NEXT WORLD');
+    console.log('ending', await ev(() => JSON.stringify(JSON.parse(localStorage.getItem('aoe.save.chapter1')).flags.ending)));
+    console.log('gametime', await ev(() => window.__G.uTime.value.toFixed(0)));
   }
   console.log('ERRORS', errors.length); errors.slice(0, 30).forEach((e) => console.log('  ', e.slice(0, 300)));
   await browser.close(); srv.close();

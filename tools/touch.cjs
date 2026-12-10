@@ -17,7 +17,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`http://localhost:${srv.address().port}/?debug=skipintro`);
+  await page.goto(`http://localhost:${srv.address().port}/?debug=skipintro,fast&cp=city`);
   await page.waitForFunction(() => document.getElementById('loading').classList.contains('gone'), null, { timeout: 180000 });
   const cdp = await ctx.newCDPSession(page);
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });
@@ -51,8 +51,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await touch('touchEnd', []);
   await gsleep(1);
   console.log('eyes released', await ev(() => [window.__game.input.eyesHeld(), window.__G.uEyes.value.toFixed(2)]));
-  // walk to witness and interact via button
-  await ev(() => { const g = window.__game; g.player.pos.set(5, 0, -26); g.player.yaw = 0; g.player.pitch = 0.05; });
+  // walk up to the Archiviste and talk to her with the button
+  await ev(() => { const g = window.__game; g.player.pos.set(12.6, 10, 4.2); g.player.vel.set(0, 0, 0); g.player.yaw = -Math.PI / 2; g.player.pitch = -0.02; });
   await gsleep(1.5);
   console.log('act ready', await ev(() => [document.getElementById('t-act').className, document.getElementById('t-act').textContent]));
   const a = await page.locator('#t-act').boundingBox();
@@ -61,7 +61,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.screenshot({ path: out + '/touch-choice.png' });
   await page.tap('#choices button >> nth=0');
   await gsleep(1);
-  console.log('choice tapped', await ev(() => [document.getElementById('choices').classList.contains('show'), window.__game.world.flags.met]));
+  console.log('choice tapped', await ev(() => [document.getElementById('choices').classList.contains('show'), window.__game.world.save.state.choices]));
   // pause
   const pz = await page.locator('#t-pause').boundingBox();
   await touch('touchStart', [[pz.x + 20, pz.y + 20, 5]]); await touch('touchEnd', []);

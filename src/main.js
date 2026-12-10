@@ -12,6 +12,7 @@ import { Awakening } from './worlds/awakening/Awakening.js';
 import { Threshold } from './worlds/threshold/Threshold.js';
 import { Creation } from './worlds/creation/Creation.js';
 import { tickTime } from './core/time.js';
+import { SaveSystem } from './systems/SaveSystem.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -59,13 +60,22 @@ class Game {
   }
 
   bindUI() {
-    $('opt-quality').value = this.engine.qualityKey;
-    $('opt-quality').addEventListener('change', (e) => { this.engine.setQuality(e.target.value); store.set('quality', e.target.value); this.world?.onSize?.(this.engine.width * this.engine.pr, this.engine.height * this.engine.pr); });
-    $('opt-volume').value = this.audio.volume;
-    $('opt-volume').addEventListener('input', (e) => { this.audio.setVolume(Number(e.target.value)); store.set('volume', Number(e.target.value)); });
-    $('opt-sens').value = this.input.sensitivity;
-    $('opt-sens').addEventListener('input', (e) => { this.input.sensitivity = Number(e.target.value); store.set('sens', Number(e.target.value)); });
-    $('btn-start').addEventListener('click', () => this.begin());
+    // settings exist twice (title + pause); both stay in sync
+    const pair = (a, b, init, apply) => {
+      for (const id of [a, b]) {
+        const el = $(id); if (!el) continue;
+        el.value = init;
+        el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', (e) => { apply(e.target.value); for (const o of [a, b]) if ($(o) && o !== id) $(o).value = e.target.value; });
+      }
+    };
+    pair('opt-quality', 'opt-quality2', this.engine.qualityKey, (v) => { this.engine.setQuality(v); store.set('quality', v); this.world?.onSize?.(this.engine.width * this.engine.pr, this.engine.height * this.engine.pr); });
+    pair('opt-volume', 'opt-volume2', this.audio.volume, (v) => { this.audio.setVolume(Number(v)); store.set('volume', Number(v)); });
+    pair('opt-sens', 'opt-sens2', this.input.sensitivity, (v) => { this.input.sensitivity = Number(v); store.set('sens', Number(v)); });
+    const sv = new SaveSystem();
+    if (sv.exists() && !sv.state.flags.completed) $('btn-continue')?.classList.add('on');
+    $('btn-continue')?.addEventListener('click', () => { this.continueGame = true; this.begin(); });
+    $('btn-start').addEventListener('click', () => { this.continueGame = false; this.begin(); });
+    $('btn-title')?.addEventListener('click', () => location.reload());
     // Mobile: silence everything while the app/tab is in the background.
     document.addEventListener('visibilitychange', () => {
       const ctx = this.audio.ctx; if (!ctx) return;
@@ -73,7 +83,7 @@ class Game {
       else if (this.mode !== 'title') ctx.resume().catch(() => {});
     });
     $('btn-resume').addEventListener('click', () => this.resume());
-    $('btn-restart').addEventListener('click', () => location.reload());
+    $('btn-restart').addEventListener('click', () => { new SaveSystem().reset(); location.reload(); });
     $('btn-again')?.addEventListener('click', () => location.reload());
   }
 
@@ -151,6 +161,7 @@ class Game {
     const tick = () => {
       requestAnimationFrame(tick);
       let dt = Math.min(this.clock.getDelta(), 1 / 20);
+      if (this.debugFlags.includes('fast')) dt = 0.25; // automated tests: game time decoupled from the slow software renderer
       if (this.paused) dt = 0;
       G.uTime.value += dt;
       tickTime();

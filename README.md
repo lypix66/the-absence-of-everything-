@@ -3,7 +3,9 @@
 *Et si la réponse était simplement : rien ?*
 
 Jeu 3D contemplatif à la première personne sur la mort et le néant. Six mondes prévus ;
-cette version contient la **tranche verticale** : le Monde I (L'Éveil) complet, et le prologue du Monde II (La Création).
+cette version contient le **Chapitre I — Le Seuil** (environ 25 minutes, jouable du début à la fin) :
+la Ville du Seuil, Kai, ses habitants, le regard, les yeux fermés, six actes et deux fins, puis l'ouverture
+vers le Monde II (La Création). L'ancien prototype du Monde I (L'Éveil) reste accessible avec `?world=awakening`.
 
 ## Jouer
 
@@ -13,24 +15,27 @@ node tools/build.mjs        # → dist/index.html + dist/game.js
 npx http-server dist        # ou n'importe quel serveur statique
 ```
 
-Casque recommandé. Durée : environ 20 minutes.
+Casque recommandé. Durée : environ 25 minutes. La progression est sauvegardée à chaque acte (« Continuer » sur l'écran titre).
 
 | Action | Commande |
 |---|---|
 | Marcher | ZQSD / WASD / flèches (Maj : courir) |
 | Regarder | souris |
-| Toucher / parler | E, Entrée ou clic gauche |
+| Parler / toucher | E, Entrée ou clic gauche (quand l'invite apparaît) |
+| Regarder longuement | garder le point sur un élément : l'anneau se remplit |
 | Fermer les yeux | maintenir F, Espace ou clic droit |
 | Choisir une réponse | 1–4, flèches, molette |
 | Ne rien dire | attendre |
 | Pause | Échap ou P |
 
-Paramètres d'URL : `?q=low|medium|high` (qualité), `?debug=skipintro`.
+Paramètres d'URL : `?q=low|medium|high` (qualité), `?debug=skipintro`, `?cp=city|temple|mirror|conversation|choice` (aller à un acte), `?world=awakening` (ancien prototype).
 
 ## Tests
 
 ```bash
-node tools/shoot.cjs flow      # parcours complet du Monde I
+DEBUG=autostart,fast node tools/shoot.cjs story   # partie complète du Chapitre I (6 actes)
+node tools/shoot.cjs city      # visite photographique de la ville (+ PERF=1)
+node tools/shoot.cjs flow      # ancien parcours du Monde I (?world=awakening)
 node tools/shoot.cjs final     # transition et Monde II
 node tools/shoot.cjs audio     # niveaux sonores
 node tools/shoot.cjs perf      # coût de rendu
@@ -44,9 +49,12 @@ Variables : `Q` (qualité), `W`/`H` (résolution).
 - [docs/02-DIRECTION-ARTISTIQUE.md](docs/02-DIRECTION-ARTISTIQUE.md) — bible visuelle des six mondes
 - [docs/03-GAME-DESIGN.md](docs/03-GAME-DESIGN.md) — mécaniques, déroulé, écriture
 - [docs/04-TECHNIQUE.md](docs/04-TECHNIQUE.md) — architecture, rendu, tests, bugs corrigés
+- [docs/05-AUDIT-RECONSTRUCTION.md](docs/05-AUDIT-RECONSTRUCTION.md) — audit du prompt 02 et plan de reconstruction
+- [docs/06-CHAPITRE-1-LE-SEUIL.md](docs/06-CHAPITRE-1-LE-SEUIL.md) — le chapitre : actes, regard, yeux fermés, Kai, habitants, systèmes
+- [docs/07-RAPPORT-FINAL.md](docs/07-RAPPORT-FINAL.md) — rapport de reconstruction (fait, partiel, bugs, performances)
 
-Tout est procédural (géométrie, shaders, musique) : aucun asset externe, aucune question de licence.
-Dépendance : Three.js (MIT).
+Géométrie, shaders et musique sont procéduraux. Seules exceptions : 7 jeux de textures PBR CC0 (Poly Haven),
+listés dans `src/assets/textures/LICENSES.md`. Dépendance : Three.js (MIT).
 
 ## Android (APK)
 

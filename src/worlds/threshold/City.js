@@ -276,6 +276,20 @@ export function buildCity(game, M) {
     kit.box('stone', 2.4, 0.8, 0.9, x, T, sz * 9.2);
     lantern(kit, mat4(x + 1.6 * (i % 2 ? 1 : -1), T + 2.2, sz * 9.3), { scale: 0.8, rng, color: 0x9fe8ff });
   }
+  // pilasters, a frieze of runes, hanging lamps: the hall must feel inhabited by memory
+  for (const sz of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const x = 28.5 + i * 5;
+    kit.box('marble', 0.7, TH - 0.2, 0.35, x, T, sz * 9.4);
+    kit.box('stone', 1.0, 0.4, 0.55, x, T + TH - 1.0, sz * 9.35);
+    kit.glow(0.5, 0.5, mat4(x + 2.5, T + 6.2, sz * 9.53, sz > 0 ? Math.PI : 0), i % 2 ? 0x9fe8ff : 0xffc890, 1.8, 2);
+  }
+  for (let i = 0; i < 5; i++) kit.glow(0.55, 0.55, mat4(44.5, T + 2.2 + i * 1.3, -3 + (i % 2) * 6, -Math.PI / 2), 0x9fe8ff, 1.6, 2);
+  kit.box('stone', 17.4, 0.5, 0.4, 36, T + 6.9, -9.3); kit.box('stone', 17.4, 0.5, 0.4, 36, T + 6.9, 9.3);
+  for (const [x, z] of [[31, -4.5], [31, 4.5], [41, -4.5], [41, 4.5]]) {
+    kit.cyl('metal', 0.02, 0.02, 3.4, x, T + TH - 3.4, z, 4);
+    lantern(kit, mat4(x, T + TH - 4.2, z), { scale: 0.9, rng, color: 0xffd0a0 });
+    kit.lights.push({ p: new Vector3(x, T + TH - 4.4, z), c: new Color(0xffc890) });
+  }
   kit.lights.push({ p: new Vector3(36, T + 4, 0), c: new Color(0x9fd8ff), strong: true });
   // the light shaft from the oculus
   const shaftMat = new ShaderMaterial({

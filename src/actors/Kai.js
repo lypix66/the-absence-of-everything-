@@ -92,6 +92,19 @@ function faceMaterial() {
   });
 }
 
+// Fewer draw calls: merge a group's direct mesh children that share a material.
+export function mergeByMaterial(group) {
+  const by = new Map();
+  for (const c of group.children) if (c.isMesh && !c.isInstancedMesh) { if (!by.has(c.material)) by.set(c.material, []); by.get(c.material).push(c); }
+  for (const [mat, list] of by) {
+    if (list.length < 2) continue;
+    const geos = list.map((m) => { m.updateMatrix(); let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g.applyMatrix4(m.matrix); });
+    const merged = new Mesh(mergeGeometries(geos), mat);
+    for (const m of list) group.remove(m);
+    group.add(merged);
+  }
+}
+
 export class Kai {
   constructor(game) {
     this.game = game;
@@ -192,6 +205,7 @@ export class Kai {
       fragmentShader: 'varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5 || vA < 0.01) discard; gl_FragColor = vec4(mix(vec3(1.0,0.7,0.4), vec3(0.5,0.9,1.0), gl_PointCoord.x) * vA * 1.8 * smoothstep(0.5, 0.0, d), 1.0); }',
     }));
     this.root.add(this.soul);
+    for (const g of [this.body, this.head, this.root]) mergeByMaterial(g);
     this.setExpression('neutral');
   }
 
