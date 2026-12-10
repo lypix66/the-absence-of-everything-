@@ -12,7 +12,8 @@ Ce dossier est la mémoire du studio. Chaque session Claude, et chaque agent sp�
 | [AUDIO.md](AUDIO.md) | Moteur audio procédural, zones, mixage | Audio Designer |
 | [PERFORMANCE.md](PERFORMANCE.md) | Budgets mesurés, profils de qualité, règles mobiles | Optimization Engineer |
 | [PIPELINE.md](PIPELINE.md) | Build, tests, CI, APK, branches, points de restauration | QA Engineer |
-| [ASSETS.md](ASSETS.md) | Politique de licences, sources autorisées, procédure d'import | 3D Artist / Environment Artist |
+| [ASSETS.md](ASSETS.md) | Politique de licences, sources autorisées, pipeline d'import, catalogue | 3D Artist / Environment Artist |
+| [PROCGEN.md](PROCGEN.md) | Système de production 3D procédurale (`src/procgen/`) : générateurs, règles, démo, export GLB | Environment Artist / Level Designer / 3D Artist |
 | [OWNERSHIP.md](OWNERSHIP.md) | Qui modifie quels fichiers, règles de parallélisme | Directeur (agent principal) |
 | [CLOUD-LIMITS.md](CLOUD-LIMITS.md) | Ce que l'environnement cloud permet ou non | Tous |
 | [DECISIONS.md](DECISIONS.md) | Journal des décisions (ADR courts) | Tous (ajout seulement) |

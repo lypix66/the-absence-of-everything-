@@ -33,7 +33,8 @@ function walk(dir) {
 if (existsSync(ROOT)) walk(ROOT);
 // catalogue: rights + technical validation of every catalogued asset; every model must be catalogued
 const cat = readCatalog(), catalogued = new Set(cat.assets.flatMap((a) => a.files || [a.file]));
-if (existsSync('src/assets/models')) for (const f of readdirSync('src/assets/models')) if (/\.(glb|gltf)$/.test(f) && !catalogued.has(`src/assets/models/${f}`)) { console.log(`✗ src/assets/models/${f}: absent du catalogue`); bad++; }
+const models = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? models(join(d, f)) : /\.(glb|gltf)$/.test(f) ? [join(d, f)] : []));
+if (existsSync('src/assets/models')) for (const f of models('src/assets/models')) if (!catalogued.has(f)) { console.log(`✗ ${f}: absent du catalogue`); bad++; }
 for (const r of await validateCatalog()) if (!r.ok) { console.log(`✗ ${r.file}: ${r.errors.join(' ; ')}`); bad++; }
 console.log(`catalogue: ${cat.assets.length} entrées vérifiées (droits, empreintes, limites techniques)`);
 if (bad) { console.log(`\ncheck-assets: ${bad} problème(s)`); process.exit(1); }

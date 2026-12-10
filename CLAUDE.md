@@ -8,6 +8,7 @@ L'auteur écrit en français, travaille surtout depuis un **Samsung S24** (sessi
 - `AI_KNOWLEDGE/README.md` : index. Lis la fiche liée à ta tâche **avant** de modifier quoi que ce soit.
 - `AI_KNOWLEDGE/STATUS.md` : où en est le jeu.
 - `AI_KNOWLEDGE/OWNERSHIP.md` : qui modifie quoi.
+- `AI_KNOWLEDGE/PROCGEN.md` et `ASSETS.md` : générateurs procéduraux, import et catalogue d'assets.
 - `docs/` : documents pour l'auteur (direction artistique, design, rapports, captures). `docs/references/` contient les planches de l'auteur ; elles font foi pour l'art.
 
 ## Commandes
@@ -19,6 +20,9 @@ npm run smoke               # navigateur SwiftShader : erreurs JS et shader, bud
 npm test                    # check + build + smoke : obligatoire avant tout push
 npm run model -- <m.js> --out=<dir>   # modélisation procédurale vers .glb et planche 4 vues
 node tools/shoot.cjs story <dir>      # partie complète automatisée (longue : lancer en arrière-plan)
+npm run demo -- --scene=all           # démo procédurale (dist/procgen.html) : captures, coûts, fuite mémoire
+npm run asset:import -- <source> <id> # import d'asset avec contrôle de licence et catalogue
+npm run procgen:export -- <preset> --catalog   # générateur procédural vers .glb validé
 ```
 Le détail est dans `AI_KNOWLEDGE/PIPELINE.md`. Paramètres de test : `?q=low|medium|high`, `?cp=<point de contrôle>`, `?debug=autostart,skipintro,fast`.
 

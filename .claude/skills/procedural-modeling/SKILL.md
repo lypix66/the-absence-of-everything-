@@ -51,3 +51,8 @@ Exemple complet et testé : `examples/lanterne.js` (920 triangles, 3 matériaux)
 ## Références
 - `references/techniques.md` : recettes de géométrie organique en Three.js r170.
 - `examples/lanterne.js` : modèle d'exemple.
+
+## Générateurs réutilisables (phase 02)
+Avant d'écrire un modèle à la main, vérifier si un générateur de `src/procgen/` le produit déjà (bâtiment, pont, mobilier, arbre, rocher, île). Fiche : `AI_KNOWLEDGE/PROCGEN.md`.
+- Export `.glb` validé et catalogué : `npm run procgen:export -- <preset> --catalog`, puis vérifier la planche `model-out/<preset>.png`.
+- Nouveau générateur : passer par `GeometryBatch` (fusion par matériau + instances), `MaterialLibrary.get()`, `ResourceTracker`, et une graine `rng.fork()`.

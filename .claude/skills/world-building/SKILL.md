@@ -41,3 +41,6 @@ description: Créer un nouveau monde ou chapitre jouable de THE ABSENCE OF EVERY
 ## Références
 - `references/world-template.js` : squelette minimal conforme au contrat.
 - `references/atmosphere-recipes.md` : réglages de ciel et de brouillard par intention.
+
+## Environnements procéduraux (phase 02)
+Terrain (plateaux, rivières creusées), falaises en strates, cascades, rivières, forêts à règles (cœur dense, essences groupées, clairières), jardins à la française, ruines (dégradation dirigée), îles flottantes, structures cosmiques, ciel : `src/procgen/`, voir `AI_KNOWLEDGE/PROCGEN.md`. Composer pour la lumière : les surfaces importantes font face au soleil du préréglage (`sunDir`).

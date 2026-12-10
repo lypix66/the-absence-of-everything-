@@ -1,6 +1,6 @@
-# Modèles 3D
+# Modèles 3D importés
 
-Fichier généré par `tools/studio/assets/import-asset.mjs` depuis `src/assets/catalog.json`. Ne pas éditer à la main.
+Fichier généré par les outils `tools/studio/assets/import-asset.mjs` et `tools/studio/procgen-export.mjs` depuis `src/assets/catalog.json`. Ne pas éditer à la main.
 
 | Fichier | Source | Auteur | Licence | Récupéré le |
 |---|---|---|---|---|

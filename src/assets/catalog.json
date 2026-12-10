@@ -275,6 +275,256 @@
       }
     },
     {
+      "id": "procgen-bridge-stone",
+      "name": "bridge-stone (procédural)",
+      "source": "ABSOLUTE STUDIO AI — générateurs src/procgen",
+      "sourceUrl": "src/procgen",
+      "author": "ce dépôt (génération procédurale)",
+      "license": "original",
+      "licenseUrl": null,
+      "licenseEvidence": "généré par tools/studio/procgen-export.mjs à partir du code du dépôt ; textures : jeux Poly Haven / ambientCG CC0 du catalogue",
+      "retrieved": "2026-12-10",
+      "importedWith": "tools/studio/procgen-export.mjs",
+      "generator": {
+        "preset": "bridge-stone",
+        "seed": 7,
+        "call": "wb.bridges.generate({ a: new V(0, 0, -7), b: new V(0, 0, 7), type: 'stone' }, b)"
+      },
+      "type": "model",
+      "profile": "procgen",
+      "file": "src/assets/models/procgen/bridge-stone.glb",
+      "sha256": "525597d64fba07f7b84837e5c73dba642ad37d5cbdd454643dcf9b4109ce0463",
+      "processed": {
+        "bytes": 378192,
+        "extensions": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization"
+        ],
+        "triangles": 1136,
+        "materials": 3,
+        "textures": [
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg"
+        ],
+        "size": [
+          3.9,
+          5.16,
+          15.363
+        ],
+        "compression": "EXT_meshopt_compression + KHR_mesh_quantization"
+      }
+    },
+    {
+      "id": "procgen-building-townhouse",
+      "name": "building-townhouse (procédural)",
+      "source": "ABSOLUTE STUDIO AI — générateurs src/procgen",
+      "sourceUrl": "src/procgen",
+      "author": "ce dépôt (génération procédurale)",
+      "license": "original",
+      "licenseUrl": null,
+      "licenseEvidence": "généré par tools/studio/procgen-export.mjs à partir du code du dépôt ; textures : jeux Poly Haven / ambientCG CC0 du catalogue",
+      "retrieved": "2026-12-10",
+      "importedWith": "tools/studio/procgen-export.mjs",
+      "generator": {
+        "preset": "building-townhouse",
+        "seed": 7,
+        "call": "wb.buildings.generate({ style: 'townhouse', roof: 'gable', x: 0, z: 0 }, b)"
+      },
+      "type": "model",
+      "profile": "procgen",
+      "file": "src/assets/models/procgen/building-townhouse.glb",
+      "sha256": "42e5cc78f6febfe469303d5d09018966e479ff1ede59f24a2ca9ec7ff19b4022",
+      "processed": {
+        "bytes": 712336,
+        "extensions": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization"
+        ],
+        "triangles": 2860,
+        "materials": 9,
+        "textures": [
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg"
+        ],
+        "size": [
+          8.322,
+          14.188,
+          9.136
+        ],
+        "compression": "EXT_meshopt_compression + KHR_mesh_quantization"
+      }
+    },
+    {
+      "id": "procgen-prop-lamppost",
+      "name": "prop-lamppost (procédural)",
+      "source": "ABSOLUTE STUDIO AI — générateurs src/procgen",
+      "sourceUrl": "src/procgen",
+      "author": "ce dépôt (génération procédurale)",
+      "license": "original",
+      "licenseUrl": null,
+      "licenseEvidence": "généré par tools/studio/procgen-export.mjs à partir du code du dépôt ; textures : jeux Poly Haven / ambientCG CC0 du catalogue",
+      "retrieved": "2026-12-10",
+      "importedWith": "tools/studio/procgen-export.mjs",
+      "generator": {
+        "preset": "prop-lamppost",
+        "seed": 7,
+        "call": "wb.props.lampPost(b, { x: 0, z: 0 })"
+      },
+      "type": "model",
+      "profile": "prop",
+      "file": "src/assets/models/procgen/prop-lamppost.glb",
+      "sha256": "02ea0c38490e91eaf745f7142c0c1821d2e821d53cc46d6c72e7b586d8057ca2",
+      "processed": {
+        "bytes": 5456,
+        "extensions": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization"
+        ],
+        "triangles": 264,
+        "materials": 2,
+        "textures": [],
+        "size": [
+          0.94,
+          3.72,
+          0.44
+        ],
+        "compression": "EXT_meshopt_compression + KHR_mesh_quantization"
+      }
+    },
+    {
+      "id": "procgen-prop-market-stall",
+      "name": "prop-market-stall (procédural)",
+      "source": "ABSOLUTE STUDIO AI — générateurs src/procgen",
+      "sourceUrl": "src/procgen",
+      "author": "ce dépôt (génération procédurale)",
+      "license": "original",
+      "licenseUrl": null,
+      "licenseEvidence": "généré par tools/studio/procgen-export.mjs à partir du code du dépôt ; textures : jeux Poly Haven / ambientCG CC0 du catalogue",
+      "retrieved": "2026-12-10",
+      "importedWith": "tools/studio/procgen-export.mjs",
+      "generator": {
+        "preset": "prop-market-stall",
+        "seed": 7,
+        "call": "wb.props.marketStall(b, { x: 0, z: 0 })"
+      },
+      "type": "model",
+      "profile": "prop",
+      "file": "src/assets/models/procgen/prop-market-stall.glb",
+      "sha256": "c795f32056a5c3b958778293a92730f6b556fde989418406245062945d7c1cec",
+      "processed": {
+        "bytes": 113488,
+        "extensions": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization"
+        ],
+        "triangles": 312,
+        "materials": 3,
+        "textures": [
+          "512×512 image/jpeg",
+          "512×512 image/jpeg",
+          "512×512 image/jpeg"
+        ],
+        "size": [
+          2.6,
+          2.659,
+          1.877
+        ],
+        "compression": "EXT_meshopt_compression + KHR_mesh_quantization"
+      }
+    },
+    {
+      "id": "procgen-tree-blossom",
+      "name": "tree-blossom (procédural)",
+      "source": "ABSOLUTE STUDIO AI — générateurs src/procgen",
+      "sourceUrl": "src/procgen",
+      "author": "ce dépôt (génération procédurale)",
+      "license": "original",
+      "licenseUrl": null,
+      "licenseEvidence": "généré par tools/studio/procgen-export.mjs à partir du code du dépôt ; textures : jeux Poly Haven / ambientCG CC0 du catalogue",
+      "retrieved": "2026-12-10",
+      "importedWith": "tools/studio/procgen-export.mjs",
+      "generator": {
+        "preset": "tree-blossom",
+        "seed": 7,
+        "call": "wb.vegetation.scatterTrees({ points: [[0, 0]], species: { blossom: 1 } }, b)"
+      },
+      "type": "model",
+      "profile": "prop",
+      "file": "src/assets/models/procgen/tree-blossom.glb",
+      "sha256": "765968231641d308137b17fc499cbe4a9806a59d0bc39f9ee1122ff2129a5820",
+      "processed": {
+        "bytes": 13856,
+        "extensions": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization"
+        ],
+        "triangles": 1116,
+        "materials": 2,
+        "textures": [],
+        "size": [
+          6.115,
+          7.723,
+          5.941
+        ],
+        "compression": "EXT_meshopt_compression + KHR_mesh_quantization"
+      }
+    },
+    {
+      "id": "procgen-tree-willow",
+      "name": "tree-willow (procédural)",
+      "source": "ABSOLUTE STUDIO AI — générateurs src/procgen",
+      "sourceUrl": "src/procgen",
+      "author": "ce dépôt (génération procédurale)",
+      "license": "original",
+      "licenseUrl": null,
+      "licenseEvidence": "généré par tools/studio/procgen-export.mjs à partir du code du dépôt ; textures : jeux Poly Haven / ambientCG CC0 du catalogue",
+      "retrieved": "2026-12-10",
+      "importedWith": "tools/studio/procgen-export.mjs",
+      "generator": {
+        "preset": "tree-willow",
+        "seed": 7,
+        "call": "wb.vegetation.scatterTrees({ points: [[0, 0]], species: { willow: 1 } }, b)"
+      },
+      "type": "model",
+      "profile": "prop",
+      "file": "src/assets/models/procgen/tree-willow.glb",
+      "sha256": "f3769b6610a6774f3913e09e82466894510230c046e938a7d136eaf5aa65f0a4",
+      "processed": {
+        "bytes": 14536,
+        "extensions": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization"
+        ],
+        "triangles": 948,
+        "materials": 2,
+        "textures": [],
+        "size": [
+          8.407,
+          8.584,
+          7.064
+        ],
+        "compression": "EXT_meshopt_compression + KHR_mesh_quantization"
+      }
+    },
+    {
       "id": "wood_planks",
       "name": "Wood Planks",
       "type": "texture-set",

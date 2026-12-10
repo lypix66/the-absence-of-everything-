@@ -1,0 +1,57 @@
+# Système de production 3D procédurale (`src/procgen/`)
+
+_Créé en phase 02 du studio (10 décembre 2026). **Pas encore intégré au jeu** : seules la démo et les exports l'utilisent. L'intégration dans une scène du jeu est un chantier séparé, à valider par l'auteur._
+
+## Principes
+- **Three.js r170 uniquement** : `BufferGeometry`, `InstancedMesh`, `MeshStandardMaterial` patché par `patchStandard` (brouillard, respiration, vent), `ShaderMaterial` pour l'eau et le ciel.
+- **Peu d'appels de rendu.** Tout passe par un `GeometryBatch` : une géométrie fusionnée par matériau, plus un `InstancedMesh` par élément répété (fenêtres, balustres, arbres, herbes, tambours de colonne).
+- **Matériaux partagés.** `MaterialLibrary.get(key)` met en cache un matériau par clé (`plaster`, `stone`, `cobble`, `marble`, `roof`, `wood`, `rock`, `plain`, `metal`, `glass`, `glow`, `foliage`, `grass`, `water`, `waterfall`, `cosmic`). La couleur vient des couleurs de sommet, et les textures CC0 sont celles du catalogue.
+- **Mémoire.** Tout ce qui est créé passe par un `ResourceTracker` ; `WorldBuilder.dispose()` libère tout. Le test de fuite de la démo vérifie que les compteurs `renderer.info.memory` reviennent identiques après 3 reconstructions.
+- **Déterminisme.** `Rng` (mulberry32) avec `fork(sel)` par générateur : même graine, même monde.
+- **Règles artistiques, pas du hasard brut** (détail plus bas, par générateur).
+
+## API
+```js
+import { WorldBuilder } from './procgen/index.js';
+const wb = new WorldBuilder({ seed: 7, quality: 'medium', catalog });   // catalog : src/assets/catalog.json
+const b = wb.batch();
+const st = wb.streets.generate({ path: [[-24, 0], [26, 0]], right: 3 }, b);
+scene.add(b.build('quartier'));
+scene.add(wb.lighting.rig({ preset: 'dusk' })); wb.lighting.add(st.emitters);
+scene.add(wb.environment.sky());
+// chaque image : wb.update(dt, camera)      fin : wb.dispose()
+```
+
+| Générateur | Méthodes | Règles |
+|---|---|---|
+| `buildings` | `generate({ style, roof, floors, bays, tint, x, z, ry })` | Styles `townhouse`, `arcade`, `tower`, `workshop`, `palazzo`. Toits `gable`, `gable-street`, `hip`, `dome`, `terrace`, `spire`. Proportions bornées (travée 2,25–2,75 m, rez-de-chaussée 3,6–4,4 m, étages 3,0–3,3 m). Fenêtres plus hautes en bas qu'en haut, porte dans l'axe, bandeaux, corniche, chaînes d'angle, balcons sur les étages nobles |
+| `streets` | `plan()`, `generate({ path, width, left, right, lamps, garlands, furniture })` | Deux voisins ne partagent ni style ni toit ; jamais trois hauteurs égales de suite ; un bâtiment repère (tour) en bout de rue ; lampadaires en quinconce ; guirlandes entre lampadaires |
+| `terrain` | `terrain()` (renvoie `heightAt`), `rocks`, `cliff`, `floatingIsland`, `rockVariants` | Plateaux et creusements (rivières) ; couleur selon la pente et l'altitude ; falaise en strates dont l'épaisseur, le surplomb et la ligne de crête varient par bruit basse fréquence |
+| `vegetation` | `scatterTrees`, `bushes`, `flowers`, `grass`, `forest`, `garden` | 5 espèces × 3 variantes. Forêt : Poisson plus dense au cœur, essences regroupées par bruit, clairières fleuries, chemins dégagés. Jardin à la française : symétrie, haies avec entrée, fontaine centrale, paires de couleurs harmonisées |
+| `bridges` | `generate({ a, b, type: 'stone'\|'plank'\|'light', archDepth })` | Une arche tous les ~7,5 m, tablier bombé, parapets et 4 lanternes. `a`/`b` sont au **pied** des arches : le tablier est à `y + archDepth` |
+| `props` | `bench`, `lampPost`, `planter`, `fountain`, `well`, `barrel`, `crate`, `marketStall`, `statue`, `garland`, `pergola` | Renvoient `{ emitters }` (sources lumineuses à donner à `lighting.add`) |
+| `lighting` | `rig({ preset, sunDir, shadows })`, `add(emitters)`, `update(camera)` | Préréglages `dusk`, `night`, `cosmic`, `dawn` ; ils règlent aussi le brouillard partagé. 2/4/6 `PointLight` réels (low/medium/high) réattribués chaque image aux sources les plus proches et visibles ; les autres restent émissives + bloom |
+| `environment` | `sky`, `river`, `waterfall` (renvoie `mist` à ajouter), `ruins`, `cosmic` (renvoie `{ group, emitter }`), `bob`, `update` | Ruines : dégradation croissante loin de l'entrée. Îles flottantes : animées par `bob` |
+| `assets` | `load(id, data)`, `instance(id, opts)`, `instanced(id, matrices)` | **Refuse tout id absent du catalogue** (droits non vérifiés) |
+
+### Pièges connus
+- Une façade orientée à contre-jour du soleil du préréglage paraît noire : placer les façades principales face au soleil (`sunDir`) ou donner un `sunDir` adapté à la composition.
+- `waterfall().mist` et `cosmic().group` ne sont pas dans le lot : il faut les ajouter à la scène.
+- Le GLSL partagé n'a pas de `snoise` : utiliser `vnoise`, `fbm` ou `fbm3o`.
+
+## Démonstration (hors APK)
+`npm run build` produit aussi `dist/procgen.html` + `dist/procgen.js` ; l'APK ne copie que `index.html` et `game.js`.
+- `procgen.html?scene=street` : 3 bâtiments différents, une rue, un jardin, un pont de pierre sur une rivière, du mobilier procédural, 2 modèles CC0 Poly Haven chargés via le catalogue, éclairage complet.
+- `procgen.html?scene=nature` : terrain, falaise en amphithéâtre, cascade, rivière, forêts, rochers, ruines, 3 îles flottantes, structure cosmique.
+- Paramètres : `?q=low|medium|high`, `?view=<nom>`, `?seed=<n>`, `?tour=1` (visite automatique). Glisser pour regarder.
+- `npm run demo -- --scene=all --leak=3` : captures, coût par vue, test de fuite, erreurs JS/shader (sortie `demo-out/`).
+
+## Export GLB
+`npm run procgen:export -- <preset...> [--seed=7] [--catalog]` (liste : `--list`).
+Chromium exécute les vrais générateurs. Ensuite :
+1. les instances sont « cuites » ;
+2. GLTFExporter exporte, avec des textures JPEG de 512 px au plus, et des matériaux lumineux en `KHR_materials_unlit` ;
+3. gltf-transform compresse (dedup, prune, weld, quantize, meshopt) ;
+4. le fichier est validé selon le profil `procgen` ou `prop` ;
+5. il est rechargé dans GLTFLoader pour produire une planche de contrôle (`model-out/<id>.png`) ;
+6. avec `--catalog`, le fichier va dans `src/assets/models/procgen/`, une entrée au catalogue est créée (licence `original`) et le `LICENSES.md` est régénéré.

@@ -12,7 +12,11 @@
     "check": "npm run check:syntax && npm run check:secrets && npm run check:assets && npm run check:story",
     "smoke": "node tools/studio/smoke.cjs",
     "test": "npm run check && npm run build && npm run smoke",
-    "model": "node tools/studio/model-lab.cjs"
+    "model": "node tools/studio/model-lab.cjs",
+    "demo": "node tools/studio/demo-shots.cjs",
+    "asset:import": "node tools/studio/assets/import-asset.mjs",
+    "asset:validate": "node tools/studio/assets/validate.mjs",
+    "procgen:export": "node tools/studio/procgen-export.mjs"
   },
   "keywords": [],
   "author": "",

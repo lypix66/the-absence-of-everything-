@@ -36,3 +36,6 @@ Ajouter ou refaire un quartier, une rue, une place, un marché, un intérieur vi
 ## Références
 - `references/kit-api.md` : API du kit, de `house` et de `Ground`, avec exemples.
 - `references/district-recipes.md` : recettes de quartiers (résidentiel, marché, sacré, belvédère).
+
+## Outils procéduraux (phase 02)
+`src/procgen/` fournit `streets.generate` (règles de variété), `buildings.generate` (5 styles, 6 toits, proportions bornées), `props`, `lighting` (pool de lumières réattribué). Fiche : `AI_KNOWLEDGE/PROCGEN.md`. Prototyper un quartier dans `src/demo/procgen-demo.js`, le valider avec `npm run demo` (captures, coûts, fuite mémoire), puis seulement proposer son intégration au jeu à l'auteur.

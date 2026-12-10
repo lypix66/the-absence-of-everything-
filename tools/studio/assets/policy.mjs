@@ -14,6 +14,8 @@ export const SUPPORTED_EXTENSIONS = new Set([
 export const LIMITS = {
   model: { maxTriangles: 20000, maxMaterials: 6, maxTexture: 1024, maxBytes: 3 * 1024 * 1024, minSize: 0.01, maxSize: 500 },
   prop: { maxTriangles: 5000, maxMaterials: 4, maxTexture: 512, maxBytes: 1024 * 1024 },
+  // procedural exports (whole buildings, bridges): more materials (one per surface type), textures capped at 512
+  procgen: { maxTriangles: 40000, maxMaterials: 10, maxTexture: 512, maxBytes: 3 * 1024 * 1024 },
   texture: { maxTexture: 1024, maxBytes: 600 * 1024 },
   download: { maxBytes: 80 * 1024 * 1024 },
 };

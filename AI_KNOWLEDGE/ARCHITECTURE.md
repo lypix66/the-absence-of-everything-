@@ -38,6 +38,9 @@ L'ordre des mondes est défini dans `main.js` (`worldList`). Un monde appelle `g
 | `worlds/creation/` | Monde II (La Création), plus court | |
 | `worlds/awakening/` | Ancien Monde I : mer, arbres, rochers, colonnade. Plusieurs modules (`Ocean`, `Trees`) sont réutilisés par `threshold` | |
 
+## Production procédurale (`src/procgen/`, `src/demo/`)
+Bibliothèque de générateurs indépendants (bâtiments, rues, terrain, végétation, ponts, mobilier, éclairage, environnements) et chargeur d'assets catalogués. **Non branchée sur le jeu** : utilisée par la démo `dist/procgen.html` (hors APK) et par l'export GLB. Voir `PROCGEN.md`.
+
 ## Chapitre I (`src/worlds/threshold/`)
 | Fichier | Rôle |
 |---|---|

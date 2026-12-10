@@ -43,3 +43,6 @@ Contenu extrait d'un jeu existant, licence inconnue, NC, ND ou SA, fichier plus 
 ## Références
 - `references/sources.md` : sources, licences et accessibilité.
 - `references/glb-pipeline.md` : charger, inspecter et alléger un `.glb` avec Three.js, sans Blender.
+
+## Import et catalogue (phase 02)
+Tout asset externe passe par `npm run asset:import -- <polyhaven|ambientcg|sketchfab|quaternius|manual> <id>` (contrôle de licence, optimisation meshopt, validation, entrée au catalogue avec sha256). Jamais de copie manuelle dans `src/assets/`. Détails : `AI_KNOWLEDGE/ASSETS.md`. Au runtime, charger par `AssetLibrary` (refuse les id hors catalogue).

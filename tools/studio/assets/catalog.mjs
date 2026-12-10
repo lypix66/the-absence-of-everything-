@@ -14,10 +14,11 @@ export function upsert(entry) {
   writeCatalog(c); return c;
 }
 export function writeLicenses(dir, title) {
-  const c = readCatalog(); const rows = c.assets.filter((a) => (a.files || [a.file]).some((f) => f.startsWith(dir + '/')));
-  const lines = [`# ${title}`, '', 'Fichier généré par `tools/studio/assets/import-asset.mjs` depuis `src/assets/catalog.json`. Ne pas éditer à la main.', '',
+  const c = readCatalog(); const here = (f) => f.startsWith(dir + '/') && !f.slice(dir.length + 1).includes('/'); // direct children only
+  const rows = c.assets.filter((a) => (a.files || [a.file]).some(here));
+  const lines = [`# ${title}`, '', 'Fichier généré par les outils `tools/studio/assets/import-asset.mjs` et `tools/studio/procgen-export.mjs` depuis `src/assets/catalog.json`. Ne pas éditer à la main.', '',
     '| Fichier | Source | Auteur | Licence | Récupéré le |', '|---|---|---|---|---|'];
-  for (const a of rows) for (const f of a.files || [a.file]) if (f.startsWith(dir + '/'))
-    lines.push(`| \`${f.slice(dir.length + 1)}\` | [${a.source}](${a.sourceUrl}) | ${a.author} | ${a.license}${LICENSES[a.license]?.url ? ` ([texte](${LICENSES[a.license].url}))` : ''} | ${a.retrieved} |`);
+  for (const a of rows) for (const f of a.files || [a.file]) if (here(f))
+    lines.push(`| \`${f.slice(dir.length + 1)}\` | ${/^https?:/.test(a.sourceUrl) ? `[${a.source}](${a.sourceUrl})` : `${a.source} (\`${a.sourceUrl}\`)`} | ${a.author} | ${a.license}${LICENSES[a.license]?.url ? ` ([texte](${LICENSES[a.license].url}))` : ''} | ${a.retrieved} |`);
   writeFileSync(`${dir}/LICENSES.md`, lines.join('\n') + '\n');
 }

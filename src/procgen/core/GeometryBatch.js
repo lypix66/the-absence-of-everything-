@@ -87,7 +87,10 @@ export function bakeInstances(root) {
     const list = [];
     for (let i = 0; i < im.count; i++) {
       const g = im.geometry.clone(); im.getMatrixAt(i, m); g.applyMatrix4(m);
-      if (im.instanceColor) { const c = new Color(); im.getColorAt(i, c); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new Float32BufferAttribute(a, 3)); }
+      if (im.instanceColor) { // instance colour × the geometry's own vertex colours (crown gradients, blade roots)
+        const c = new Color(); im.getColorAt(i, c); const n = g.attributes.position.count, a = new Float32Array(n * 3), own = g.attributes.color;
+        for (let k = 0; k < n; k++) { a[k * 3] = c.r * (own ? own.getX(k) : 1); a[k * 3 + 1] = c.g * (own ? own.getY(k) : 1); a[k * 3 + 2] = c.b * (own ? own.getZ(k) : 1); }
+        g.setAttribute('color', new Float32BufferAttribute(a, 3)); }
       for (const k of Object.keys(g.attributes)) if (!KEEP.has(k)) g.deleteAttribute(k);
       if (!g.index) { const n = g.attributes.position.count, idx = new Uint32Array(n); for (let k = 0; k < n; k++) idx[k] = k; g.setIndex(new BufferAttribute(idx, 1)); }
       list.push(g);
