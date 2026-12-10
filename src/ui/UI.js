@@ -19,7 +19,7 @@ export class UI {
   }
 
   // --- spoken lines ---
-  async say(speaker, text, { hold = null, murmur = true, pitch = 92, style = 'other' } = {}) {
+  async say(speaker, text, { hold = null, murmur = true, pitch = 92, style = 'other', voice = null } = {}) {
     const { sub, speaker: sp, line } = this.el;
     sp.textContent = speaker || '';
     sub.dataset.style = style;
@@ -33,7 +33,9 @@ export class UI {
       line.appendChild(s);
     });
     sub.classList.add('show');
-    if (murmur && style === 'other') this.audio.murmur(text, { pitch });
+    if (murmur && style !== 'narration') {
+      if (voice === 'kai') this.audio.kaiVoice?.(text); else this.audio.murmur(text, { pitch });
+    }
     const ms = hold ?? Math.max(2600, 900 + text.length * 52);
     this.skipRequested = false;
     const t0 = G.uTime.value;
@@ -44,14 +46,31 @@ export class UI {
   }
   skip() { this.skipRequested = true; }
 
+  // Ambient lines (inhabitants talking among themselves, Kai thinking aloud
+  // while walking): never block, never steal the camera; queued and short.
+  bark(speaker, text, { ms = null } = {}) {
+    const b = document.getElementById('bark');
+    if (!b) return;
+    const el = document.createElement('div');
+    el.className = 'bark-line';
+    el.innerHTML = `<b></b><span></span>`;
+    el.querySelector('b').textContent = speaker;
+    el.querySelector('span').textContent = text;
+    b.appendChild(el);
+    while (b.children.length > 3) b.firstChild.remove();
+    requestAnimationFrame(() => el.classList.add('show'));
+    const hold = ms ?? Math.max(3200, 1200 + text.length * 55);
+    wait(hold).then(() => { el.classList.remove('show'); wait(900).then(() => el.remove()); });
+  }
+
   // A pause that is part of the dialogue (silences are written, not incidental).
   async silence(ms) { await wait(ms); }
 
   // --- choices (+ the option to say nothing) ---
-  choose(options, { silenceAfter = 11000 } = {}) {
+  choose(options, { silenceAfter = 11000, allowSilence = true } = {}) {
     const { choices } = this.el;
     choices.innerHTML = '';
-    const all = [...options, { text: '…', silence: true }];
+    const all = allowSilence ? [...options, { text: '…', silence: true }] : [...options];
     all.forEach((o, i) => {
       const b = document.createElement('button');
       b.className = 'choice' + (o.silence ? ' quiet' : '');
@@ -63,7 +82,7 @@ export class UI {
     });
     const track = document.createElement('div');
     track.id = 'silence-track'; track.innerHTML = '<div id="silence-bar"></div>';
-    choices.appendChild(track);
+    if (allowSilence) choices.appendChild(track);
     const silenceBar = track.firstChild;
     choices.classList.add('show');
     silenceBar.style.transform = 'scaleX(0)';
@@ -77,7 +96,7 @@ export class UI {
           await wait(50);
           const k = (G.uTime.value - t0) * 1000 / silenceAfter;
           silenceBar.style.transform = `scaleX(${Math.min(1, k)})`;
-          if (k >= 1 && this.choiceState === st) this.resolveChoice(all.length - 1, true);
+          if (allowSilence && k >= 1 && this.choiceState === st) this.resolveChoice(all.length - 1, true);
         }
       })();
     });
@@ -95,8 +114,8 @@ export class UI {
     const st = this.choiceState; if (!st || i >= st.all.length) return;
     this.choiceState = null;
     this.el.choices.classList.remove('show');
-    this.audio.tick(i === st.all.length - 1 ? 600 : 1100, 0.025);
     const o = st.all[i];
+    this.audio.tick(o.silence ? 600 : 1100, 0.025);
     st.resolve(o.silence ? { silence: true, timedOut } : { index: i, text: o.text });
   }
 

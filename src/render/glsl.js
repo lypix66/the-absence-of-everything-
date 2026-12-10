@@ -17,6 +17,9 @@ export const G = {
   uFlow: { value: 0 },          // sky flowing down the horizon (transition)
   uIris: { value: 0 },          // 0..1 how open the Iris is
   uWorldGlow: { value: 1 },     // global emissive multiplier
+  uGaze: { value: 0 },          // 0..1 gaze synchronisation progress
+  uReality: { value: 0 },       // 0..1 how unreal the city has become (act IV)
+  uLayer: { value: 0 },         // 0..1 the hidden layer revealed by closing the eyes
 };
 
 export const NOISE = /* glsl */ `

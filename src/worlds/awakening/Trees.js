@@ -12,7 +12,7 @@ import { G, NOISE, FOG_PARS, patchStandard } from '../../render/glsl.js';
 const noise = new Simplex(7);
 
 // Tube with a radius profile and knotted surface. aTube = (u, v, level)
-function taperedTube(points, { segs = 18, radial = 10, r0 = 1, r1 = 0.1, level = 0, vOffset = 0, vScale = 1 }) {
+export function taperedTube(points, { segs = 18, radial = 10, r0 = 1, r1 = 0.1, level = 0, vOffset = 0, vScale = 1 }) {
   const curve = new CatmullRomCurve3(points, false, 'centripetal');
   const frames = curve.computeFrenetFrames(segs, false);
   const pos = [], nor = [], tube = [], idx = [];
@@ -57,7 +57,7 @@ function wander(start, dir, length, n, rng, curl, up) {
   return pts;
 }
 
-function growTree(origin, height, seed) {
+export function growTree(origin, height, seed) {
   const rng = mulberry32(seed);
   const geos = [];
   const tips = [];      // canopy clusters {p, r}
@@ -125,17 +125,19 @@ function growTree(origin, height, seed) {
   return { geo: mergeGeometries(geos, false), tips, hangs, baseR, roots };
 }
 
-export function createGrove(center, quality) {
+export const GROVE_LAYOUT = [
+  [0, 0, 92], [34, -18, 58], [-30, 22, 64], [-44, -30, 48], [40, 34, 52],
+  [8, 52, 44], [-62, 2, 40], [66, -2, 38], [14, -58, 50], [-18, -66, 36],
+];
+
+// layout: [dx, dz, height, seed?] per tree, relative to center
+export function createGrove(center, quality, layout = GROVE_LAYOUT) {
   const group = new Group();
   const rng = mulberry32(41);
-  const layout = [
-    [0, 0, 92], [34, -18, 58], [-30, 22, 64], [-44, -30, 48], [40, 34, 52],
-    [8, 52, 44], [-62, 2, 40], [66, -2, 38], [14, -58, 50], [-18, -66, 36],
-  ];
   const all = [], tips = [], hangs = [], colliders = [];
-  layout.forEach(([dx, dz, h], i) => {
+  layout.forEach(([dx, dz, h, seed], i) => {
     const o = new Vector3(center.x + dx, 0, center.z + dz);
-    const t = growTree(o, h, 100 + i * 17);
+    const t = growTree(o, h, seed ?? 100 + i * 17);
     all.push(t.geo);
     tips.push(...t.tips);
     hangs.push(...t.hangs);

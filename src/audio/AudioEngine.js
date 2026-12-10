@@ -257,6 +257,60 @@ export class AudioEngine {
     };
   }
 
+
+  // Kai's voice: short filtered sine "syllables" with a slight digital glide,
+  // warm rather than beepy. Never words: the subtitles carry the meaning.
+  kaiVoice(text, { gain = 0.05 } = {}) {
+    if (!this.ready) return;
+    const ctx = this.ctx; let t = ctx.currentTime + 0.04;
+    const n = Math.min(26, Math.max(3, Math.round(text.length / 4.5)));
+    const base = 520 + Math.random() * 40;
+    const out = ctx.createGain(); out.gain.value = gain; out.connect(this.buses.voice);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.connect(out);
+    const q = /\?\s*$/.test(text);
+    for (let i = 0; i < n; i++) {
+      if (Math.random() < 0.14) { t += 0.09; continue; }
+      const d = 0.05 + Math.random() * 0.07;
+      const o = ctx.createOscillator(); o.type = i % 3 ? 'sine' : 'triangle';
+      const f0 = base * Math.pow(2, (Math.floor(Math.random() * 5) - 2) / 12) * (q && i > n - 3 ? 1.25 : 1);
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (0.93 + Math.random() * 0.14), t + d);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(lp); o.start(t); o.stop(t + d + 0.02);
+      t += d + 0.025 + Math.random() * 0.03;
+    }
+  }
+
+  // Gaze alignment confirmation: a soft crystalline pair, brighter for deeper levels.
+  alignChime(level = 1) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    const roots = [0, 74, 76, 79, 81, 86];
+    const m = roots[Math.max(1, Math.min(5, level))];
+    this.bell(NOTE(m), { when: t, gain: 0.05, decay: 3.5, ratio: 2.0, index: 1.2, pan: -0.2 });
+    this.bell(NOTE(m + 7), { when: t + 0.09, gain: 0.04, decay: 4, ratio: 2.0, index: 1.0, pan: 0.2 });
+  }
+
+  // Footsteps on stone / wood (the city), the water version stays for the sea.
+  stoneStep(intensity = 0.6, wood = false) {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const s = this.noiseSource(false), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = 'bandpass'; f.frequency.value = wood ? 380 + Math.random() * 120 : 1400 + Math.random() * 600; f.Q.value = wood ? 2.5 : 0.9;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((wood ? 0.07 : 0.035) * intensity, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + (wood ? 0.16 : 0.09));
+    s.connect(f).connect(g).connect(this.buses.sfx); s.start(t); s.stop(t + 0.2);
+  }
+
+  // A positional noise source (fountain, waterfall, crowd murmur bed).
+  spatialNoise(pos, { type = 'bandpass', freq = 1800, q = 0.5, gain = 0.1, ref = 6, lfoRate = 0.3, lfoDepth = 0.3 } = {}) {
+    const ctx = this.ctx;
+    const pan = ctx.createPanner();
+    pan.panningModel = 'HRTF'; pan.distanceModel = 'inverse'; pan.refDistance = ref; pan.rolloffFactor = 1.2; pan.maxDistance = 400;
+    if (pan.positionX) { pan.positionX.value = pos.x; pan.positionY.value = pos.y; pan.positionZ.value = pos.z; }
+    const bed = this.noiseBed({ type, freq, q, gain, bus: 'spatial', lfoRate, lfoDepth });
+    bed.g.disconnect(); bed.g.connect(pan).connect(this.buses.spatial);
+    return bed;
+  }
+
   // ---------- one-shots ----------
   footstep(intensity = 0.6) {
     if (!this.ready) return;

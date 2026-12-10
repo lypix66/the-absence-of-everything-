@@ -57,8 +57,8 @@ export class Player {
     this._right.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     const wish = this._wish.set(0, 0, 0).addScaledVector(this._fwd, ax.f).addScaledVector(this._right, ax.s);
     if (wish.lengthSq() > 1) wish.normalize();
-    const speed = (ax.run ? 8.5 : 4.2) * this.speedMul;
-    const accel = this.grounded ? 6 : 1.5;
+    const speed = (ax.run ? 9.0 : 5.2) * this.speedMul;
+    const accel = this.grounded ? 9 : 1.5;
     this.vel.x = damp(this.vel.x, wish.x * speed, accel, dt);
     this.vel.z = damp(this.vel.z, wish.z * speed, accel, dt);
 
@@ -86,11 +86,11 @@ export class Player {
     this.camOffsetY = damp(this.camOffsetY, 0, 8, dt);
 
     const hs = Math.hypot(this.vel.x, this.vel.z);
-    this.moveAmount = damp(this.moveAmount, clamp(hs / 4.2, 0, 1.5), 6, dt);
+    this.moveAmount = damp(this.moveAmount, clamp(hs / 5.2, 0, 1.5), 6, dt);
     if (this.grounded && hs > 0.4) {
       this.stride += hs * dt;
       this.bob += hs * dt * 1.9;
-      if (this.stride > (ax.run ? 1.6 : 1.05)) { this.stride = 0; this.onStep?.(this.pos, clamp(hs / 6, 0.3, 1)); }
+      if (this.stride > (ax.run ? 1.7 : 1.15)) { this.stride = 0; this.onStep?.(this.pos, clamp(hs / 6, 0.3, 1)); }
     }
 
     // stillness: no movement + almost no looking

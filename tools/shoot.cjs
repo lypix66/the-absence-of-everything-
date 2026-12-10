@@ -200,6 +200,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await ev(() => { window.__game.world.sea.visible = true; }); 
     }
   }
+  if (scenario === 'city') {
+    // tour of the City of the Threshold: [name, x, y, z, yaw, pitch]
+    const views = JSON.parse(process.env.VIEWS || 'null') || [
+      ['c-plaza', 0, 10, 12, 0, 0.05], ['c-market', 0, 10, 39, 0, 0.02], ['c-resid', -16, 10, 0, Math.PI / 2, 0.05],
+      ['c-temple', 8, 10, 2, -Math.PI / 2, 0.08], ['c-hall', 29, 12.4, 0, -Math.PI / 2, 0.1], ['c-upper', -30, 12, -13, 0, 0.05],
+      ['c-shore', 3, 0.5, 84, 0.1, 0.12], ['c-obs', 0, 17, -47, 0, 0.1], ['c-garden', -20, 10, 17, Math.PI / 2 + 0.3, 0.05],
+    ];
+    await gsleep(1.5);
+    for (const [name, x, y, z, yaw, pitch] of views) {
+      await tp(x, y, z, yaw, pitch); await gsleep(1.2); await shot(name);
+      if (process.env.PERF) console.log(name, JSON.stringify(await ev(async () => { const i = window.__game.engine.renderer.info; i.autoReset = false; await new Promise((r) => requestAnimationFrame(r)); i.reset(); await new Promise((r) => requestAnimationFrame(r)); const o = { calls: i.render.calls, tris: i.render.triangles, points: i.render.points }; i.autoReset = true; return o; })));
+    }
+  }
   console.log('ERRORS', errors.length); errors.slice(0, 30).forEach((e) => console.log('  ', e.slice(0, 300)));
   await browser.close(); srv.close();
 })().catch((e) => { console.error(e); process.exit(1); });

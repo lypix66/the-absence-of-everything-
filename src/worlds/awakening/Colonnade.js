@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { mulberry32 } from '../../core/noise.js';
 import { patchStandard } from '../../render/glsl.js';
 
-function columnGeometry(h = 12, r = 0.9) {
+export function columnGeometry(h = 12, r = 0.9) {
   const pts = [];
   // plinth + torus base
   pts.push(new Vector2(0, 0), new Vector2(r * 1.45, 0), new Vector2(r * 1.45, 0.45), new Vector2(r * 1.3, 0.5));
@@ -39,7 +39,7 @@ function columnGeometry(h = 12, r = 0.9) {
   return g;
 }
 
-function archGeometry(span, rise, thick, depth) {
+export function archGeometry(span, rise, thick, depth) {
   const outer = span / 2 + thick;
   const shape = new Shape();
   shape.moveTo(-outer, 0);

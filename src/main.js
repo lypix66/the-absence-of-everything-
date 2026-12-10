@@ -9,6 +9,7 @@ if (IS_TOUCH) Object.assign(HINTS, HINTS_TOUCH);
 import { Player } from './core/Player.js';
 import { UI } from './ui/UI.js';
 import { Awakening } from './worlds/awakening/Awakening.js';
+import { Threshold } from './worlds/threshold/Threshold.js';
 import { Creation } from './worlds/creation/Creation.js';
 import { tickTime } from './core/time.js';
 
@@ -33,7 +34,7 @@ class Game {
     this.clock = new Clock();
     this.mode = 'title';
     this.paused = false;
-    this.worldList = [Awakening, Creation];
+    this.worldList = params.get('world') === 'awakening' ? [Awakening, Creation] : [Threshold, Creation];
     this.worldIndex = 0;
     this.titleT = 0;
 
@@ -140,6 +141,7 @@ class Game {
     this.titleT += dt;
     const t = this.titleT;
     const cam = this.engine.camera;
+    if (this.world?.titleCamera) { this.world.titleCamera(t, cam); this.player.pos.set(cam.position.x, 0, cam.position.z); return; }
     cam.position.set(-34 + Math.sin(t * 0.03) * 10, 5.5 + Math.sin(t * 0.05) * 1.5, 46 - t * 0.4);
     cam.rotation.set(0.07 + Math.sin(t * 0.04) * 0.02, -0.12 + Math.sin(t * 0.02) * 0.08, 0, 'YXZ');
     this.player.pos.set(cam.position.x, 0, cam.position.z);
