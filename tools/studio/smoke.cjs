@@ -46,10 +46,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await new Promise((r) => requestAnimationFrame(r)); i.reset(); await new Promise((r) => requestAnimationFrame(r));
       const r = { calls: i.render.calls, tris: i.render.triangles, programs: i.programs.length, textures: i.memory.textures }; i.autoReset = true; return r;
     });
-    await page.screenshot({ path: path.join(out, `${q}-${name}.png`) });
+    // a software-rendered frame can take seconds on a busy CI runner: captures are evidence, not the
+    // pass criterion (errors and budgets are), so a capture that times out twice is only a warning
+    let shot = false;
+    for (let k = 0; k < 2 && !shot; k++) {
+      try { await page.screenshot({ path: path.join(out, `${q}-${name}.png`), timeout: 90000 }); shot = true; }
+      catch (e) { console.log(`! capture ${name} : ${e.message.split('\n')[0]}`); }
+    }
     const ok = !checkBudget || (info.calls <= v.calls && info.tris <= v.tris);
     if (!ok) over++;
-    report[name] = { ...info, budgetCalls: v.calls, budgetTris: v.tris, ok };
+    report[name] = { ...info, budgetCalls: v.calls, budgetTris: v.tris, ok, screenshot: shot };
     console.log(`${ok ? '✓' : '✗'} ${name}: ${info.calls}/${v.calls} appels, ${(info.tris / 1000).toFixed(0)}k/${(v.tris / 1000).toFixed(0)}k triangles, ${info.programs} shaders`);
   }
   fs.writeFileSync(path.join(out, `report-${q}.json`), JSON.stringify({ q, cp, errors, views: report }, null, 2));
