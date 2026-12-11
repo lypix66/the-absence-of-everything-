@@ -29,6 +29,15 @@ _Mis à jour : 11 décembre 2026, phase 04 du studio._
 - Entièrement procédural (`src/worlds/district/`). Testé par `npm run test:district` (14 contrôles, dont le parcours complet à pied). Rapport : `docs/11-RAPPORT-STUDIO-PHASE-04.md`.
 - **Hors du parcours du Chapitre I.** Il sert de référence pour les futures dimensions.
 
+## Consolidation (phase 05, branche `studio/phase-05-consolidation`, non fusionnée)
+- Les suites navigateur tournent en CI (`ci.yml`, job `smoke`).
+- Retouches visuelles :
+  - fleurs à corolle ;
+  - feuillage de pergola en petites feuilles ;
+  - ampoules de guirlande plus petites ;
+  - quai du quartier avec barques, bancs et caisses.
+- Rapport global et visuel du jeu entier, destiné à un relecteur extérieur (ChatGPT) : `docs/12-RAPPORT-GLOBAL.md` et `docs/12-RAPPORT-GLOBAL.pdf`.
+
 ## Points faibles connus (repris du rapport final)
 - Habitants stylisés, simples de près.
 - Salle du temple sobre.
@@ -37,7 +46,6 @@ _Mis à jour : 11 décembre 2026, phase 04 du studio._
 - APK signé avec la clé debug.
 
 ## Prochaines phases (proposées, non commencées)
-0. **Ajouter `npm run test:studio` à la CI** (modification de `ci.yml` : validation de l'auteur requise).
 1. **Brancher la couche de production dans le Chapitre I**, système par système (dialogues compilés via `toSteps`, puis interactions, puis audio et VFX), chaque étape sur sa branche.
 1. **Reconstruction de la ville** avec les générateurs de `src/procgen/`, après validation de la démo par l'auteur.
 2. **Compteur de performance en jeu** (`?debug=fps`), pour mesurer sur le S24.

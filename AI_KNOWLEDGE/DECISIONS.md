@@ -97,4 +97,12 @@ Format : `## AAAA-MM-JJ — titre`, puis Contexte, Décision, Conséquences. On 
   - **Effet.** Programmes : 61 → 34. Rendu identique (Δ 0,000).
 - **Conséquences.**
   - L'APK ne change qu'à la fusion. La seule différence visible est alors une précompilation plus juste ; le quartier lui-même n'est accessible que par l'URL.
-  - Les suites navigateur (dont `district`) ne sont pas en CI tant que l'auteur n'a pas validé la modification de `ci.yml`.
+  - Les suites navigateur (dont `district`) sont ajoutées à la CI en phase 05.
+
+## 2026-12-11 — Suites navigateur en CI (phase 05)
+- **Décision.** Le job `smoke` lance `tests/browser/run-all.cjs`.
+  - Validation : l'auteur a demandé de « faire les modifications nécessaires », en réponse à la question posée sur ce point.
+  - La modification est faite sur une branche de chantier ; elle n'entre dans `main` qu'à la fusion validée.
+- **Conséquences.**
+  - Une régression de gameplay, de son, de rendu ou de performance du quartier bloque la CI.
+  - Les références visuelles sont déterministes d'une machine à l'autre (vérifié : CI verte avec les références générées dans le cloud).

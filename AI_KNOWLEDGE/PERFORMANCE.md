@@ -69,7 +69,7 @@ Mesures du 11/12/2026 (`npm run test:studio`, carte de démo, q=low, 960×540, S
 ## Quartier de la Veille (`npm run test:district`, 11 décembre 2026, 960×540, SwiftShader)
 | Profil | Appels max / budget | Triangles max / budget | Programmes | Textures |
 |---|---|---|---|---|
-| Basse | 128 / 200 | 408 k / 700 k | 32 | 22 |
+| Basse | 129 / 200 | 442 k / 700 k (408 k avant les fleurs à corolle de la phase 05) | 32 | 22 |
 | Moyenne | 158 / 230 | 474 k / 850 k | 34 | 30 |
 
 - Environ 50 appels viennent des 18 habitants ; ils sont masqués au-delà de 30 m (basse) ou 46 m.

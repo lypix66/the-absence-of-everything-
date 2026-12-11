@@ -18,7 +18,9 @@
 | `npm run studio` | idem, avec les captures de documentation | ~45 s |
 | `node tests/browser/visual.test.cjs --update` | régénère `tests/baselines/*.png` (vérifie d'abord que deux rendus sont identiques) | ~15 s |
 
-Les suites `test:studio` ne sont **pas encore en CI** : leur ajout au job `smoke` attend la validation de l'auteur (modification d'un workflow). Elles doivent être lancées à la main avant toute fusion qui touche `src/production/`.
+Depuis la phase 05, le job `smoke` de la CI lance aussi `tests/browser/run-all.cjs` (studio, audio, export, visuel, quartier : 52 contrôles). Les rapports sont dans l'artefact `smoke-<sha>`, sous `studio/`.
+
+`python3 tools/report-pdf.py <rapport.md> <sortie.pdf>` produit un PDF autonome (images intégrées) à partir d'un rapport Markdown de `docs/` ; il demande `pip install markdown pillow`.
 
 `smoke` et `shoot` exigent Playwright : il est préinstallé dans le cloud et installé à la volée en CI.
 
