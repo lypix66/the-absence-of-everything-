@@ -195,10 +195,16 @@ function overlap(a, b, margin = 0.05) {
     await s.check('commandes réelles : la touche Z/W fait avancer le joueur dans ce monde (boucle du jeu)', async () => {
       await ev(() => { const g = window.__game, w = g.world; g.player.override = null; g.player.pos.set(0, w.groundHeight(0, 40, 50), 40); g.player.yaw = 0; g.player.vel.set(0, 0, 0); });
       const z0 = await ev(() => window.__game.player.pos.z);
-      await page.keyboard.down('KeyW'); await page.waitForTimeout(2500); await page.keyboard.up('KeyW');
-      const z1 = await ev(() => window.__game.player.pos.z);
-      assert(z0 - z1 > 0.5, `${z0} → ${z1}`);
-      return `avancé de ${(z0 - z1).toFixed(2)} m vers le nord en 2,5 s (rendu logiciel lent)`;
+      // the key is held until the player has moved 1 m (or 20 s pass): the assertion no longer depends on
+      // how many frames the slow software renderer manages in a fixed wall-clock window (it failed 2 runs out
+      // of 3 in CI with a 2.5 s window: 0.47 m and 0.43 m for a 0.5 m threshold)
+      const t0 = Date.now();
+      await page.keyboard.down('KeyW');
+      await page.waitForFunction((z0) => z0 - window.__game.player.pos.z > 1, z0, { timeout: 20000, polling: 100 }).catch(() => {});
+      await page.keyboard.up('KeyW');
+      const z1 = await ev(() => window.__game.player.pos.z), sec = (Date.now() - t0) / 1000;
+      assert(z0 - z1 > 1, `${z0} → ${z1} en ${sec.toFixed(1)} s`);
+      return `avancé de ${(z0 - z1).toFixed(2)} m vers le nord, touche tenue ${sec.toFixed(1)} s (rendu logiciel lent)`;
     });
 
     // ---------------------------------------------------------------- performance

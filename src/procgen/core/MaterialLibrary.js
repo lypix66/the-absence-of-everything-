@@ -139,12 +139,14 @@ export class MaterialLibrary {
           float rip = vnoise(vec3(vFogWorld.x * 1.7, vFogWorld.z * 1.7 - t * 0.8, uTime * 0.3)) * 0.6 + vnoise(vec3(vFogWorld.xz * 5.0, uTime * 0.6)) * 0.4;
           vec3 V = normalize(cameraPosition - vFogWorld);
           vec3 N = normalize(vec3((rip - 0.5) * 0.35, 1.0, (vnoise(vec3(vFogWorld.zx * 2.3, uTime * 0.4)) - 0.5) * 0.35));
-          float fr = 0.08 + 0.85 * pow(1.0 - max(dot(V, N), 0.0), 4.0);
-          vec3 sky = mix(uFogColor * 1.25, uFogSun, 0.35 + 0.4 * max(dot(reflect(-V, N), normalize(uSunDir)), 0.0));
-          vec3 body = mix(uDeep, uShallow, 0.25 + 0.3 * n);
+          // reflection capped and darkened: water must stay DARKER than the path it runs beside
+          // (art-director review C.4: a pale river reads as the main path on a phone)
+          float fr = 0.05 + 0.4 * pow(1.0 - max(dot(V, N), 0.0), 5.0);
+          vec3 sky = mix(uFogColor, uFogSun * 0.7, 0.25 + 0.35 * max(dot(reflect(-V, N), normalize(uSunDir)), 0.0)) * 0.8;
+          vec3 body = mix(uDeep, uShallow, 0.3 + 0.35 * n);
           col = mix(body, sky, fr);
-          col += uFoam * pow(max(dot(reflect(-V, N), normalize(uSunDir)), 0.0), 60.0) * 1.2;
-          col = mix(col, uFoam * 0.9, smoothstep(0.44, 0.5, abs(vUv.x - 0.5)) * (0.4 + 0.4 * rip));
+          col += uFoam * pow(max(dot(reflect(-V, N), normalize(uSunDir)), 0.0), 80.0) * 0.9;
+          col = mix(col, uFoam * 0.75, smoothstep(0.46, 0.5, abs(vUv.x - 0.5)) * (0.3 + 0.3 * rip));
           gl_FragColor = vec4(applyFog(col, vFogWorld), 0.9);`);
         return m;
       }

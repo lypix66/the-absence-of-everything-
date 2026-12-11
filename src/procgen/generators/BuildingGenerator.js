@@ -29,6 +29,9 @@ export const ALL_STYLES = [...STYLES, 'rotunda'];
 const TINTS = [PALETTE.plasterRose, PALETTE.plasterLilac, PALETTE.plasterOchre, PALETTE.plasterCream, PALETTE.plasterTeal];
 const SHUTTERS = [0x2ec8b4, 0x5b3a8c, 0xd43a8a, 0x3a6a9a, 0x8a5a3a];
 const LIT = [new Color(2.6, 1.55, 0.7), new Color(2.4, 1.2, 0.9), new Color(1.9, 1.4, 1.0)];
+// option `warm` (phase 06 lab): deeper amber panes that stay coloured after tone mapping and bloom,
+// with mullions; the default LIT is kept for the chapter so its look does not change
+const LIT_WARM = [new Color(1.7, 0.78, 0.26), new Color(1.5, 0.62, 0.3), new Color(1.6, 0.9, 0.4)];
 
 export class BuildingGenerator {
   constructor(builder) { this.b = builder; }
@@ -142,13 +145,17 @@ export class BuildingGenerator {
     const { rng } = p;
     const pane = this.b.shared('pane-' + kind, () => (kind === 'arched' || kind === 'round' ? archPane(1, 1.6) : plane(1, 1).translate(0, 0.5, 0)));
     const isLit = rng.chance(lit);
-    const glow = LIT[rng.int(0, 2)].clone().multiplyScalar(rng.range(0.7, 1.1));
+    const glow = (p.warm ? LIT_WARM : LIT)[rng.int(0, 2)].clone().multiplyScalar(rng.range(0.7, 1.1));
     const paneH = kind === 'arched' || kind === 'round' ? h / 1.6 : h;
     const pairs = kind === 'pair' ? [-w * 0.26, w * 0.26] : [0];
     const pw = kind === 'pair' ? w * 0.46 : w;
     for (const dx of pairs) {
       const sy = kind === 'arched' || kind === 'round' ? paneH : h;
       inst('pane-' + kind + (isLit ? '-lit' : ''), pane, isLit ? 'glow' : 'glass', x + dx, y, z + 0.015, 0, pw, sy, 1, isLit ? glow : 0xffffff);
+    }
+    if (p.warm) { // mullion and transom: a lit window reads as a window, not a white rectangle
+      const mh = kind === 'arched' || kind === 'round' ? paneH : h;
+      for (const dx of pairs) { put('wood', box(0.05, mh, 0.05), x + dx, y, z + 0.04, 0, PALETTE.woodDark); put('wood', box(pw, 0.05, 0.05), x + dx, y + mh * 0.62, z + 0.04, 0, PALETTE.woodDark); }
     }
     // frame (protrudes 8 cm), sill, head
     const t = 0.1;

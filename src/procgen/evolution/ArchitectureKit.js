@@ -20,7 +20,7 @@ import { box, cyl, lathe, gableRoof, hipRoof, archPane, archFrame, archWall, mat
 import { PALETTE } from '../core/MaterialLibrary.js';
 import { Rng } from '../core/rng.js';
 
-const LAMP = new Color(2.6, 1.55, 0.7);
+const LAMP = new Color(1.8, 0.86, 0.3); // amber, stays coloured after tone mapping (AD review: windows read white)
 
 // ---------------------------------------------------------------------------- tiles
 // one roof slope of overlapping barrel-tile courses, in slope space: x across (centred, length
@@ -411,6 +411,20 @@ export class ArchitectureKit {
       put('glass', plane(1.0, 1.3).translate(0, 0.65, 0), wx, pl + 1.0, D / 2 + 0.005, 0, 0xffffff); put('glass', plane(1.0, 1.3).translate(0, 0.65, 0), wx, pl + 1.0, D / 2 - t - 0.005, Math.PI, 0xffffff);
       for (const [w2, h2, xx, yy] of [[1.2, 0.1, 0, -0.05], [1.2, 0.1, 0, 1.3], [0.1, 1.4, -0.55, -0.05], [0.1, 1.4, 0.55, -0.05], [0.06, 1.3, 0, 0]]) put('wood', box(w2, h2, 0.08), wx + xx, pl + 1.0 + yy, D / 2 + 0.03, 0, 0xfff4e8);
     }
+    // back and side walls get windows too (art-director review, view 04: the back wall was blind).
+    // Outside: framed pane with mullion, sill and shutters, lit amber or dark; inside: the matching dark glass.
+    const outWin = (lx, ly, lz, rot, ww, wh, lit) => {
+      put(lit ? 'glow' : 'glass', plane(ww, wh).translate(0, wh / 2, 0.005), lx, ly, lz, rot, lit ? LAMP.clone().multiplyScalar(0.75) : 0xffffff);
+      put('glass', plane(ww, wh).rotateY(Math.PI).translate(0, wh / 2, -t - 0.01), lx, ly, lz, rot, 0xffffff);
+      for (const [w2, h2, xx, yy] of [[ww + 0.2, 0.1, 0, -0.05], [ww + 0.2, 0.12, 0, wh], [0.1, wh + 0.1, -ww / 2 - 0.05, -0.05], [0.1, wh + 0.1, ww / 2 + 0.05, -0.05], [0.05, wh, 0, 0], [ww, 0.05, 0, wh * 0.6]])
+        put('wood', box(w2, h2, 0.08).translate(xx, yy, 0.03), lx, ly, lz, rot, 0xfff4e8);
+      put('stone', box(ww + 0.36, 0.07, 0.22).translate(0, -0.1, 0.1), lx, ly, lz, rot, 0xfff4e8);
+      for (const s2 of [-1, 1]) put('wood', box(ww * 0.5, wh, 0.05).translate(s2 * (ww * 0.75 + 0.12), 0, 0.06), lx, ly, lz, rot, 0x3f2f7b);
+    };
+    outWin(-1.6, pl + 1.1, -D / 2, Math.PI, 0.9, 1.1, false);        // back, ground floor
+    outWin(1.6, pl + 1.1, -D / 2, Math.PI, 0.9, 1.1, true);
+    outWin(0, pl + 3.0, -D / 2, Math.PI, 1.1, 1.0, true);            // back, at the mezzanine (the bed's window)
+    for (const sx of [-1, 1]) { outWin(sx * W / 2, pl + 1.1, -0.4, sx * Math.PI / 2, 0.9, 1.2, sx > 0); outWin(sx * W / 2, pl + 3.0, -1.6, sx * Math.PI / 2, 0.7, 0.8, sx < 0); }
     // ceiling: beams and boards; a gable roof above (detailed tiles)
     for (let k = 0; k < 6; k++) put('wood', box(W - 2 * t, 0.22, 0.18), 0, pl + H - 0.22, -D / 2 + t + 0.4 + k * (D - 2 * t - 0.8) / 5, 0, PALETTE.woodDark);
     put('wood', box(W - 2 * t, 0.06, D - 2 * t), 0, pl + H, 0, 0, 0x8a6a5a);
@@ -454,6 +468,8 @@ export class ArchitectureKit {
     emitters.push({ pos: world(W / 2 - t - 1.2, pl + 0.6, -0.6), color: 0xff8a3a, intensity: 4, range: 5 });
     colliders.push({ box: { ...this.xz(world(W / 2 - t - 0.5, 0, -0.6)), y: y + pl + 0.4, hx: 0.35, hy: 0.4, hz: 0.3, ry, walkable: false } });
     colliders.push({ box: { ...this.xz(world(0, 0, 0)), y: y + pl / 2, hx: W / 2 + 0.15, hy: pl / 2, hz: D / 2 + 0.15, ry, walkable: true, solid: false } });
-    return { emitters, colliders, door: world(0, pl, D / 2 + 1.2), inside: world(0, pl, 0), floorY: y + pl };
+    // stairWalk: a walk from the stair foot up to the mezzanine (tests climb it), mezz: a point on the mezzanine
+    const sx = W / 2 - t - 0.5, stairWalk = [[sx, D / 2 - t - 0.5], [sx, -D / 2 + t + mz + 0.1], [sx - 0.2, -D / 2 + t + mz / 2], [0, -D / 2 + t + mz / 2]].map(([lx, lz]) => this.xz(world(lx, 0, lz)));
+    return { emitters, colliders, door: world(0, pl, D / 2 + 1.2), inside: world(0, pl, 0), floorY: y + pl, mezzY: y + my + 0.16, mezz: world(0, my + 0.16, -D / 2 + t + mz / 2), stairWalk };
   }
 }

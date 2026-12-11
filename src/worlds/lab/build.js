@@ -149,11 +149,11 @@ export function buildLab({ quality = 'medium' } = {}) {
       const ry = L.side < 0 ? Math.PI / 2 : -Math.PI / 2, fx = L.side * (A.width / 2 + 0.8);
       if (L.kind === 'interior') {
         const r = wb.arch.interiorHouse(b, { x: fx + L.side * 3.15, y: 0, z: L.z, ry, seed: 17 });
-        emitters.push(...r.emitters); addColliders(r.colliders); buildings.push({ id: L.id, x: fx + L.side * 3.15, z: L.z, door: r.door, inside: r.inside });
+        emitters.push(...r.emitters); addColliders(r.colliders); buildings.push({ id: L.id, x: fx + L.side * 3.15, z: L.z, door: r.door, inside: r.inside, floorY: r.floorY, mezzY: r.mezzY, mezz: r.mezz, stairWalk: r.stairWalk });
         continue;
       }
       const opts = Object.fromEntries(Object.entries({ style: L.style, roof: L.roof, bays: L.bays, floors: L.floors, tint: L.tint }).filter(([, v]) => v !== undefined));
-      const info = wb.buildings.generate({ ...opts, x: fx, y: 0, z: L.z, ry, seed: 600 + buildings.length * 7, sides: true, roofDetail: true, lit: 0.55 }, b);
+      const info = wb.buildings.generate({ ...opts, x: fx, y: 0, z: L.z, ry, seed: 600 + buildings.length * 7, sides: true, roofDetail: true, warm: true, lit: 0.55 }, b);
       emitters.push(...info.emitters);
       const c = info.collider;
       if (c.round) { col.addCylinder({ x: c.center.x, z: c.center.z, r: c.round, y0: -1, y1: info.height, tag: 'building' }); for (const cp of info.portico.columns) col.addCylinder({ x: cp.x, z: cp.z, r: 0.32, y0: -1, y1: 5, tag: 'column' }); }
@@ -178,7 +178,7 @@ export function buildLab({ quality = 'medium' } = {}) {
   // ------------------------------------------------------------------ zone B: the garden pavilion
   {
     const G = PLAN.ZONE_B.garden, r = wb.arch.pavilion(batch('B'), { x: G.x, y: heightAt(G.x, G.z) - 0.02, z: G.z, ry: Math.PI, r: 2.6, h: 2.8 });
-    emitters.push(...r.emitters); addColliders(r.colliders);
+    emitters.push(...r.emitters); addColliders(r.colliders); buildings.push({ id: 'pavilion', x: G.x, z: G.z, open: true, colliders: r.colliders.length });
   }
 
   // ------------------------------------------------------------------ zone C: ruins at the foot of the mesa, observatory and cosmic arches above
@@ -204,7 +204,7 @@ export function buildLab({ quality = 'medium' } = {}) {
     wb.flora.meadow(b, { x: R.x, z: R.z, r: 8, heightAt, mix: { grass: 4, fern: 2, moss: 2, flower: 1 }, seed: 92, density: 0.9, accept: (x, z) => distToPolyline(PLAN.PATHS[2].pts, x, z).d > 1.6 });
     // the observatory stands on the mesa, seen from below against the sky
     const ox = 63, oz = -18, ob = wb.arch.observatory(batch('mesa'), { x: ox, y: PLAN.mesaHeight(ox, oz) - 0.1, z: oz, ry: -1.3, r: 3.6, h: 7 });
-    emitters.push(...ob.emitters);
+    emitters.push(...ob.emitters); addColliders(ob.colliders); buildings.push({ id: 'observatory', x: ox, z: oz });
     for (const [x, z] of [[58, -4], [61, 8], [66, -30], [57, 20]]) { const t = wb.trees.place(batch('mesa'), { family: z > 0 ? 'crystal' : 'slender', x, z, y: PLAN.mesaHeight(x, z) - 0.1, variant: 1, lod: 'lo' }); trees.push({ x, z, family: t.family }); }
     wb.flora.meadow(batch('mesa'), { x: 62, z: 0, r: 16, heightAt: PLAN.mesaHeight, mix: { grass: 5, fern: 1, flower: 1 }, seed: 94, density: 0.3, accept: (x, z) => PLAN.onMesa(x - 1.5, z) && inside(x, z) });
   }
@@ -223,7 +223,7 @@ export function buildLab({ quality = 'medium' } = {}) {
   // ------------------------------------------------------------------ zone D: the village green and the fantasy house
   {
     const b = batch('D'), Gd = PLAN.ZONE_D.green;
-    const fh = wb.arch.fantasyHouse(b, { x: Gd.x - 9, y: 0, z: Gd.z + 4, ry: 0.9, seed: 13 }); emitters.push(...fh.emitters); addColliders(fh.colliders);
+    const fh = wb.arch.fantasyHouse(b, { x: Gd.x - 9, y: 0, z: Gd.z + 4, ry: 0.9, seed: 13 }); emitters.push(...fh.emitters); addColliders(fh.colliders); buildings.push({ id: 'fantasy', x: Gd.x - 9, z: Gd.z + 4 });
     wb.flora.meadow(b, { x: Gd.x, z: Gd.z, r: Gd.r + 6, heightAt, mix: { grass: 5, flower: 2.5, bush: 0.6, moss: 0.5 }, seed: 81, density: lowQ ? 0.3 : 0.55, accept: (x, z) => Math.hypot(x - Gd.x, z - Gd.z) > 1.8 && distToPolyline(PLAN.PATHS[3].pts, x, z).d > 1.6 && Math.hypot(x - (Gd.x - 9), z - (Gd.z + 4)) > 4.5 });
     for (const [x, z, f] of [[Gd.x + 10, Gd.z - 4, 'blossom'], [Gd.x + 7, Gd.z + 9, 'willow'], [Gd.x - 13, Gd.z - 6, 'broad']]) { wb.trees.place(b, { family: f, x, z, y: heightAt(x, z) - 0.1, variant: 2, lod: 'hi' }); col.addCylinder({ x, z, r: 0.45, y0: -2, y1: 8, tag: 'tree' }); trees.push({ x, z, family: f }); }
     for (const a of [0.6, 2.4, 4.3]) { const x = Gd.x + Math.cos(a) * 4.6, z = Gd.z + Math.sin(a) * 4.6, ryb = Math.atan2(x - Gd.x, z - Gd.z); wb.props.bench(b, { x, y: heightAt(x, z), z, ry: ryb }); col.addBox({ x, y: 0.25, z, hx: 0.85, hy: 0.25, hz: 0.3, ry: ryb, walkable: false, tag: 'bench' }); }
@@ -241,6 +241,7 @@ export function buildLab({ quality = 'medium' } = {}) {
       b.add('wood', cyl(0.05, 0.05, 1.4, 6), mat(Gd.x, y0 + 2.2, Gd.z, 0, 0, Math.PI / 2).multiply(mat(0, -0.7, 0)), { color: 0x4a2e28 });
       b.add('wood', cyl(0.17, 0.2, 0.26, 10), mat(Gd.x + 0.3, y0 + 1.15, Gd.z + 0.75), { color: 0x6a4a36 });
       col.addCylinder({ x: Gd.x, z: Gd.z, r: 1.3, y0: -2, y1: 4, tag: 'well' });
+      buildings.push({ id: 'well', x: Gd.x, z: Gd.z });
     }
   }
   mark('zoneD');
@@ -248,9 +249,24 @@ export function buildLab({ quality = 'medium' } = {}) {
   // ------------------------------------------------------------------ paths and hub (zone F walks on them)
   {
     const b = batch('paths');
+    const PG = { post: cyl(0.07, 0.1, 0.62, 6), cap: cyl(0.13, 0.08, 0.05, 6), light: new SphereGeometry(0.09, 8, 6).scale(1, 1.3, 1) };
     for (const P of [...PLAN.PATHS, { id: 'A', pts: PLAN.ZONE_A.street, width: PLAN.ZONE_A.width }]) {
       const pts = resample(P.pts, 0.8);
-      b.add('cobble', ribbon(pts, P.width, { heightAt, lift: 0.04 }), null, { color: P.id === 'A' ? 0xe8e0f0 : 0xc8c0d8, uvScale: 1.6 });
+      // the walking path is the lightest ground surface (art-director review: the river read as the path)
+      b.add('cobble', ribbon(pts, P.width, { heightAt, lift: 0.04 }), null, { color: P.id === 'A' ? 0xf4ecf4 : 0xfff2e6, uvScale: 1.6 });
+      // low path lanterns every ~8 m, alternating sides: the path stays readable at night on a phone
+      if (P.id !== 'A') {
+        const lr = new Rng(P.id.length * 31 + 7); let side = 1;
+        for (const [x, z] of resample(P.pts, 8).slice(1, -1)) {
+          const { i } = distToPolyline(P.pts, x, z), [ax, az] = P.pts[i], [bx, bz] = P.pts[i + 1], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l, nz = (bx - ax) / l;
+          const px = x + nx * side * (P.width / 2 + 0.45), pz = z + nz * side * (P.width / 2 + 0.45), py = heightAt(px, pz); side = -side;
+          if (col.collide(px, pz, py, 0.3).x !== px) continue; // never inside an obstacle
+          b.instance('path-post', PG.post, 'stone', mat(px, py - 0.05, pz, lr.range(0, 6)), 0x8a7a8a);
+          b.instance('path-cap', PG.cap, 'stone', mat(px, py + 0.57, pz), 0x6a5a6a);
+          b.instance('path-light', PG.light, 'glow', mat(px, py + 0.5, pz), new Color(2.0, 1.1, 0.42));
+          stats.pathLights = (stats.pathLights || 0) + 1;
+        }
+      }
       // edging stones every metre or so (not a kerb: irregular, half-buried)
       const rr = new Rng(P.id.length * 13);
       for (const [x, z] of resample(P.pts, 1.3)) for (const s of [-1, 1]) if (rr.chance(0.5)) {
