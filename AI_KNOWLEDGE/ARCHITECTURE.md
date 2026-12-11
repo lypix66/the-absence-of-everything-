@@ -60,6 +60,7 @@ Bibliothèque de générateurs indépendants (bâtiments, rues, terrain, végét
 |---|---|
 | `?q=low\|medium\|high` | qualité |
 | `?world=awakening` | ancien Monde I |
+| `?world=quartier` | quartier de la Veille (phase 04, hors parcours du Chapitre I) |
 | `?cp=shore\|city\|temple\|mirror\|conversation\|choice` | démarre à un point de contrôle |
 | `?debug=autostart,skipintro,fast` | démarre sans menu, saute l'intro, temps accéléré |
 
@@ -70,3 +71,10 @@ Format : `{ version: 2, checkpoint, flags, choices, playTime }`. Toute modificat
 
 ## Couche de production (`src/production/`, phase 03)
 Bibliothèque de départements indépendants, reliés par un bus d'événements, pour construire des cartes, des personnages, des énigmes, des dialogues, des sons et des effets. Ce n'est **pas encore branché dans le jeu**. Le bac à sable `dist/studio.html` (hors APK) assemble tout sur `Engine`, `Player`, `Input` et `AudioEngine`. Détail et contrats : [DEPARTMENTS.md](DEPARTMENTS.md).
+
+## Quartier de la Veille (`src/worlds/district/`, phase 04)
+- `plan.js` : données pures (plateau, place, 3 rues, 6 bâtiments principaux, 16 maisons, jardin, canal, pont, belvédère, bosquets, habitants, répliques, zones, parcours de test). On modifie le quartier ici d'abord.
+- `build.js` : construit le quartier avec les générateurs de `src/procgen/` et le `CollisionWorld` de `src/production/world/`. Placement automatique : une maison glisse le long de sa rue (pas de 0,25 m) jusqu'à ne chevaucher ni voisin ni chaussée.
+- `District.js` : monde au contrat standard (`build`, `start`, `update`, `groundHeight`, `collide`, `interact`, `dispose`, `titleCamera`). Habitants = `src/actors/Inhabitant`. Contemplation : immobilité au belvédère → Iris, brouillard, vignette.
+- Accès : `index.html?world=quartier`. Le Chapitre I n'est pas modifié.
+- `Engine.compile()` compile les shaders pour la cible réelle du rendu (tampon du composer), au chargement de chaque monde.

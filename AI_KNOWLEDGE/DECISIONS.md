@@ -85,3 +85,16 @@ Format : `## AAAA-MM-JJ — titre`, puis Contexte, Décision, Conséquences. On 
 - **Conséquences.**
   - Les références visuelles (`tests/baselines/`, 4,2 Mo) se régénèrent seulement par `--update`, après une revue de l'Art Director.
   - La tolérance est stricte par vue : un changement d'expression faciale suffit à faire échouer le portrait.
+
+## 2026-12-11 — Quartier de la Veille (phase 04)
+- **Décision.** Le quartier est un monde séparé (`?world=quartier`). Il n'est pas inséré dans le Chapitre I, conformément à la règle de la phase 02 : aucun générateur n'entre dans la scène principale avant validation.
+- **Décision.** Le plan est fait de données pures (`plan.js`) ; la construction (`build.js`) en est séparée. Les maisons sont placées automatiquement : chacune glisse le long de sa rue jusqu'à ne chevaucher ni voisin ni chaussée. Un test le vérifie deux à deux.
+- **Décision.** Un quartier n'est « terminé » que si le test le parcourt à pied avec le vrai contrôleur du joueur, toutes zones atteintes, sans chute, dans les budgets de rendu de chaque vue, sans fuite mémoire.
+- **Décision.** `GeometryBatch.build(..., { bake })` fusionne les petits groupes d'instances (appels : 245 → 128). L'option est désactivée par défaut.
+- **Décision.** Ajout d'un style de bâtiment `rotunda`, hors tirage automatique (`ALL_STYLES`), et de l'option `sides` (fenêtres sur tous les murs).
+- **Décision (moteur).** Les lumières du réservoir restent toujours visibles, à intensité 0 quand elles ne servent pas. `Engine.compile()` précompile les shaders pour le tampon du post-traitement.
+  - **Pourquoi.** Deux shaders se compilaient en cours de partie (à-coup).
+  - **Effet.** Programmes : 61 → 34. Rendu identique (Δ 0,000).
+- **Conséquences.**
+  - L'APK ne change qu'à la fusion. La seule différence visible est alors une précompilation plus juste ; le quartier lui-même n'est accessible que par l'URL.
+  - Les suites navigateur (dont `district`) ne sont pas en CI tant que l'auteur n'a pas validé la modification de `ci.yml`.

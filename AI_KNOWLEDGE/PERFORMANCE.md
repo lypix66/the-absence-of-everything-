@@ -65,3 +65,15 @@ Mesures du 11/12/2026 (`npm run test:studio`, carte de démo, q=low, 960×540, S
 - vue : 39 appels, 58 k triangles ;
 - audit : 82 maillages, 29 matériaux, 18,7 Mo de textures, 0 non puissance de 2 ;
 - fuite : 0 géométrie, 0 texture après 3 cycles ; construction de la carte 59 à 67 ms ; chargement initial ~255 ms.
+
+## Quartier de la Veille (`npm run test:district`, 11 décembre 2026, 960×540, SwiftShader)
+| Profil | Appels max / budget | Triangles max / budget | Programmes | Textures |
+|---|---|---|---|---|
+| Basse | 128 / 200 | 408 k / 700 k | 32 | 22 |
+| Moyenne | 158 / 230 | 474 k / 850 k | 34 | 30 |
+
+- Environ 50 appels viennent des 18 habitants ; ils sont masqués au-delà de 30 m (basse) ou 46 m.
+- Les petits objets répétés sont fusionnés (`bake: 24000`) ; les grands sont instanciés.
+- **Règle.** Un nombre de lumières variable recompile tous les shaders éclairés. Le réservoir de `LightingGenerator` garde donc ses lumières visibles.
+- **Règle.** Précompiler avec `engine.compile()`, et non `renderer.compile()`, qui vise le canvas.
+- Budget de 40 programmes de shader dans le test : une recompilation en cours de visite le ferait dépasser.

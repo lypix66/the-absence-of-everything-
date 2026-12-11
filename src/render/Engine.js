@@ -83,6 +83,16 @@ export class Engine {
     this.onSizeChange?.(w * pr, h * pr);
   }
 
+  // Compile every shader for the target the scene is really drawn into (the composer's
+  // half-float buffer, linear colour space) rather than the canvas: otherwise every
+  // object first seen later (a waterfall behind the player) compiles mid-game and stutters.
+  compile() {
+    const R = this.renderer, prev = R.getRenderTarget();
+    try {
+      R.setRenderTarget(this.composer.readBuffer); R.compile(this.scene, this.camera);
+    } finally { R.setRenderTarget(prev); }
+  }
+
   render(dt) {
     // project the light source (Iris) for god rays
     const cam = this.camera;

@@ -30,6 +30,9 @@ L'agent principal (le **Directeur**, défini dans CLAUDE.md) découpe le travail
 | `src/production/vfx/*` | 3D Artist | Optimization Engineer (coût) |
 | `src/production/perf/*` | Optimization Engineer | |
 | `src/production/core/EventBus.js`, `sandbox/*` (fichiers carrefour de la couche de production) | Directeur | sérialisés |
+| `src/worlds/district/plan.js` | Level Designer | Environment Artist, Narrative Designer (répliques) |
+| `src/worlds/district/build.js` | Environment Artist | Level Designer (collisions), 3D Artist |
+| `src/worlds/district/District.js` | Gameplay Developer | Optimization Engineer |
 | `tests/unit/*`, `tests/browser/*`, `tests/baselines/*` | QA Engineer | chaque département ajoute ses tests |
 | `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/*`, `.claude/agents/*` | Directeur, après validation de l'auteur | |
 

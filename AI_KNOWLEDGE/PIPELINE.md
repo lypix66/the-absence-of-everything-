@@ -13,7 +13,8 @@
 | `node tools/touch.cjs`, `node tools/continue.cjs` | tactile, sauvegarde et reprise | ~2 min |
 | `npm run test:unit` | tests unitaires des départements (`tests/unit/*.test.mjs`, 33 tests ; inclus dans `check`) | ~1 s |
 | `npm run check:production` | valide carte, dialogues (canon), progression, énigmes de `src/production/content` (inclus dans `check`) | <1 s |
-| `npm run test:studio` | suites navigateur sur `dist/studio.html` : studio (21), audio (9), export (3), régression visuelle (5) ; rapport `studio-out/SUMMARY.md` | ~30 s |
+| `npm run test:studio` | suites navigateur sur `dist/studio.html` : studio (21), audio (9), export (3), régression visuelle (5), quartier (14) ; rapport `studio-out/SUMMARY.md` | ~30 s |
+| `npm run test:district` | quartier de la Veille (14 contrôles : plan, chevauchements, parcours complet à pied, collisions, canal, pont, habitants, contemplation, budgets par vue, mémoire) ; `--q=medium` pour l'autre profil ; aussi lancé par `test:studio` | ~20 s |
 | `npm run studio` | idem, avec les captures de documentation | ~45 s |
 | `node tests/browser/visual.test.cjs --update` | régénère `tests/baselines/*.png` (vérifie d'abord que deux rendus sont identiques) | ~15 s |
 

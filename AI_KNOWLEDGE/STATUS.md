@@ -1,6 +1,6 @@
 # État du projet
 
-_Mis à jour : 11 décembre 2026, phase 03 du studio._
+_Mis à jour : 11 décembre 2026, phase 04 du studio._
 
 ## Jouable
 - **Chapitre I « Le Seuil ».** 6 actes, 2 fins, ~25 min, testé de bout en bout par `tools/shoot.cjs story`. Rapport : `docs/07-RAPPORT-FINAL.md`.
@@ -17,6 +17,17 @@ _Mis à jour : 11 décembre 2026, phase 03 du studio._
 - Bac à sable `dist/studio.html` (hors APK). Contrats entre départements : `DEPARTMENTS.md`.
 - Tests : 33 unitaires (dans `npm run check`), 38 contrôles navigateur (`npm run test:studio`), dont 5 références visuelles.
 - **Rien n'est branché dans le Chapitre I.** Contenu de démo non canonique.
+
+## Quartier de la Veille (phase 04, branche `studio/phase-04-quartier`, non fusionnée)
+- Quartier complet et jouable de la Ville du Seuil : `index.html?world=quartier`. Il comprend :
+  - une place ;
+  - 6 bâtiments principaux de styles différents et 16 maisons, dont 9 commerces ;
+  - une rue et deux ruelles ;
+  - un jardin, un canal avec quai, un pont ;
+  - un belvédère de contemplation ;
+  - 18 habitants.
+- Entièrement procédural (`src/worlds/district/`). Testé par `npm run test:district` (14 contrôles, dont le parcours complet à pied). Rapport : `docs/11-RAPPORT-STUDIO-PHASE-04.md`.
+- **Hors du parcours du Chapitre I.** Il sert de référence pour les futures dimensions.
 
 ## Points faibles connus (repris du rapport final)
 - Habitants stylisés, simples de près.

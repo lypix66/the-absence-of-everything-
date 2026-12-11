@@ -25,7 +25,9 @@ export class LightingGenerator {
     this.sun = new DirectionalLight(P.sun, P.sunI); this.sun.position.copy(dir).multiplyScalar(80); g.add(this.sun); g.add(this.sun.target);
     if (shadows && quality === 'high') { this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); }
     G.uSunDir.value.copy(dir); G.uFogColor.value.set(P.fog); G.uFogSun.value.set(P.fogSun); G.uFogDensity.value = P.density;
-    for (let i = 0; i < (POOL[quality] ?? 4); i++) { const l = new PointLight(0xffffff, 0, 10, 2); l.visible = false; this.pool.push(l); g.add(l); }
+    // pool lights stay visible (intensity 0 when unused): a constant light count never
+    // forces every lit shader to recompile mid-game
+    for (let i = 0; i < (POOL[quality] ?? 4); i++) { const l = new PointLight(0xffffff, 0, 10, 2); this.pool.push(l); g.add(l); }
     this.group = g; this.preset = P;
     return g;
   }
@@ -42,8 +44,8 @@ export class LightingGenerator {
     const best = [...this.emitters].sort((a, b) => a.score - b.score).slice(0, this.pool.length);
     this.pool.forEach((l, i) => {
       const e = best[i];
-      if (!e) { l.visible = false; return; }
-      l.visible = true; l.position.copy(e.pos); l.color.copy(e.color); l.intensity = e.intensity; l.distance = e.range;
+      if (!e) { l.intensity = 0; return; }
+      l.position.copy(e.pos); l.color.copy(e.color); l.intensity = e.intensity; l.distance = e.range;
     });
   }
   get count() { return this.emitters.length; }

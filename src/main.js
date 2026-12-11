@@ -55,7 +55,7 @@ class Game {
     this.world.build();
     // compile shaders before showing anything
     this.titleCamera(0);
-    try { this.engine.renderer.compile(this.engine.scene, this.engine.camera); } catch (e) { /* optional */ }
+    try { this.engine.compile(); } catch (e) { /* optional */ }
     $('loading').classList.add('gone');
     $('title').classList.add('ready');
     this.loop();
@@ -138,7 +138,7 @@ class Game {
     this.player.lookTarget = null;
     this.world = new this.worldList[this.worldIndex](this);
     this.world.build();
-    try { this.engine.renderer.compile(this.engine.scene, this.engine.camera); } catch (e) { /* optional */ }
+    try { this.engine.compile(); } catch (e) { /* optional */ }
     this.world.start();
   }
 

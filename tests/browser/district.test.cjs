@@ -8,7 +8,7 @@ const out = arg('out', 'studio-out');
 const Q = arg('q', 'low');
 
 // budgets per view (renderer.info summed over every pass of one frame, 960x540)
-const BUDGET = { low: { calls: 200, tris: 700000, programs: 60, textures: 64 }, medium: { calls: 230, tris: 850000, programs: 60, textures: 64 } };
+const BUDGET = { low: { calls: 200, tris: 700000, programs: 40, textures: 64 }, medium: { calls: 230, tris: 850000, programs: 40, textures: 64 } };
 
 // OBB / circle overlap in the XZ plane (footprints from build.js)
 function corners(f) {
