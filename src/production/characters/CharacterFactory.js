@@ -8,11 +8,12 @@
 // (bones, weights, morph targets, clips) and accepts Mixamo/VRM clips through
 // retargetClip() (Skeleton.js).
 import {
-  Group, SkinnedMesh, MeshStandardMaterial, CapsuleGeometry, SphereGeometry, CylinderGeometry, BoxGeometry, LatheGeometry,
+  Group, SkinnedMesh, MeshStandardMaterial, MeshBasicMaterial, CapsuleGeometry, SphereGeometry, CylinderGeometry, BoxGeometry, LatheGeometry,
   Vector2, Vector3, Float32BufferAttribute, Uint16BufferAttribute, Color, Matrix4, Quaternion, Euler,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildSkeleton } from './Skeleton.js';
+import { buildMask, buildOutfit } from './Wardrobe.js';
 
 export const MORPHS = ['blink_L', 'blink_R', 'eyeWide', 'browUp', 'browDown', 'browSad', 'smile', 'frown', 'mouthOpen', 'mouthRound', 'mouthWide'];
 
@@ -21,6 +22,7 @@ const _v = new Vector3(), _a = new Vector3(), _b = new Vector3();
 function prep(g, color) {
   if (g.attributes.uv) g.deleteAttribute('uv');
   if (!g.index) { const n = g.attributes.position.count, idx = new Uint16Array(n); for (let i = 0; i < n; i++) idx[i] = i; g.setIndex([...idx]); }
+  if (color === null && g.attributes.color) return g; // already painted (phase 06 wardrobe)
   const c = new Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
   g.setAttribute('color', new Float32BufferAttribute(a, 3));
@@ -67,6 +69,16 @@ const LEAF = { Head: [0, 0.22, 0], LeftHand: [0.09, 0, 0], RightHand: [-0.09, 0,
 export const LOOKS = {
   inhabitant: { style: 'robed', robe: 0x8a6ab0, trim: 0xf2e6d8, skin: 0xe8dcd0, mask: 0xf4ece4, eyes: 0x1a1030, accent: 0xffb347 },
   traveller: { style: 'plain', robe: 0x3a5a6a, trim: 0xd8c0a8, skin: 0xd8b8a0, mask: 0xf0e4d8, eyes: 0x0a0a1a, accent: 0x40e0ff },
+  // phase 06 looks: varied masks and layered outfits (lab first, ?world=lab zone D)
+  lampkeeper: { style: 'robed', robe: 0x3f2f7b, trim: 0xf0a56f, skin: 0xe8dcd0, mask: 0xf4ece4, eyes: 0x1a1030, accent: 0xf0a56f,
+    mask6: { shape: 'oval', motif: 'tears', motifColor: 0x0b8fa3, cracks: 2, glow: 0xf0a56f, deco: 'crown', seed: 3 },
+    outfit6: { mantle: 0x223a5a, hem: 0xf0a56f, sash: 0xaf3db6, accessory: 'lantern', glow: 0xf0a56f } },
+  gardener: { style: 'robed', robe: 0x2e6a64, trim: 0xe8dcc8, skin: 0xd8b8a0, mask: 0xe8dcc8, eyes: 0x200a20, accent: 0xaf3db6,
+    mask6: { shape: 'round', motif: 'dots', motifColor: 0xaf3db6, cracks: 0, glow: 0, deco: 'flower', decoColor: 0xff8ac8, seed: 5 },
+    outfit6: { mantle: 0, hem: 0xe8dcc8, sash: 0xf0a56f, accessory: 'satchel' } },
+  astronomer: { style: 'plain', robe: 0x223a5a, trim: 0xd8c0a8, skin: 0xd8b8a0, mask: 0xd0d8f0, eyes: 0x0a0a1a, accent: 0x0b8fa3,
+    mask6: { shape: 'long', motif: 'half', motifColor: 0x3f2f7b, cracks: 3, glow: 0x40e0ff, deco: 'beads', decoColor: 0x0b8fa3, seed: 9 },
+    outfit6: { mantle: 0x3f2f7b, hem: 0, sash: 0, accessory: 'staff', glow: 0x40e0ff } },
   keeper: { style: 'robed', robe: 0x2e6a64, trim: 0xffb347, skin: 0xe8dcd0, mask: 0xfff4e8, eyes: 0x200a20, accent: 0xff7ac0 },
 };
 
@@ -106,6 +118,9 @@ export function createCharacter({ look = 'inhabitant', height = 1.75, name = 'ch
     add(coat, ['Hips', 'LeftUpLeg', 'RightUpLeg']);
     const scarf = prep(new CylinderGeometry(0.07 * s, 0.11 * s, 0.07 * s, 14), L.accent); place(scarf, 0, W.Neck.y, 0); add(scarf, ['Neck', 'Spine2']);
   }
+  // phase 06 outfit (opt-in): mantle, hem, sash, accessory — skinned with the body
+  const accentParts = [];
+  if (L.outfit6) { const o = buildOutfit(rig, L, L.outfit6); for (const pc of o.pieces) add(pc.geo, pc.bones); for (const a of o.accent) accentParts.push(skin(a.geo, rig, a.bones)); }
   const bodyGeo = mergeGeometries(parts.map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'skinIndex', 'skinWeight'].includes(k)) g.deleteAttribute(k); return g; }), false);
   for (const g of parts) g.dispose();
 
@@ -120,7 +135,16 @@ export function createCharacter({ look = 'inhabitant', height = 1.75, name = 'ch
   group.add(rig.root); group.add(body); group.add(faceMesh);
   body.bind(rig.skeleton); faceMesh.bind(rig.skeleton);
   body.frustumCulled = faceMesh.frustumCulled = false; // skinned bounds move with the animation
-  return { group, body, face: faceMesh, rig, look: L, height, eyes: face.eyes };
+  // glowing details (kintsugi seams, eye light, lantern flame, clasps): unlit, read through the bloom
+  let accent = null;
+  for (const g of face.accent) accentParts.push(skin(g, rig, ['Head']));
+  if (accentParts.length) {
+    const ag = mergeGeometries(accentParts.map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'skinIndex', 'skinWeight'].includes(k)) g.deleteAttribute(k); if (!g.index) { const n = g.attributes.position.count; g.setIndex([...Array(n).keys()]); } return g; }), false);
+    accentParts.forEach((g) => g.dispose());
+    accent = new SkinnedMesh(ag, new MeshBasicMaterial({ vertexColors: true, toneMapped: false, name: `${name}-accent` })); accent.name = `${name}-accent`;
+    group.add(accent); accent.bind(rig.skeleton); accent.frustumCulled = false;
+  }
+  return { group, body, face: faceMesh, accent, rig, look: L, height, eyes: face.eyes };
 }
 
 // mask + eyes + brows + mouth, all bound to Head; morph targets move parts of it
@@ -129,8 +153,11 @@ function buildFace(rig, L) {
   const pieces = [], ranges = {};
   let count = 0;
   const push = (key, g) => { ranges[key] = [count, count + g.attributes.position.count]; count += g.attributes.position.count; pieces.push(g); };
-  const fz = hc.z + 0.115 * s; // front of the mask
-  push('mask', prep(new SphereGeometry(0.105 * s, 20, 16).scale(1, 1.22, 1.08).translate(hc.x, hc.y, hc.z), L.mask));
+  const fz = hc.z + (L.mask6 ? 0.106 : 0.115) * s; // front of the mask (the v2 mask has eye sockets)
+  let accent = [];
+  if (L.mask6) { // phase 06 ceramic mask: shape, relief, motif, kintsugi, inner light, decoration
+    const m = buildMask(hc, s, L.mask6, L.mask); push('mask', prep(m.mask, null)); m.deco.forEach((g, i) => push('deco' + i, prep(g, null))); accent = m.accent;
+  } else push('mask', prep(new SphereGeometry(0.105 * s, 20, 16).scale(1, 1.22, 1.08).translate(hc.x, hc.y, hc.z), L.mask));
   for (const [side, x] of [['L', 0.04], ['R', -0.04]]) {
     push(`eye${side}`, prep(new SphereGeometry(0.024 * s, 12, 8).scale(1, 0.62, 0.35).translate(hc.x + x * s, hc.y + 0.025 * s, fz - 0.002 * s), L.eyes));
     push(`brow${side}`, prep(new BoxGeometry(0.045 * s, 0.008 * s, 0.01 * s).translate(hc.x + x * s, hc.y + 0.06 * s, fz - 0.006 * s), L.eyes));
@@ -161,5 +188,5 @@ function buildFace(rig, L) {
     mouthWide: morph((a) => scaleXY(a, 'mouth', 1.35, 1.8)),
   };
   geo.morphAttributes.position = MORPHS.map((m) => { const t = targets[m]; t.name = m; return t; });
-  return { geometry: geo, eyes: { L: centre('eyeL'), R: centre('eyeR') } };
+  return { geometry: geo, eyes: { L: centre('eyeL'), R: centre('eyeR') }, accent };
 }

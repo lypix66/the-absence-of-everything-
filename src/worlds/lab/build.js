@@ -5,7 +5,7 @@
 import { Group, Vector3, Color, CircleGeometry, RingGeometry, TorusGeometry, OctahedronGeometry, SphereGeometry } from 'three';
 import { WorldBuilder } from '../../procgen/index.js';
 import { Rng, poissonDisk } from '../../procgen/core/rng.js';
-import { mat, ribbon, box, archWall } from '../../procgen/core/geometry.js';
+import { mat, ribbon, box, cyl, archWall, gableRoof } from '../../procgen/core/geometry.js';
 import { CollisionWorld } from '../../production/world/CollisionWorld.js';
 import { distToPolyline, resample } from '../../procgen/evolution/LandformGenerator.js';
 import * as PLAN from './plan.js';
@@ -23,7 +23,7 @@ export function zoneAt(x, z) {
 
 export function buildLab({ quality = 'medium' } = {}) {
   const T = { start: performance.now() }, mark = (k) => { T[k] = performance.now(); };
-  const lowQ = quality === 'low';
+  const lowQ = quality === 'low', midQ = quality === 'medium';
   const wb = new WorldBuilder({ seed: PLAN.SEED, quality });
   const col = new CollisionWorld({ killY: -40 });
   const root = new Group(); root.name = 'ABSOLUTE_VISUAL_EVOLUTION_LAB';
@@ -75,6 +75,8 @@ export function buildLab({ quality = 'medium' } = {}) {
     const b = batch('C-water'), I = C.island;
     const isl = wb.land.island(b, { ...I, seed: 41 });
     wb.land.roots(b, isl.hang, { seed: 5, len: [1.5, 5] });
+    // rocks still clinging under the island (it was torn from the ground, not cut out)
+    { const rr = new Rng(44); for (let k = 0; k < 7; k++) { const h = isl.hang[(k * 3) % isl.hang.length]; if (!h) break; const sc = rr.range(0.7, 1.6); b.instance('boulder6-' + (k % 5), wb.land.boulder(k % 5), 'strata', mat(h.x * 0.9 + I.x * 0.1, h.y - sc * 0.3, h.z * 0.9 + I.z * 0.1, rr.range(0, 6), Math.PI + rr.range(-0.3, 0.3), 0, sc, sc * 1.6, sc), 0xffffff); } }
     for (const [k, h] of isl.hang.entries()) if (k % 2 === 0) wb.flora.hanging(b, { x: h.x, y: h.y, z: h.z, count: 3, spread: 0.4, len: [1, 3], seed: 100 + k, glow: 0.5 });
     // island top: a small grove, ferns and the spring (source pool + channel to the lip)
     const tops = [[I.x + 2.5, I.z + 2.5], [I.x - 3, I.z - 1.5], [I.x + 1, I.z - 4]];
@@ -84,7 +86,7 @@ export function buildLab({ quality = 'medium' } = {}) {
     wb.land.pool(b, { x: isl.spring[0], y: springY, z: isl.spring[1], r: 1.3 });
     const lipY = I.y + 0.05;
     wb.land.river(b, { path: isl.channel, width: 0.9, surfaceAt: (s, x, z) => Math.min(springY, Math.max(lipY, isl.topAt(x, z) + 0.3)) });
-    const fall = wb.land.waterfall(b, { lip: [isl.lip[0], lipY, isl.lip[1]], dir: isl.lipDir, width: 1.6, bottom: lowAt(pool.x, pool.z) + 1.0, strands: 4, seed: 9 });
+    const fall = wb.land.waterfall(b, { lip: [isl.lip[0], lipY, isl.lip[1]], dir: isl.lipDir, width: 2.0, bottom: lowAt(pool.x, pool.z) + 1.0, strands: 6, seed: 9 });
     stats.fall = fall.impact && fall.impact.toArray().map((v) => Math.round(v * 10) / 10);
     // the plunge pool where the fall lands; the river leaves it
     const poolY = PLAN.lowHeight(pool.x, pool.z) - 0.45;
@@ -101,7 +103,7 @@ export function buildLab({ quality = 'medium' } = {}) {
     for (const [x, z] of resample(C.river, 5).slice(0, -1)) for (const s of [-1, 1]) if (rr.chance(0.55)) bankPts.push([x + s * rr.range(2.4, 3.6), z + rr.range(-1, 1)]);
     for (let k = 0; k < 7; k++) { const a = (k / 7) * 6.28 + 0.4; bankPts.push([pool.x + Math.cos(a) * (pool.r + 1.8), pool.z + Math.sin(a) * (pool.r + 1.8)]); }
     obstacles.push(...wb.land.boulders(b, { points: bankPts.filter(([x, z]) => distToPolyline(PLAN.PATHS[2].pts, x, z).d > 2.5), heightAt: lowAt, size: [0.4, 1.1], seed: 56 }));
-    wb.flora.meadow(b, { x: 28, z: 25, r: 22, heightAt: lowAt, mix: { grass: 6, fern: 2, flower: 1, moss: 0.6, bulbs: 0.3 }, seed: 57, density: lowQ ? 0.35 : 0.6,
+    wb.flora.meadow(b, { x: 28, z: 25, r: 22, heightAt: lowAt, mix: { grass: 6, fern: 2, flower: 1, moss: 0.6, bulbs: 0.3 }, seed: 57, density: lowQ ? 0.35 : midQ ? 0.45 : 0.6,
       accept: (x, z) => { const d = distToPolyline(C.river, x, z).d; return d > 1.9 && d < 9 && inside(x, z) && !PLAN.onMesa(x + 1, z) && distToPolyline(PLAN.PATHS[2].pts, x, z).d > 1.8; } });
     // a footbridge carries the path over the river
     const A = new Vector3(19.5, lowAt(19.5, 14.4) + 0.12, 14.4), B2 = new Vector3(28.5, lowAt(28.5, 15.6) + 0.12, 15.6);
@@ -119,11 +121,11 @@ export function buildLab({ quality = 'medium' } = {}) {
     const rng = new Rng(71);
     const clear = (x, z) => PLAN.PATHS.every((p) => distToPolyline(p.pts, x, z).d > 3) && Math.hypot(x - G.x, z - G.z) > G.r + 2 && Math.hypot(x - PLAN.ZONE_B.greatTree[0], z - PLAN.ZONE_B.greatTree[1]) > 9 && inside(x, z) && PLAN.nearestOnPolygon(PLAN.OUTLINE, x, z)[2] > 4;
     const pts = poissonDisk(rng, { x0: F.x - F.r - 10, z0: F.z - F.r - 14, x1: F.x + F.r, z1: F.z + F.r + 14, radius: lowQ ? 6.5 : 4.6, accept: (x, z) => (Math.hypot((x - F.x) * 0.8, z - F.z) < F.r + 10 && clear(x, z) ? 1 : 0) }).map((p) => [p.x, p.z]);
-    const near = (x, z) => PLAN.PATHS.some((p) => distToPolyline(p.pts, x, z).d < 9);
+    const near = (x, z) => PLAN.PATHS.some((p) => distToPolyline(p.pts, x, z).d < (midQ ? 4.5 : 9));
     const placed = wb.trees.forest(b, { points: pts, heightAt, families: (x, z) => (x < -54 ? rng.weighted({ slender: 2, broad: 1, dead: 0.3 }) : rng.weighted({ broad: 2, slender: 1, biolum: 0.8, spiral: 0.4, willow: 0.4 })), lod: (x, z) => (near(x, z) && !lowQ ? 'hi' : 'lo'), seed: 72 });
     for (const t of placed) { col.addCylinder({ x: t.x, z: t.z, r: Math.max(0.3, t.r * 1.2), y0: -5, y1: 12, tag: 'tree' }); trees.push(t); }
     // understorey: ferns and moss in the shade, flowers in the clearings
-    wb.flora.meadow(b, { x: F.x, z: F.z, r: F.r + 8, heightAt, mix: { fern: 4, grass: 4, moss: 2, mushrooms: 1, bush: 1.2, flower: 0.6 }, seed: 73, density: lowQ ? 0.25 : 0.42, accept: (x, z) => clear(x, z) || (inside(x, z) && !PLAN.PATHS.some((p) => distToPolyline(p.pts, x, z).d < 1.6) && Math.hypot(x - G.x, z - G.z) > G.r + 1) });
+    wb.flora.meadow(b, { x: F.x, z: F.z, r: F.r + 8, heightAt, mix: { fern: 4, grass: 4, moss: 2, mushrooms: 1, bush: 1.2, flower: 0.6 }, seed: 73, density: lowQ ? 0.25 : midQ ? 0.3 : 0.42, accept: (x, z) => clear(x, z) || (inside(x, z) && !PLAN.PATHS.some((p) => distToPolyline(p.pts, x, z).d < 1.6) && Math.hypot(x - G.x, z - G.z) > G.r + 1) });
     // the great tree on its knoll, with a ring of mushrooms and bulbs
     const [gx, gz] = PLAN.ZONE_B.greatTree, gt = wb.trees.place(b, { family: 'monumental', x: gx, z: gz, y: heightAt(gx, gz) - 0.2, variant: 0, lod: 'hi' });
     col.addCylinder({ x: gx, z: gz, r: gt.trunkR * 1.6, y0: -5, y1: 20, tag: 'great-tree' }); trees.push({ x: gx, z: gz, family: 'monumental' });
@@ -146,8 +148,8 @@ export function buildLab({ quality = 'medium' } = {}) {
     for (const L of A.lots) {
       const ry = L.side < 0 ? Math.PI / 2 : -Math.PI / 2, fx = L.side * (A.width / 2 + 0.8);
       if (L.kind === 'interior') {
-        const r = wb.arch.interiorHouse(b, { x: fx - L.side * 3.15, y: 0, z: L.z, ry, seed: 17 });
-        emitters.push(...r.emitters); addColliders(r.colliders); buildings.push({ id: L.id, x: fx - L.side * 3.15, z: L.z, door: r.door, inside: r.inside });
+        const r = wb.arch.interiorHouse(b, { x: fx + L.side * 3.15, y: 0, z: L.z, ry, seed: 17 });
+        emitters.push(...r.emitters); addColliders(r.colliders); buildings.push({ id: L.id, x: fx + L.side * 3.15, z: L.z, door: r.door, inside: r.inside });
         continue;
       }
       const opts = Object.fromEntries(Object.entries({ style: L.style, roof: L.roof, bays: L.bays, floors: L.floors, tint: L.tint }).filter(([, v]) => v !== undefined));
@@ -222,10 +224,24 @@ export function buildLab({ quality = 'medium' } = {}) {
   {
     const b = batch('D'), Gd = PLAN.ZONE_D.green;
     const fh = wb.arch.fantasyHouse(b, { x: Gd.x - 9, y: 0, z: Gd.z + 4, ry: 0.9, seed: 13 }); emitters.push(...fh.emitters); addColliders(fh.colliders);
-    wb.flora.meadow(b, { x: Gd.x, z: Gd.z, r: Gd.r + 6, heightAt, mix: { grass: 5, flower: 2.5, bush: 0.6, moss: 0.5 }, seed: 81, density: lowQ ? 0.3 : 0.55, accept: (x, z) => Math.hypot(x - Gd.x, z - Gd.z) > 5.5 && distToPolyline(PLAN.PATHS[3].pts, x, z).d > 1.6 && Math.hypot(x - (Gd.x - 9), z - (Gd.z + 4)) > 4.5 });
+    wb.flora.meadow(b, { x: Gd.x, z: Gd.z, r: Gd.r + 6, heightAt, mix: { grass: 5, flower: 2.5, bush: 0.6, moss: 0.5 }, seed: 81, density: lowQ ? 0.3 : 0.55, accept: (x, z) => Math.hypot(x - Gd.x, z - Gd.z) > 1.8 && distToPolyline(PLAN.PATHS[3].pts, x, z).d > 1.6 && Math.hypot(x - (Gd.x - 9), z - (Gd.z + 4)) > 4.5 });
     for (const [x, z, f] of [[Gd.x + 10, Gd.z - 4, 'blossom'], [Gd.x + 7, Gd.z + 9, 'willow'], [Gd.x - 13, Gd.z - 6, 'broad']]) { wb.trees.place(b, { family: f, x, z, y: heightAt(x, z) - 0.1, variant: 2, lod: 'hi' }); col.addCylinder({ x, z, r: 0.45, y0: -2, y1: 8, tag: 'tree' }); trees.push({ x, z, family: f }); }
     for (const a of [0.6, 2.4, 4.3]) { const x = Gd.x + Math.cos(a) * 4.6, z = Gd.z + Math.sin(a) * 4.6, ryb = Math.atan2(x - Gd.x, z - Gd.z); wb.props.bench(b, { x, y: heightAt(x, z), z, ry: ryb }); col.addBox({ x, y: 0.25, z, hx: 0.85, hy: 0.25, hz: 0.3, ry: ryb, walkable: false, tag: 'bench' }); }
     emitters.push(...wb.props.lampPost(b, { x: Gd.x + 1.5, y: heightAt(Gd.x + 1.5, Gd.z - 6), z: Gd.z - 6, height: 3.4, arms: 2 }).emitters);
+    // the well at the heart of the green: coursed stone drum, dark water, a little tiled roof on posts
+    {
+      const y0 = heightAt(Gd.x, Gd.z) - 0.05, wr = new Rng(91);
+      b.add('stone', cyl(1.25, 1.2, 0.25, 20), mat(Gd.x, y0 - 0.05, Gd.z), { color: 0xb8a898 });
+      for (let k = 0; k < 4; k++) b.add('stone', cyl(1.05 - k * 0.01, 1.04 - k * 0.01, 0.2, 18).scale(1, 1, 1), mat(Gd.x, y0 + 0.2 + k * 0.21, Gd.z, k * 0.3), { color: new Color(0xd0c0b0).multiplyScalar(wr.range(0.8, 1.05)).getHex() });
+      b.add('stone', new TorusGeometry(1.0, 0.09, 6, 24).rotateX(Math.PI / 2), mat(Gd.x, y0 + 1.06, Gd.z), { color: 0xe0d4c4 });
+      wb.land.pool(b, { x: Gd.x, y: y0 + 0.62, z: Gd.z, r: 0.92, seg: 20, rings: 2 });
+      for (const sd of [-1, 1]) b.add('wood', box(0.14, 2.3, 0.14), mat(Gd.x + sd * 0.95, y0 + 0.9, Gd.z), { color: 0x5a3a30 });
+      b.add('wood', box(2.2, 0.1, 0.1), mat(Gd.x, y0 + 2.75, Gd.z), { color: 0x4a2e28 });
+      b.add('roof', gableRoof(2.6, 1.8, 0.8), mat(Gd.x, y0 + 3.15, Gd.z, Math.PI / 2), { color: 0x6a4a8a });
+      b.add('wood', cyl(0.05, 0.05, 1.4, 6), mat(Gd.x, y0 + 2.2, Gd.z, 0, 0, Math.PI / 2).multiply(mat(0, -0.7, 0)), { color: 0x4a2e28 });
+      b.add('wood', cyl(0.17, 0.2, 0.26, 10), mat(Gd.x + 0.3, y0 + 1.15, Gd.z + 0.75), { color: 0x6a4a36 });
+      col.addCylinder({ x: Gd.x, z: Gd.z, r: 1.3, y0: -2, y1: 4, tag: 'well' });
+    }
   }
   mark('zoneD');
 

@@ -44,6 +44,17 @@ export const CLIPS = {
   bow: { duration: 3, loop: false, pose: (t) => { const k = Math.sin(Math.min(1, t * 1.25) * Math.PI) ** 0.7; return rest({
     Spine: [0.25 * k, 0, 0], Spine1: [0.2 * k, 0, 0], Spine2: [0.12 * k, 0, 0], Neck: [0.2 * k, 0, 0], Head: [0.15 * k, 0, 0],
     LeftArm: [0.1 * k, 0, -ARM_DOWN - 0.05 * k], RightArm: [0.1 * k, 0, ARM_DOWN + 0.05 * k], LeftForeArm: [-0.9 * k, -0.6 * k, 0], RightForeArm: [-0.9 * k, 0.6 * k, 0] }); }, hips: (t) => -0.03 * Math.sin(Math.min(1, t * 1.25) * Math.PI) },
+  // phase 06: expressive loops for the lab's inhabitants
+  tend: { duration: 4.5, loop: true, pose: (t) => { const a = Math.sin(t * TAU), b = Math.sin(t * TAU * 2); return rest({ // crouched over a flower bed, hands working
+    Spine: [0.35, 0, 0], Spine1: [0.25, 0.05 * a, 0], Spine2: [0.15, 0, 0], Neck: [0.25, 0, 0], Head: [0.2, 0.15 * a, 0],
+    LeftUpLeg: [-1.1, 0.1, 0], RightUpLeg: [-1.0, -0.1, 0], LeftLeg: [1.6, 0, 0], RightLeg: [1.5, 0, 0], LeftFoot: [-0.4, 0, 0], RightFoot: [-0.4, 0, 0],
+    LeftArm: [-0.6 + 0.15 * b, 0, -ARM_DOWN + 0.3], RightArm: [-0.7 - 0.15 * b, 0, ARM_DOWN - 0.3], LeftForeArm: [-0.6, -0.3, 0], RightForeArm: [-0.5 + 0.2 * a, 0.3, 0] }); }, hips: () => -0.42 },
+  gaze: { duration: 7, loop: true, pose: (t) => { const a = Math.sin(t * TAU), b = Math.sin(t * TAU * 0.5); return rest({ // looking up at the sky, hands joined behind
+    Spine1: [-0.06, 0.08 * b, 0], Spine2: [-0.1, 0, 0], Neck: [-0.3, 0.15 * b, 0], Head: [-0.35 + 0.05 * a, 0.25 * b, 0.05 * a],
+    LeftArm: [0.35, 0, -ARM_DOWN + 0.05], RightArm: [0.35, 0, ARM_DOWN - 0.05], LeftForeArm: [-0.4, -0.9, 0], RightForeArm: [-0.4, 0.9, 0] }); } },
+  sway: { duration: 3.6, loop: true, pose: (t) => { const a = Math.sin(t * TAU), c = Math.cos(t * TAU); return rest({ // humming, weight shifting, a lantern held out
+    Hips: [0, 0, 0], Spine: [0, 0, 0.05 * a], Spine1: [0, 0.05 * c, 0.03 * a], Head: [0.04 * c, 0.1 * a, -0.06 * a],
+    RightArm: [-0.55, 0, ARM_DOWN - 0.45], RightForeArm: [-0.5, 0.2, 0], LeftArm: [0.05 * a, 0, -ARM_DOWN + 0.05], LeftUpLeg: [0, 0, 0.04 * a], RightUpLeg: [0, 0, 0.04 * a] }); }, hips: (t) => -0.01 * Math.abs(Math.sin(t * TAU)) },
   lookAround: { duration: 5, loop: true, pose: (t) => { const y = Math.sin(t * TAU) * 0.6; return rest({ Neck: [0, y * 0.4, 0], Head: [-0.05, y * 0.6, 0.04 * y], Spine2: [0, y * 0.15, 0] }); } },
 };
 

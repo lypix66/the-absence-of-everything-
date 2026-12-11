@@ -345,7 +345,43 @@ export class ArchitectureKit {
     // twisted chimney (stacked rotated blocks) leaning the other way, with a glowing top
     for (let k = 0; k < 9; k++) putM('stone', box(0.6 - k * 0.025, 0.32, 0.6 - k * 0.025), base.clone().multiply(new Matrix4().makeTranslation(-1.2 - k * 0.04, rh * 0.5 + k * 0.3, -0.6).multiply(new Matrix4().makeRotationY(k * 0.12))), new Color(PALETTE.stoneWarm).multiplyScalar(0.9 + (k % 2) * 0.1));
     putM('glow', box(0.35, 0.05, 0.35), base.clone().multiply(new Matrix4().makeTranslation(-1.56, rh * 0.5 + 2.75, -0.6)), new Color(2.4, 1.0, 1.8));
+    // ground-floor timber framing on every face (the back is as worked as the front): corner posts,
+    // a sill and a head rail, crossed braces between the windows
+    const frameFace = (ax, az, a, len) => {
+      const R = new Matrix4().makeRotationY(a), at = (u, yy) => new Matrix4().makeTranslation(ax, yy, az).multiply(R).multiply(new Matrix4().makeTranslation(u, 0, 0.03));
+      for (const yy of [0.62, 2.95]) putM('wood', box(len, 0.13, 0.08), at(0, yy), PALETTE.woodDark);
+      for (const u of [-len / 2 + 0.08, len / 2 - 0.08]) putM('wood', box(0.13, 2.4, 0.08), at(u, 0.6), PALETTE.woodDark);
+      for (const sgn of [-1, 1]) { const d = box(0.1, 2.5, 0.07); d.translate(0, -1.25, 0).rotateZ(sgn * 0.62).translate(0, 1.25, 0); putM('wood', d, at(sgn * len * 0.3, 0.6), PALETTE.woodDark); }
+    };
+    frameFace(0, -D / 2 - 0.01, Math.PI, W); frameFace(W / 2 + 0.02, -0.9, Math.PI / 2, 1.9); frameFace(-W / 2 - 0.01, 0.9, -Math.PI / 2, 1.9);
+    // the back: two round windows with shutters and a glowing hatch under the eave
+    for (const [wx, wy] of [[1.1, 1.7], [-1.3, 4.3]]) {
+      const zz = -D / 2 - (wy > 3 ? 0.16 : 0.01), xx = wx + (wy > 3 ? lean * (wy - 3.3) : 0);
+      putM('glow', new CylinderGeometry(0.34, 0.34, 0.02, 14).rotateX(Math.PI / 2), new Matrix4().makeTranslation(xx, wy, zz), LAMP.clone().multiplyScalar(rng.range(0.5, 0.9)));
+      putM('wood', new CylinderGeometry(0.44, 0.44, 0.1, 14, 1, true).rotateX(Math.PI / 2), new Matrix4().makeTranslation(xx, wy, zz), PALETTE.woodDark);
+      for (const sd of [-1, 1]) putM('wood', box(0.36, 0.8, 0.04), new Matrix4().makeTranslation(xx + sd * 0.66, wy - 0.4, zz - 0.04).multiply(new Matrix4().makeRotationY(sd * 0.5)), 0x5a3a6a);
+    }
+    // a round turret grafted on the front-left corner: coursed stone drum, slit windows, a tall
+    // witch-hat roof of tiles that twists as it rises, a glowing finial
+    {
+      const tx = -W / 2 - 0.2, tz = D / 2 - 0.3, tr = 0.95, th = 6.4;
+      putM('stone', cyl(tr + 0.12, tr, 0.5, 16), new Matrix4().makeTranslation(tx, 0, tz), PALETTE.stoneWarm);
+      for (let k = 0; k < 8; k++) putM('stone', cyl(tr - k * 0.012, tr - (k + 1) * 0.012, th / 8 - 0.02, 16), new Matrix4().makeTranslation(tx, 0.5 + (k * (th - 0.5)) / 8, tz).multiply(new Matrix4().makeRotationY(k * 0.2)), new Color(PALETTE.stoneWarm).multiplyScalar(0.86 + (k % 3) * 0.07));
+      for (const [a, yy] of [[0.4, 2.0], [-1.2, 3.6], [2.2, 5.2]]) putM('glow', box(0.14, 0.6, 0.04), new Matrix4().makeTranslation(tx + Math.sin(a) * (tr - 0.06), yy, tz + Math.cos(a) * (tr - 0.06)).multiply(new Matrix4().makeRotationY(a)), LAMP.clone().multiplyScalar(0.8));
+      putM('wood', cyl(tr + 0.28, tr + 0.24, 0.16, 16), new Matrix4().makeTranslation(tx, th + 0.4, tz), PALETTE.woodDark);
+      const hat = cone(tr + 0.36, 3.4, 16); const hp = hat.attributes.position;
+      for (let i = 0; i < hp.count; i++) { const yy = hp.getY(i) / 3.4, xx = hp.getX(i), zz = hp.getZ(i), a = yy * 0.9, c = Math.cos(a), s = Math.sin(a); hp.setXYZ(i, xx * c - zz * s + yy * yy * 0.35, hp.getY(i) - Math.sin(yy * Math.PI) * 0.12, xx * s + zz * c); }
+      hat.computeVertexNormals();
+      putM('roof', hat, new Matrix4().makeTranslation(tx, th + 0.5, tz), new Color(roofTint).multiplyScalar(0.8));
+      putM('glow', sphere(0.12, 8, 6), new Matrix4().makeTranslation(tx + 0.35, th + 3.95, tz), new Color(1.0, 1.8, 2.2));
+      colliders.push({ cyl: { ...this.xz(world(tx, 0, tz)), r: tr + 0.1, y0: y - 1, y1: y + th + 2 } });
+    }
+    // porch: three worn steps and a lantern hanging from a bracket by the door
+    for (let k = 0; k < 3; k++) putM('stone', box(1.6 - k * 0.15, 0.17, 0.42), new Matrix4().makeTranslation(1.0, k * 0.17, D / 2 + 0.2 + (2 - k) * 0.32 - 0.3), new Color(PALETTE.stoneWarm).multiplyScalar(0.9 + k * 0.04));
+    putM('wood', box(0.06, 0.06, 0.55), new Matrix4().makeTranslation(1.85, 2.45, D / 2 + 0.28), PALETTE.woodDark);
+    putM('glow', sphere(0.11, 8, 6), new Matrix4().makeTranslation(1.85, 2.15, D / 2 + 0.5), LAMP);
     emitters.push({ pos: world(1.0, 2.2, D / 2 + 1.2), color: 0xffb070, intensity: 5, range: 8 });
+    emitters.push({ pos: world(0.6, 1.9, -D / 2 - 1.0), color: 0xffa060, intensity: 2.5, range: 6 });
     colliders.push({ box: { ...this.xz(world(0.2, 0, 0)), y: y + 2.8, hx: W / 2 + 0.4, hy: 2.8, hz: D / 2 + 0.3, ry } });
     return { emitters, colliders };
   }

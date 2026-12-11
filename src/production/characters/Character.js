@@ -66,6 +66,7 @@ export class Character {
     this.animator.dispose();
     this.model.body.geometry.dispose(); this.model.face.geometry.dispose();
     this.model.body.material.dispose(); this.model.face.material.dispose();
+    if (this.model.accent) { this.model.accent.geometry.dispose(); this.model.accent.material.dispose(); }
     this.group.parent?.remove(this.group);
   }
 }

@@ -127,7 +127,7 @@ export class LandformGenerator {
     });
     const H = Math.max(...P.map(([x, z]) => topAt(x, z))) - bottom, rows = Math.max(4, Math.round(H / vStep) + 1);
     // geology: band thicknesses, offsets; fractures (u positions); cavities (u, v, radius, depth)
-    const bandT = [], bandO = []; let acc = 0; while (acc < H + 4) { const t = rng.range(0.9, 2.6); bandT.push(acc); bandO.push(rng.range(-0.55, 0.45)); acc += t; }
+    const bandT = [], bandO = []; let acc = 0; while (acc < H + 4) { const t = rng.range(0.7, 2.2); bandT.push(acc); bandO.push(rng.range(-0.55, 0.45)); acc += t; }
     const fr = []; for (let i = 0; i < N; i++) if (rng.chance(fractures / 2)) fr.push({ u: i, w: rng.range(0.6, 1.4), d: rng.range(0.5, 1.4), v0: rng.range(0, 0.5), v1: rng.range(0.5, 1) });
     const cav = []; for (let k = 0; k < cavities; k++) cav.push({ u: rng.range(0, N), v: rng.range(0.25, 0.8), r: rng.range(1.2, 2.6), d: rng.range(1.0, 2.0) });
     const bandOf = (dy) => { let b = 0; while (b + 1 < bandT.length && bandT[b + 1] <= dy) b++; return b; };
@@ -139,7 +139,7 @@ export class LandformGenerator {
         const wob = fbm(i * 0.13, y * 0.18, { seed: seed + 2, octaves: 3 });
         const b = bandOf(dy + wob * 0.35), bt = bandT[b], bh = (bandT[b + 1] ?? bt + 2) - bt, inBand = (dy - bt) / bh;
         // strata: each band has its own setback; its top edge is bevelled (a ledge), its base recessed
-        let d = bandO[b] + 0.25 * Math.sin(inBand * Math.PI) - 0.2 * smooth(0.8, 1, inBand) + wob * 0.9;
+        let d = bandO[b] * 1.5 + 0.18 * Math.sin(inBand * Math.PI) - 0.45 * smooth(0.82, 0.97, inBand) + 0.25 * smooth(0, 0.08, inBand) + wob * 0.7;
         // overhanging lip under the top edge, the face below steps back
         d += overhang * smooth(0, 0.6, dy) * (1 - smooth(0.6, 2.4, dy)) - 0.4 * smooth(2, 5, dy);
         if (r === 0) d = 0; // top row sits exactly on the terrain edge
@@ -292,7 +292,7 @@ export class LandformGenerator {
     return (x, z) => { const { d } = distToPolyline(path, x, z); return depth * (1 - smooth(width / 2 - 0.4, width / 2 + bank, d)); };
   }
   // flowing ribbon (uv.x across, uv.y metres along), heights from surfaceAt(s, x, z)
-  river(batch, { path, width = 3, surfaceAt, step = 0.8, mat = 'water' }) {
+  river(batch, { path, width = 3, surfaceAt, step = 0.8, mat = 'water6' }) {
     const P = resample(path, step), pos = [], uv = [], col = [], idx = []; let along = 0;
     for (let i = 0; i < P.length; i++) {
       const [x, z] = P[i], [ax, az] = P[Math.max(0, i - 1)], [bx, bz] = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az) || 1, tx = (bx - ax) / l, tz = (bz - az) / l;
@@ -313,7 +313,7 @@ export class LandformGenerator {
       pos.push(x + Math.cos(a) * rr, y, z + Math.sin(a) * rr); uv.push(0.5 + 0.5 * f, a * r * 0.5); col.push(1, 1, 1);
     }
     for (let k = 0; k < rings; k++) for (let i = 0; i < seg; i++) { const a = k * (seg + 1) + i, b = a + 1, c = a + seg + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
-    batch.add('water', geo(pos, col, idx, uv), null, { uv: 'keep' });
+    batch.add('water6', geo(pos, col, idx, uv), null, { uv: 'keep' });
   }
 
   // a fed waterfall: several sheets leave the lip along a ballistic curve and fall to `bottom`;
@@ -322,7 +322,7 @@ export class LandformGenerator {
     const rng = new Rng(seed), L = new Vector3(...lip), D = new Vector3(dir[0], 0, dir[1]).normalize(), S = new Vector3(-D.z, 0, D.x);
     const g = 9.8, drop = L.y - bottom; let impact = null;
     for (let s = 0; s < strands; s++) {
-      const off = (strands === 1 ? 0 : (s / (strands - 1) - 0.5)) * width * 0.8 + rng.range(-0.15, 0.15), w = (width / strands) * rng.range(0.7, 1.2), v0 = speed * rng.range(0.85, 1.25);
+      const off = (strands === 1 ? 0 : (s / (strands - 1) - 0.5)) * width * 0.8 + rng.range(-0.15, 0.15), w = (width / strands) * rng.range(1.4, 2.2), v0 = speed * rng.range(0.85, 1.25);
       const pos = [], uv = [], col = [], idx = []; let along = 0, prev = null, k = 0;
       for (let t = 0; ; t += 0.05) {
         const h = v0 * t, fall = 0.5 * g * t * t, y = L.y - fall;

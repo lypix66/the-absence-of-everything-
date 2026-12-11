@@ -132,6 +132,22 @@ export class MaterialLibrary {
           gl_FragColor = vec4(applyFog(col, vFogWorld), (0.25 + 0.6 * smoothstep(0.3, 0.8, st)) * fade);`);
         return m;
       }
+      case 'water6': { // phase 06 still / running water: dark depth, sky reflection by fresnel (fog colours),
+        // fine moving ripples that catch the sun, foam only along the banks
+        const m = waterMaterial(false);
+        m.fragmentShader = m.fragmentShader.replace(/float foam = [^;]*;[\s\S]*gl_FragColor = vec4\(applyFog\(col, vFogWorld\), 0.88\);/, `
+          float rip = vnoise(vec3(vFogWorld.x * 1.7, vFogWorld.z * 1.7 - t * 0.8, uTime * 0.3)) * 0.6 + vnoise(vec3(vFogWorld.xz * 5.0, uTime * 0.6)) * 0.4;
+          vec3 V = normalize(cameraPosition - vFogWorld);
+          vec3 N = normalize(vec3((rip - 0.5) * 0.35, 1.0, (vnoise(vec3(vFogWorld.zx * 2.3, uTime * 0.4)) - 0.5) * 0.35));
+          float fr = 0.08 + 0.85 * pow(1.0 - max(dot(V, N), 0.0), 4.0);
+          vec3 sky = mix(uFogColor * 1.25, uFogSun, 0.35 + 0.4 * max(dot(reflect(-V, N), normalize(uSunDir)), 0.0));
+          vec3 body = mix(uDeep, uShallow, 0.25 + 0.3 * n);
+          col = mix(body, sky, fr);
+          col += uFoam * pow(max(dot(reflect(-V, N), normalize(uSunDir)), 0.0), 60.0) * 1.2;
+          col = mix(col, uFoam * 0.9, smoothstep(0.44, 0.5, abs(vUv.x - 0.5)) * (0.4 + 0.4 * rip));
+          gl_FragColor = vec4(applyFog(col, vFogWorld), 0.9);`);
+        return m;
+      }
       case 'mist': { // soft additive puffs (waterfall spray): radial fade, slow drift, fog-aware
         const m = new ShaderMaterial({
           uniforms: { ...G }, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide,

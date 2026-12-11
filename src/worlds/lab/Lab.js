@@ -7,6 +7,8 @@ import { IS_TOUCH } from '../../core/Input.js';
 import { createSky, createIris } from '../awakening/Sky.js';
 import { createMotes } from '../awakening/Life.js';
 import { buildLab } from './build.js';
+import { ZoneD } from './ZoneD.js';
+import { Atmosphere, PRESETS_V2, PRESET_ORDER } from '../../procgen/evolution/Atmosphere.js';
 
 export class Lab {
   constructor(game) { this.game = game; this.name = 'lab'; this.t = 0; }
@@ -24,10 +26,15 @@ export class Lab {
     this.iris = createIris(); this.d.root.add(this.iris);
     this.motes = createMotes(engine.q); this.d.root.add(this.motes);
     this.d.builder.lighting.add(this.d.emitters);
-    // water reads as water at dusk (deep blue, teal shallows), not as a neon strip
-    for (const k of ['water', 'cascade']) { const w = this.d.builder.lib.mats.get(k); if (w) { w.uniforms.uDeep.value.set(0x0c1a40); w.uniforms.uShallow.value.set(0x2a7a8a); } }
-    engine.bloom.strength = 0.7; engine.bloom.threshold = 1.0; engine.bloom.radius = 0.6;
-    engine.raysStrength = 0.4; engine.fx.uSat.value = 1.05; engine.fx.uVignette.value = 0.5;
+    engine.bloom.radius = 0.6; engine.raysStrength = 0.4;
+    // zone E: the four cinematic presets (?preset=dawn|dusk|night|cosmic, keys 1–4 in the lab)
+    this.atmo = new Atmosphere({ engine, lighting: this.d.builder.lighting, sky: this.sky, lib: this.d.builder.lib, root: this.d.root });
+    const want = new URLSearchParams(globalThis.location?.search || '').get('preset');
+    this.atmo.apply(PRESETS_V2[want] ? want : 'dusk', true);
+    this.onKey = (e) => { const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code); if (i >= 0) this.setPreset(PRESET_ORDER[i]); };
+    globalThis.addEventListener?.('keydown', this.onKey);
+    // zone D: Kai and three inhabitants (phase 06 masks, clothes, loops)
+    this.zoneD = new ZoneD(this.game, { root: this.d.root, collision: this.d.collision });
     this.buildMs = Math.round(performance.now() - t0);
     this.onSize();
   }
@@ -41,9 +48,10 @@ export class Lab {
     const { player } = this.game;
     player.pos.set(0, this.d.collision.groundHeight(0, 6, 5), 6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0.02;
   }
+  setPreset(name, instant = false) { if (this.atmo.apply(name, instant)) this.game.ui.toast(PRESETS_V2[name].label, 1600); }
   groundHeight(x, z, y) { return this.d.collision.groundHeight(x, z, y); }
   collide(x, z, y, r) { return this.d.collision.collide(x, z, y, r); }
-  interact() { return false; }
+  interact() { return this.zoneD?.interact() || false; }
 
   update(dt) {
     const { player, engine, mode } = this.game, cam = engine.camera;
@@ -51,6 +59,9 @@ export class Lab {
     this.sky.userData.update(cam); this.iris.userData.update(cam, this.t);
     this.motes.userData?.update?.(this.t, cam);
     this.d.builder.update(dt, cam);
+    this.atmo.update(dt);
+    if (this.d.cosmic) { this.d.cosmic.rotation.y += dt * 0.06; this.d.cosmic.position.y = 22 + Math.sin(this.t * 0.3) * 0.6; }
+    this.zoneD.update(dt);
     if (mode !== 'play') return;
     if (this.d.collision.fellOut(player.pos.y)) this.spawn();
   }
@@ -59,6 +70,7 @@ export class Lab {
   dispose() {
     const owned = new Set(); this.d.builder.tracker.items?.forEach?.((o) => owned.add(o));
     for (const o of [this.sky, this.iris, this.motes]) o.traverse((m) => { if (!owned.has(m.geometry)) m.geometry?.dispose?.(); if (m.material && !m.material.userData?.shared) [].concat(m.material).forEach((x) => x.dispose?.()); });
+    globalThis.removeEventListener?.('keydown', this.onKey); this.atmo.dispose(); this.zoneD.dispose();
     this.d.dispose(); this.game.ui.prompt(null);
   }
 }
