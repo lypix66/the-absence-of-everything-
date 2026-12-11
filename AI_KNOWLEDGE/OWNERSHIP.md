@@ -22,6 +22,15 @@ L'agent principal (le **Directeur**, défini dans CLAUDE.md) découpe le travail
 | `src/render/*`, `tools/studio/budgets.json` | Optimization Engineer | 3D Artist (shaders) |
 | `tools/*.cjs`, `tools/studio/*` (hors budgets et canon), `.github/workflows/*` | QA Engineer | |
 | `AI_KNOWLEDGE/ART-BIBLE.md`, `docs/02-*`, `docs/references/*` | Art Director | |
+| `src/production/world/*`, `content/demo-content.js` (carte) | Level Designer | Environment Artist |
+| `src/production/characters/Skeleton.js`, `CharacterFactory.js` | 3D Artist | Gameplay Developer |
+| `src/production/characters/` (animation, visage, navigation, comportements), `gameplay/*` | Gameplay Developer | Narrative Designer (comportements) |
+| `src/production/narrative/*`, `content/dialogues/*` | Narrative Designer | |
+| `src/production/audio/*` | Audio Designer | |
+| `src/production/vfx/*` | 3D Artist | Optimization Engineer (coût) |
+| `src/production/perf/*` | Optimization Engineer | |
+| `src/production/core/EventBus.js`, `sandbox/*` (fichiers carrefour de la couche de production) | Directeur | sérialisés |
+| `tests/unit/*`, `tests/browser/*`, `tests/baselines/*` | QA Engineer | chaque département ajoute ses tests |
 | `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/*`, `.claude/agents/*` | Directeur, après validation de l'auteur | |
 
 ## Rapport de fin de tâche (tous les agents)

@@ -41,3 +41,15 @@ Cible : rester entre 0,004 et 0,03 en ambiance. Les dialogues doivent rester int
 1. `shoot.cjs cityaudio` : aucune zone sous 0,003, aucune au-dessus de 0,05.
 2. Aucun clic audible : toujours utiliser `setTargetAtTime` ou des rampes, jamais de saut de gain.
 3. Le nombre de nœuds reste borné : toute source créée est arrêtée et déconnectée.
+
+## Couche de production (`src/production/audio/`, phase 03)
+`AudioDirector` s'appuie sur l'`AudioEngine` du jeu, sans le modifier.
+- **Événements → sons :** `map('puzzle.solved', 'solve', { quantize: 4 })`. Table `SFX` procédurale : chime, step, door, whoosh, solve, fail, blink, pulse, transition. `quantize` cale le son sur la mesure suivante.
+- **Spatial :** `emitter({ pos, kind: 'tone'|'noise'|'drone', occluder })`, panner HRTF. Un occluder vrai ferme un passe-bas à 650 Hz.
+- **Ambiances :** `defineAmbience` et `setAmbience`, avec fondu enchaîné.
+- **Musique adaptative :** `startMusic(mood)`, couches pad, pulse, melody et choir ouvertes selon l'intensité (`LAYER_WINDOWS` dans `MusicPlan.js`), `setMood`, `stinger`, `duck` pendant les répliques. Planificateur à anticipation, appelé par `update()`.
+- **Tests :** `tests/browser/audio.test.cjs` rend le son hors ligne (OfflineAudioContext, hasard fixé) et **mesure** :
+  - intensité 0,05 / 0,5 / 1 : RMS 0,0215 / 0,0298 / 0,0479 ;
+  - source à droite : gauche 0,0068, droite 0,0192 ;
+  - occlusion : aigus 0,0176 → 0,0065 ;
+  - ducking : 0,0248 → 0,0158.

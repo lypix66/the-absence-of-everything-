@@ -52,3 +52,16 @@ Mesure du 10 décembre 2026 en Basse : place 168 / 643 k, marché 232 / 678 k, t
 - Test de fuite : 3 cycles `dispose()` + reconstruction, compteurs identiques (48g/35t et 59g/17t) ; il reste 1 géométrie et 8 textures après `dispose()`, celles du post-traitement de l'`Engine`.
 - La durée de construction (2 à 4 s sous SwiftShader, CPU) est à mesurer sur le S24 avant toute intégration en jeu.
 - En *low*, les compteurs sont les mêmes, sauf moins de textures (pas de cartes normales).
+
+## Outils de contrôle de la couche de production (`src/production/perf/`, phase 03)
+- `PerfMonitor` : temps d'image (moyenne, p95, 1 % bas, pics), appels, triangles, programmes, textures, géométries, mémoire JS, par image. Il met `renderer.info.autoReset` à `false` pour compter toutes les passes d'une image. `overlay()` affiche un compteur à l'écran (`dist/studio.html?hud=1`).
+- `evaluate(profil, { measuredOnGPU })` compare à `PROFILES` (`mobile-low`, `mobile-mid`, `desktop`). Sans GPU, les images/s sont **exclues** du verdict, et le rapport le dit.
+- `SceneAudit` : `auditTextures` (mémoire estimée, tailles non puissance de 2), `auditGeometry` (maillages, matériaux, triangles, skinned), `LoadTracker` (durée de chaque étape de chargement), `leakCheck` (construire puis libérer N fois, puis comparer les géométries et textures restantes).
+
+Mesures du 11/12/2026 (`npm run test:studio`, carte de démo, q=low, 960×540, SwiftShader) :
+- rue : 80 appels, 78 k triangles, 30 programmes, 28 textures ;
+- place : 51 appels, 68 k triangles ;
+- jardin : 45 appels, 63 k triangles ;
+- vue : 39 appels, 58 k triangles ;
+- audit : 82 maillages, 29 matériaux, 18,7 Mo de textures, 0 non puissance de 2 ;
+- fuite : 0 géométrie, 0 texture après 3 cycles ; construction de la carte 59 à 67 ms ; chargement initial ~255 ms.

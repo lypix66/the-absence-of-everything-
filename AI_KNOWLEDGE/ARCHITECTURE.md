@@ -67,3 +67,6 @@ Bibliothèque de générateurs indépendants (bâtiments, rues, terrain, végét
 
 ## Sauvegarde
 Format : `{ version: 2, checkpoint, flags, choices, playTime }`. Toute modification du format **incrémente VERSION** dans `SaveSystem.js`, avec une migration ou une réinitialisation explicite.
+
+## Couche de production (`src/production/`, phase 03)
+Bibliothèque de départements indépendants, reliés par un bus d'événements, pour construire des cartes, des personnages, des énigmes, des dialogues, des sons et des effets. Ce n'est **pas encore branché dans le jeu**. Le bac à sable `dist/studio.html` (hors APK) assemble tout sur `Engine`, `Player`, `Input` et `AudioEngine`. Détail et contrats : [DEPARTMENTS.md](DEPARTMENTS.md).

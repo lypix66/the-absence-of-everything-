@@ -65,3 +65,23 @@ Format : `## AAAA-MM-JJ — titre`, puis Contexte, Décision, Conséquences. On 
 - **Conséquences.**
   - Les fichiers Quaternius (itch.io) restent à importer manuellement (`manual`).
   - Téléchargements Sketchfab impossibles sans jeton.
+
+## 2026-12-11 — Couche de production par départements, reliés par un bus d'événements
+- **Décision.**
+  - Nouveau code dans `src/production/`, un dossier par département. Pas d'appel direct entre départements : événements nommés `<département>.<fait>` sur un `EventBus`.
+  - Les systèmes du jeu (`Player`, `DialogueSystem`, `GazeSystem`, `BlinkSystem`, `SaveSystem`, `AudioEngine`, `Engine`) **ne sont pas remplacés**. Des adaptateurs produisent leurs formats : `toSteps()`, `toGazeTarget()`, `toBlinkShift()`, interface acteur de `Character`, `CollisionWorld` au format `world` du joueur, `PerceptionPass.install(engine)`.
+  - Sauvegarde v3 sous une autre clé ; l'ancienne sauvegarde est importée en lecture seule.
+  - Squelette aux noms Mixamo, plus une table VRM, pour accepter des animations externes par reciblage.
+- **Conséquences.** Le jeu et l'APK sont inchangés. L'intégration au Chapitre I sera un chantier séparé, validé par l'auteur.
+
+## 2026-12-11 — Tests qui mesurent
+- **Décision.** Chaque fonctionnalité est testée par une mesure, et non par l'absence d'erreur :
+  - positions et distances (collisions, marche) ;
+  - compteurs d'événements (énigmes, dialogues, transitions) ;
+  - pixels (dissolution, régression visuelle) ;
+  - RMS du son rendu hors ligne (audio).
+
+  Les rendus et le son de test sont déterministes (graines fixées, `Math.random` remplacé pendant le rendu audio).
+- **Conséquences.**
+  - Les références visuelles (`tests/baselines/`, 4,2 Mo) se régénèrent seulement par `--update`, après une revue de l'Art Director.
+  - La tolérance est stricte par vue : un changement d'expression faciale suffit à faire échouer le portrait.

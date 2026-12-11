@@ -1,6 +1,6 @@
 # État du projet
 
-_Mis à jour : 10 décembre 2026, phase 02 du studio._
+_Mis à jour : 11 décembre 2026, phase 03 du studio._
 
 ## Jouable
 - **Chapitre I « Le Seuil ».** 6 actes, 2 fins, ~25 min, testé de bout en bout par `tools/shoot.cjs story`. Rapport : `docs/07-RAPPORT-FINAL.md`.
@@ -12,6 +12,12 @@ _Mis à jour : 10 décembre 2026, phase 02 du studio._
 - Import d'assets avec contrôle de licence et catalogue, export GLB des générateurs. Voir `ASSETS.md`.
 - **Pas encore utilisés par le jeu.**
 
+## Couche de production (phase 03, branche `studio/phase-03-production`, non fusionnée)
+- `src/production/` : monde (cartes, quartiers, dimensions, collisions), personnages (squelette de 22 os aux noms Mixamo, skinning, 7 animations, 11 expressions faciales, navigation A*, comportements), gameplay (interactions, énigmes, progression, sauvegarde v3), narration (graphes de dialogue, personnalités, choix, réactions, déclencheurs, conversations), audio (événements, spatial, ambiances, musique adaptative), VFX (dissolution, transformation, particules, passe de perception), performance (moniteur, audit, fuites).
+- Bac à sable `dist/studio.html` (hors APK). Contrats entre départements : `DEPARTMENTS.md`.
+- Tests : 33 unitaires (dans `npm run check`), 38 contrôles navigateur (`npm run test:studio`), dont 5 références visuelles.
+- **Rien n'est branché dans le Chapitre I.** Contenu de démo non canonique.
+
 ## Points faibles connus (repris du rapport final)
 - Habitants stylisés, simples de près.
 - Salle du temple sobre.
@@ -20,6 +26,8 @@ _Mis à jour : 10 décembre 2026, phase 02 du studio._
 - APK signé avec la clé debug.
 
 ## Prochaines phases (proposées, non commencées)
+0. **Ajouter `npm run test:studio` à la CI** (modification de `ci.yml` : validation de l'auteur requise).
+1. **Brancher la couche de production dans le Chapitre I**, système par système (dialogues compilés via `toSteps`, puis interactions, puis audio et VFX), chaque étape sur sa branche.
 1. **Reconstruction de la ville** avec les générateurs de `src/procgen/`, après validation de la démo par l'auteur.
 2. **Compteur de performance en jeu** (`?debug=fps`), pour mesurer sur le S24.
 3. **Signature de release** avec une clé stockée dans les secrets GitHub (si publication sur le Play Store).

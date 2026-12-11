@@ -11,6 +11,13 @@
 | `npm run model -- <modele.js> --out=<dir>` | modèle procédural vers `.glb` et planche 4 vues | ~10 s |
 | `node tools/shoot.cjs story <dir>` | partie complète automatisée (actes I à VI) | 10 à 25 min |
 | `node tools/touch.cjs`, `node tools/continue.cjs` | tactile, sauvegarde et reprise | ~2 min |
+| `npm run test:unit` | tests unitaires des départements (`tests/unit/*.test.mjs`, 33 tests ; inclus dans `check`) | ~1 s |
+| `npm run check:production` | valide carte, dialogues (canon), progression, énigmes de `src/production/content` (inclus dans `check`) | <1 s |
+| `npm run test:studio` | suites navigateur sur `dist/studio.html` : studio (21), audio (9), export (3), régression visuelle (5) ; rapport `studio-out/SUMMARY.md` | ~30 s |
+| `npm run studio` | idem, avec les captures de documentation | ~45 s |
+| `node tests/browser/visual.test.cjs --update` | régénère `tests/baselines/*.png` (vérifie d'abord que deux rendus sont identiques) | ~15 s |
+
+Les suites `test:studio` ne sont **pas encore en CI** : leur ajout au job `smoke` attend la validation de l'auteur (modification d'un workflow). Elles doivent être lancées à la main avant toute fusion qui touche `src/production/`.
 
 `smoke` et `shoot` exigent Playwright : il est préinstallé dans le cloud et installé à la volée en CI.
 
