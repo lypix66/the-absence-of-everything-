@@ -122,6 +122,9 @@ export class BuildingGenerator {
       }
     }
 
+    // --- side and back walls get openings too (option `sides`): no blind wall seen from a quay or a gap
+    if (p.sides) this.sideOpenings(p, batch, root, W, D, floorY, floorHt);
+
     // --- roof
     this.roof(p, put, inst, W, D, emitters, world);
     if (p.stair === 'side' && p.floors > 1) this.sideStair(p, put, inst, W, D, floorY(1));
@@ -262,6 +265,32 @@ export class BuildingGenerator {
         for (let k = 0; k < 7; k++) put('wood', box(W - 2.2, 0.08, 0.1), 0, top + 2.3, -1.8 - k * (D - 3) / 6, 0, PALETTE.woodDark);
       }
     }
+  }
+
+  // windows on the back (-z) and side (±x) walls: same rules as the front (bays, sills,
+  // frames), fewer lit, no door or balcony; ground floor only on long walls
+  sideOpenings(p, batch, root, W, D, floorY, floorHt) {
+    const walls = [[0, -D, Math.PI, W], [-W / 2, -D / 2, -Math.PI / 2, D], [W / 2, -D / 2, Math.PI / 2, D]];
+    const saved = { shutters: p.shutters, ornament: p.ornament };
+    p.ornament = Math.min(p.ornament, 0.4); // simpler surrounds away from the street
+    for (const [wx, wz, wr, len] of walls) {
+      if (p.style === 'workshop' && p.stair === 'side' && wr > 0 && wx > 0) continue; // the external stair runs along +x
+      const M = new Matrix4().multiplyMatrices(root, mat(wx, 0, wz, wr));
+      const put = (mk, geo, lx, ly, lz, ry = 0, color = 0xffffff, rx = 0, rz = 0) => batch.add(mk, geo, new Matrix4().multiplyMatrices(M, mat(lx, ly, lz, ry, rx, rz)), { color });
+      const inst = (key, geo, mk, lx, ly, lz, ry, sx, sy, sz, color) => batch.instance(key, geo, mk, new Matrix4().multiplyMatrices(M, mat(lx, ly, lz, ry, 0, 0, sx, sy, sz)), color);
+      const n = Math.max(1, Math.floor((len - 0.9) / 2.6)), step = len / n;
+      for (let f = 0; f < p.floors; f++) {
+        if (f === 0 && (len < 7 || p.arcade)) continue;
+        const fh = floorHt(f), fy = floorY(f);
+        for (let i = 0; i < n; i++) {
+          if (p.rng.chance(0.18)) continue; // a few blind bays: walls are lived-in, not grids
+          const x = -len / 2 + step * (i + 0.5), ww = 0.85, wh = fh * (f === 0 ? 0.5 : 0.55);
+          p.shutters = saved.shutters && p.rng.chance(0.6);
+          this.window(p, put, inst, x, fy + (f === 0 ? 1.0 : 0.85), ww, wh, 0, p.lit * 0.6, p.window === 'pair' ? 'rect' : p.window, { top: f === p.floors - 1, f: 0 });
+        }
+      }
+    }
+    Object.assign(p, saved);
   }
 
   chimneys(p, put, W, D, top, h) {

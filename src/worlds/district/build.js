@@ -189,7 +189,7 @@ export function buildDistrict({ quality = 'medium' } = {}) {
 
   // ------------------------------------------------------------------ buildings
   const addBuilding = (rec, params, area) => {
-    const info = wb.buildings.generate(params, batch(area));
+    const info = wb.buildings.generate({ sides: true, ...params }, batch(area));
     emitters.push(...info.emitters);
     const c = info.collider, y0 = params.y ?? 0;
     if (c.round) {
@@ -530,20 +530,20 @@ export function insideFootprint(f, x, z, margin = 0) {
 // a great blossom tree: thick twisting trunk, layered crown of pink/violet masses, glowing fruit
 function greatTree(wb, b, x, y, z) {
   const rng = wb.rng.fork(777), pts = [];
-  for (let k = 0; k <= 8; k++) pts.push(new Vector3(x + Math.sin(k * 0.7) * 0.35, y + k * 0.75, z + Math.cos(k * 0.9) * 0.3));
+  for (let k = 0; k <= 8; k++) pts.push(new Vector3(x + Math.sin(k * 0.7) * 0.35, y + k * 1.02, z + Math.cos(k * 0.9) * 0.3));
   b.add('wood', tube(pts, 0.75, 0.32), null, { color: 0x6a4a5a });
   const crown = [];
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2 + rng.range(-0.3, 0.3), L = rng.range(2.8, 4.2), top = pts[rng.int(5, 7)];
-    const end = new Vector3(top.x + Math.cos(a) * L, top.y + rng.range(0.8, 2.2), top.z + Math.sin(a) * L);
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2 + rng.range(-0.3, 0.3), L = rng.range(3.0, 4.6), top = pts[rng.int(5, 7)];
+    const end = new Vector3(top.x + Math.cos(a) * L, top.y + rng.range(1.2, 2.6), top.z + Math.sin(a) * L);
     b.add('wood', tube([top, top.clone().lerp(end, 0.5).add(new Vector3(0, 0.5, 0)), end], 0.3, 0.1), null, { color: 0x6a4a5a });
     crown.push(end);
   }
   crown.push(pts[8].clone().add(new Vector3(0, 1.4, 0)));
   const blob = wb.shared('great-crown', () => roughen(sphere(1, 14, 10), 0.22, 1.4, 3));
   const cols = [0xff7ac0, 0xffb0d8, 0xd43a8a, 0x9a6ad0];
-  for (const c of crown) for (let k = 0; k < 5; k++) {
-    const s = rng.range(1.5, 2.4);
+  for (const c of crown) for (let k = 0; k < 9; k++) {
+    const s = rng.range(0.9, 1.6);
     b.instance('great-crown', blob, 'foliage', mat(c.x + rng.range(-1.3, 1.3), c.y + rng.range(-0.6, 0.9), c.z + rng.range(-1.3, 1.3), rng.range(0, 6), 0, 0, s, s * 0.72, s), new Color(rng.pick(cols)));
   }
   const fruit = wb.shared('great-fruit', () => sphere(0.12, 8, 6));
