@@ -44,8 +44,28 @@ export class GeometryBatch {
     return this;
   }
 
-  build(name = 'batch') {
+  // bake: instance groups whose total vertex count is at most `bake` are merged into the
+  // per-material meshes (fewer draw calls when a batch has many small instance groups).
+  build(name = 'batch', { bake = 0 } = {}) {
     const group = new Group(); group.name = name;
+    if (bake > 0) for (const [key, e] of [...this.inst]) {
+      const n = e.geometry.attributes.position.count;
+      if (n * e.mats.length > bake) continue;
+      for (let i = 0; i < e.mats.length; i++) {
+        const g = (e.geometry.index ? e.geometry.toNonIndexed() : e.geometry.clone());
+        g.applyMatrix4(e.mats[i]);
+        for (const k of Object.keys(g.attributes)) if (!KEEP.has(k)) g.deleteAttribute(k);
+        if (!g.attributes.normal) g.computeVertexNormals();
+        if (!g.attributes.uv) projectUV(g, this.lib.uvScale(e.matKey));
+        const c = e.cols[i], pre = g.attributes.color, m = g.attributes.position.count, col = new Float32Array(m * 3);
+        for (let j = 0; j < m; j++) { col[j * 3] = c.r * (pre ? pre.getX(j) : 1); col[j * 3 + 1] = c.g * (pre ? pre.getY(j) : 1); col[j * 3 + 2] = c.b * (pre ? pre.getZ(j) : 1); }
+        g.setAttribute('color', new Float32BufferAttribute(col, 3));
+        const idx = new (m > 65535 ? Uint32Array : Uint16Array)(m); for (let j = 0; j < m; j++) idx[j] = j; g.setIndex(new BufferAttribute(idx, 1));
+        if (!this.pieces.has(e.matKey)) this.pieces.set(e.matKey, []);
+        this.pieces.get(e.matKey).push(g);
+      }
+      this.inst.delete(key); this.stats.baked = (this.stats.baked || 0) + e.mats.length;
+    }
     for (const [key, list] of this.pieces) {
       const merged = mergeGeometries(list, false);
       list.forEach((g) => g.dispose());

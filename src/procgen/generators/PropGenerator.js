@@ -1,6 +1,6 @@
 // Street furniture and small props. Every prop writes into a GeometryBatch
 // (merged or instanced) and may return light emitters for the LightingGenerator.
-import { Vector3, Color, Matrix4 } from 'three';
+import { Vector3, Color, Matrix4, TorusGeometry } from 'three';
 import { box, cyl, lathe, sphere, ico, torus, cone, mat, catenary, taperedTube } from '../core/geometry.js';
 import { PALETTE } from '../core/MaterialLibrary.js';
 
@@ -121,5 +121,62 @@ export class PropGenerator {
     const leaf = this.b.shared('vine-leaf', () => ico(0.18, 0));
     for (let k = 0; k < 26; k++) batch.instance('vine-leaf', leaf, 'foliage', new Matrix4().multiplyMatrices(r, mat(rng.range(-w / 2, w / 2), h + 0.05 - rng.next() * (rng.chance(0.3) ? 1.2 : 0.1), rng.range(-d / 2, d / 2), rng.range(0, 6))), new Color(rng.chance(0.35) ? PALETTE.pink : PALETTE.turquoise).multiplyScalar(0.75));
     return { emitters: [] };
+  }
+
+  // shop awning fixed to a facade (local +z = street): striped cloth sloping down, two iron brackets
+  awning(batch, { x, y = 0, z, ry = 0, w = 2.4, depth = 1.3, h = 2.95, color = PALETTE.magenta, alt = 0xf4f0ff }) {
+    const r = this.M(x, y, z, ry), n = Math.max(4, Math.round(w / 0.42)), tilt = 0.32;
+    for (let k = 0; k < n; k++)
+      batch.add('plain', box(w / n + 0.005, 0.035, depth), new Matrix4().multiplyMatrices(r, mat(-w / 2 + (k + 0.5) * w / n, h - Math.sin(tilt) * depth / 2, depth / 2 * Math.cos(tilt), 0, tilt)), { color: k % 2 ? alt : color });
+    // scalloped valance
+    for (let k = 0; k < n * 2; k++) this.put(batch, 'plain', box(w / (n * 2) - 0.02, 0.16, 0.02), r, -w / 2 + (k + 0.5) * w / (n * 2), h - Math.sin(tilt) * depth - 0.16, depth * Math.cos(tilt), 0, k % 2 ? alt : color);
+    for (const s of [-1, 1]) {
+      const len = Math.hypot(depth * 0.9, 0.6);
+      batch.add('metal', box(0.04, 0.04, len), new Matrix4().multiplyMatrices(r, mat(s * (w / 2 - 0.1), h - 0.75, depth * 0.42, 0, -Math.atan2(0.6, depth * 0.9))), { color: PALETTE.bronze });
+    }
+    return { emitters: [] };
+  }
+
+  // vertical cloth banner on a wall bracket, with a glowing glyph (circle, crescent or eye)
+  banner(batch, { x, y = 0, z, ry = 0, h = 2.4, w = 0.8, top = 6, color = PALETTE.violet, glyph = 0, glow = new Color(1.0, 2.2, 2.6) }) {
+    const r = this.M(x, y, z, ry);
+    this.put(batch, 'metal', box(0.05, 0.05, 0.55), r, 0, top + 0.05, 0.27, 0, PALETTE.bronze);
+    this.put(batch, 'metal', box(w + 0.2, 0.05, 0.05), r, 0, top, 0.5, 0, PALETTE.bronze);
+    // cloth: slight wave, pointed tail
+    const seg = 6;
+    for (let k = 0; k < seg; k++) {
+      const t = k / seg, wk = w * (k === seg - 1 ? 0.6 : 1);
+      this.put(batch, 'plain', box(wk, h / seg + 0.01, 0.025), r, 0, top - (k + 1) * h / seg, 0.5 + Math.sin(t * 3) * 0.04, 0, color);
+    }
+    this.put(batch, 'plain', cone(w * 0.3, h * 0.12, 4).rotateX(Math.PI).rotateY(Math.PI / 4), r, 0, top - h, 0.5, 0, color);
+    const ring = this.b.shared('glyph-ring', () => new TorusGeometry(0.2, 0.025, 6, 20));
+    const dot = this.b.shared('glyph-dot', () => sphere(0.06, 8, 6));
+    const cy = top - h * 0.38;
+    batch.instance('glyph-ring', ring, 'glow', new Matrix4().multiplyMatrices(r, mat(0, cy, 0.53)), glow);
+    if (glyph % 3 === 1) batch.instance('glyph-ring', ring, 'glow', new Matrix4().multiplyMatrices(r, mat(0.08, cy + 0.02, 0.535, 0, 0, 0, 0.7, 0.7, 0.7)), glow);
+    batch.instance('glyph-dot', dot, 'glow', new Matrix4().multiplyMatrices(r, mat(0, cy - (glyph % 3 === 2 ? 0.45 : 0), 0.54)), glow);
+    if (glyph % 3 !== 1) this.put(batch, 'plain', box(0.03, 0.5, 0.01), r, 0, cy - 0.75, 0.535, 0, 0xf4f0ff);
+    return { emitters: [] };
+  }
+
+  // hanging shop sign on an iron arm: a wooden board with a coloured emblem
+  sign(batch, { x, y = 0, z, ry = 0, h = 3.3, color = PALETTE.gold }) {
+    const r = this.M(x, y, z, ry);
+    this.put(batch, 'metal', box(0.05, 0.05, 0.95), r, 0, h, 0.47, 0, PALETTE.bronze);
+    this.put(batch, 'metal', box(0.03, 0.4, 0.03), r, 0, h - 0.4, 0.9, 0, PALETTE.bronze);
+    this.put(batch, 'wood', box(0.08, 0.55, 0.75), r, 0, h - 0.95, 0.8, 0, PALETTE.woodDark);
+    const em = this.b.shared('sign-emblem', () => sphere(0.14, 10, 8).scale(0.3, 1, 1));
+    for (const s of [-1, 1]) batch.instance('sign-emblem', em, 'glow', new Matrix4().multiplyMatrices(r, mat(s * 0.05, h - 0.68, 0.8)), new Color(color).multiplyScalar(1.8));
+    return { emitters: [] };
+  }
+
+  // standing lantern (low, for gardens and the belvedere): stone foot, glass cage
+  lantern(batch, { x, y = 0, z, h = 1.3, color = WARM }) {
+    const r = this.M(x, y, z);
+    this.put(batch, 'stone', lathe([[0.22, 0], [0.18, 0.15], [0.09, 0.3], [0.08, h - 0.35], [0.16, h - 0.3]], 10), r, 0, 0, 0, 0, PALETTE.stoneWarm);
+    const g = this.b.shared('lantern-cage', () => cyl(0.14, 0.12, 0.34, 6));
+    batch.instance('lantern-cage', g, 'glow', new Matrix4().multiplyMatrices(r, mat(0, h - 0.3, 0)), color);
+    this.put(batch, 'metal', cone(0.2, 0.22, 6), r, 0, h + 0.04, 0, 0, PALETTE.bronze);
+    return { emitters: [{ pos: new Vector3(0, h - 0.1, 0).applyMatrix4(r), color: 0xffb070, intensity: 4, range: 6 }] };
   }
 }

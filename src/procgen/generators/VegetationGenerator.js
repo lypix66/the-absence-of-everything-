@@ -111,10 +111,11 @@ export class VegetationGenerator {
   }
 
   // forest inside a circle: core/edge rule, species clusters, undergrowth, clearings with flowers, path clearance
-  forest({ x, z, r, heightAt = () => 0, species = { blossom: 1, violet: 1, cypress: 0.6 }, avoid = [], clearance = 3, seed = 61, density = 1 }, batch) {
+  // accept: optional extra filter (px, pz) => bool (e.g. keep trees out of building footprints)
+  forest({ x, z, r, heightAt = () => 0, species = { blossom: 1, violet: 1, cypress: 0.6 }, avoid = [], clearance = 3, seed = 61, density = 1, accept = null }, batch) {
     const rng = this.b.rng.fork(seed), names = Object.keys(species);
     const edge = (px, pz) => 1 - Math.hypot(px - x, pz - z) / r; // 1 at centre, 0 at edge
-    const open = (px, pz) => avoid.every((p) => distToPath(p, px, pz) > clearance);
+    const open = (px, pz) => avoid.every((p) => distToPath(p, px, pz) > clearance) && (!accept || accept(px, pz));
     const clearing = (px, pz) => fbm(px * 0.06, pz * 0.06, { seed: seed + 3 }) > 0.32;
     const pts = poissonDisk(rng, { x0: x - r, z0: z - r, x1: x + r, z1: z + r, radius: (px, pz) => (3.2 + (1 - Math.max(0, edge(px, pz))) * 2.4) / density,
       accept: (px, pz) => (edge(px, pz) > 0 && open(px, pz) && !clearing(px, pz) ? 1 : 0) });
@@ -125,7 +126,7 @@ export class VegetationGenerator {
     // flowers in clearings
     const fl = poissonDisk(rng, { x0: x - r, z0: z - r, x1: x + r, z1: z + r, radius: 0.7, accept: (px, pz) => (edge(px, pz) > 0.05 && clearing(px, pz) && open(px, pz) ? 0.8 : 0), max: 1200 });
     this.flowers({ points: fl.map((p) => [p.x, p.z]), heightAt, colors: [PALETTE.pink, PALETTE.gold, 0xf4f0ff], seed: seed + 9 }, batch);
-    return { trees: pts.length, bushes: under.length, flowers: fl.length };
+    return { trees: pts.length, bushes: under.length, flowers: fl.length, points: pts.map((p) => ({ x: p.x, z: p.z })) };
   }
 
   // formal garden: cross paths, central fountain, symmetric beds with harmonised colours, hedged border, corner trees, benches

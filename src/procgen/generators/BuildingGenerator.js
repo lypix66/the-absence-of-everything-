@@ -8,7 +8,7 @@
 //    symmetric around the axis; ornaments decrease with height;
 //  - roof pitch 30–40°, overhang 0.35 m; gables face the street on narrow, deep houses.
 import { Vector3, Color, Matrix4 } from 'three';
-import { box, cyl, lathe, gableRoof, hipRoof, archFrame, archWall, archPane, mat, plane, ico, sphere, cone } from '../core/geometry.js';
+import { box, cyl, lathe, gableRoof, hipRoof, archFrame, archWall, archPane, mat, plane, ico, sphere, cone, taperedTube } from '../core/geometry.js';
 import { PALETTE } from '../core/MaterialLibrary.js';
 
 export const STYLES = ['townhouse', 'arcade', 'tower', 'workshop', 'palazzo'];
@@ -21,7 +21,11 @@ const STYLE_DEFAULTS = {
   tower: { bays: 2, floors: 5, facade: 'plaster', roof: 'dome', window: 'arched', shutters: false, balcony: 0.3, ornament: 0.8, plinth: 0.3, stair: 'stoop' },
   workshop: { bays: 3, floors: 2, facade: 'timber', roof: 'gable-street', window: 'pair', shutters: true, balcony: 0.2, ornament: 0.2, plinth: 0.2, stair: 'side' },
   palazzo: { bays: 5, floors: 3, facade: 'stone', roof: 'terrace', window: 'arched', shutters: false, balcony: 0.9, ornament: 1, plinth: 0.6, stair: 'stoop' },
+  // round hall with a portico and a ribbed dome (phase 04). Not in STYLES: the street
+  // sequencer never picks it, it is placed on purpose (a plaza, a crossing).
+  rotunda: { bays: 0, floors: 2, facade: 'plaster', roof: 'dome', window: 'arched', shutters: false, balcony: 0, ornament: 0.9, plinth: 0.55, stair: 'stoop', radius: 4.6 },
 };
+export const ALL_STYLES = [...STYLES, 'rotunda'];
 const TINTS = [PALETTE.plasterRose, PALETTE.plasterLilac, PALETTE.plasterOchre, PALETTE.plasterCream, PALETTE.plasterTeal];
 const SHUTTERS = [0x2ec8b4, 0x5b3a8c, 0xd43a8a, 0x3a6a9a, 0x8a5a3a];
 const LIT = [new Color(2.6, 1.55, 0.7), new Color(2.4, 1.2, 0.9), new Color(1.9, 1.4, 1.0)];
@@ -45,7 +49,8 @@ export class BuildingGenerator {
     p.shutterColor = p.shutterColor ?? rng.pick(SHUTTERS);
     p.lit = p.lit ?? rng.range(0.3, 0.6);
     p.x = p.x ?? 0; p.y = p.y ?? 0; p.z = p.z ?? 0; p.ry = p.ry ?? 0;
-    p.width = p.bays * p.bayW;
+    p.width = style === 'rotunda' ? 2 * p.radius : p.bays * p.bayW;
+    if (style === 'rotunda') p.depth = 2 * p.radius;
     p.height = p.plinth + p.groundH + (p.floors - 1) * p.floorH;
     p.rng = rng;
     return p;
@@ -54,6 +59,7 @@ export class BuildingGenerator {
   // writes into `batch`; returns info for layout, lighting and collisions
   generate(params, batch) {
     const p = this.resolve(params);
+    if (p.style === 'rotunda') return this.rotunda(p, batch);
     const { rng } = p;
     const W = p.width, D = p.depth, root = mat(p.x, p.y, p.z, p.ry);
     const emitters = [];
@@ -296,5 +302,76 @@ export class BuildingGenerator {
     const len = Math.hypot(n * run, y1);
     put('metal', box(0.05, 0.05, len), W / 2 + 1.08, y1 / 2 + 0.95, -0.4 - n * run / 2, 0, PALETTE.bronze, Math.atan2(y1, n * run));
     put('wood', archPane(1.0, 2.2), W / 2 + 0.01, y1, landZ, Math.PI / 2, PALETTE.woodDark);
+  }
+
+  // Rotunda: drum of radius R behind the front line (local z = -R), arched windows
+  // all around on two levels, a pilaster between each, floor band and cornice rings,
+  // a tambour with oculi, a ribbed dome and a glowing lantern; a portico with two
+  // columns and a pediment in front of the door.
+  rotunda(p, batch) {
+    const { rng } = p, R = p.radius, root = mat(p.x, p.y, p.z, p.ry), emitters = [];
+    const cz = -R, world = (lx, ly, lz) => new Vector3(lx, ly, lz).applyMatrix4(root);
+    const putM = (M) => (mk, geo, lx, ly, lz, ry = 0, color = 0xffffff, rx = 0, rz = 0) => batch.add(mk, geo, new Matrix4().multiplyMatrices(M, mat(lx, ly, lz, ry, rx, rz)), { color });
+    const instM = (M) => (key, geo, mk, lx, ly, lz, ry, sx, sy, sz, color) => batch.instance(key, geo, mk, new Matrix4().multiplyMatrices(M, mat(lx, ly, lz, ry, 0, 0, sx, sy, sz)), color);
+    const put = putM(root), inst = instM(root);
+    // frame on the wall at angle a (a = 0 faces the street), local +z points outwards
+    const onWall = (a, r = R) => new Matrix4().multiplyMatrices(root, mat(Math.sin(a) * r, 0, cz + Math.cos(a) * r, a));
+    const ring = (r0, r1, y, h, color, mk = 'stone') => put(mk, lathe([[r0, 0], [r1, 0], [r1, h], [r0, h]], 40), 0, y, cz, 0, color);
+    const floorY = (f) => p.plinth + (f === 0 ? 0 : p.groundH + (f - 1) * p.floorH);
+    const top = p.height;
+    // plinth, drum, bands
+    put('stone', cyl(R + 0.35, R + 0.35, p.plinth, 40), 0, 0, cz, 0, PALETTE.stoneWarm);
+    put('plaster', lathe([[R, 0], [R * 0.985, (top - p.plinth) * 0.5], [R * 0.97, top - p.plinth]], 40), 0, p.plinth, cz, 0, p.tint);
+    for (let f = 1; f < p.floors; f++) ring(R - 0.05, R + 0.12, floorY(f) - 0.1, 0.2, p.trim);
+    ring(R * 0.97 - 0.05, R * 0.97 + 0.3, top - 0.25, 0.25, p.trim);
+    ring(R * 0.97 - 0.05, R * 0.97 + 0.45, top, 0.14, p.trim);
+    // bays around: door at a = 0, windows elsewhere, pilasters between
+    const n = Math.max(8, Math.round((2 * Math.PI * R) / 2.5));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, M = onWall(a), wp = putM(M), wi = instM(M);
+      const ap = a + Math.PI / n, Mp = onWall(ap);
+      putM(Mp)('stone', box(0.34, top - p.plinth - 0.25, 0.12), 0, p.plinth, -0.02, 0, p.trim);
+      for (let f = 0; f < p.floors; f++) {
+        const fy = floorY(f), fh = f === 0 ? p.groundH : p.floorH;
+        if (f === 0 && i === 0) { this.door(p, wp, wi, 0, fy, emitters, (lx, ly, lz) => new Vector3(lx, ly, lz).applyMatrix4(M)); continue; }
+        this.window(p, wp, wi, 0, fy + (f === 0 ? 0.95 : 0.8), 0.95, fh * 0.6, -0.04, f === 0 ? p.lit * 0.8 : p.lit, 'arched', { top: f === p.floors - 1, f });
+      }
+    }
+    // portico: two columns, entablature, pediment
+    const pw = 3.6, pd = 1.9, ph = p.groundH + 0.3;
+    const col = this.b.shared('rotunda-column', () => lathe([[0.26, 0], [0.24, 0.25], [0.2, 0.3], [0.19, ph - 0.45], [0.27, ph - 0.25], [0.3, ph]], 14));
+    for (const s of [-1, 1]) inst('rotunda-column', col, 'marble', s * pw / 2, p.plinth, pd, 0, 1, 1, 1, new Color(0xf4f0ff));
+    put('stone', box(pw + 1.2, 0.18, pd + 0.6), 0, p.plinth - 0.18, pd / 2 + 0.05, 0, PALETTE.stoneWarm);
+    put('stone', box(pw + 0.9, 0.45, pd + 0.4), 0, p.plinth + ph, pd / 2, 0, p.trim);
+    put('stone', gableRoof(pw + 1.1, pd + 0.6, 1.0), 0, p.plinth + ph + 0.45, pd / 2, 0, p.trim);
+    put('roof', gableRoof(pw + 1.3, pd + 0.8, 1.05).translate(0, 0.08, 0), 0, p.plinth + ph + 0.45, pd / 2, 0, p.roofTint);
+    const n2 = Math.round(p.plinth / 0.17), rise = p.plinth / Math.max(1, n2);
+    for (let k = 0; k < n2; k++) put('stone', box(pw + 1.2, rise * (k + 1), 0.32), 0, 0, pd + 0.45 + (n2 - 1 - k) * 0.32, 0, PALETTE.stoneWarm);
+    // tambour with oculi, ribbed dome, lantern
+    const tr = R * 0.78, th = 1.6, ty = top + 0.14;
+    put('plaster', cyl(tr, tr, th, 32), 0, ty, cz, 0, p.tint);
+    const ocu = this.b.shared('oculus', () => sphere(0.26, 10, 8).scale(1, 1, 0.3));
+    for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; batch.instance('oculus', ocu, 'glow', new Matrix4().multiplyMatrices(root, mat(Math.sin(a) * tr, ty + th / 2, cz + Math.cos(a) * tr, a)), new Color(1.2, 2.4, 2.6).multiplyScalar(rng.range(0.6, 1))); }
+    ring(tr - 0.05, tr + 0.22, ty + th, 0.18, p.trim);
+    const dr = tr + 0.1, dome = [];
+    for (let k = 0; k <= 12; k++) { const t = k / 12, a = t * Math.PI / 2; dome.push([Math.cos(a) * dr, Math.sin(a) * dr * 1.18 * (1 + 0.08 * t)]); }
+    put('roof', lathe(dome, 36), 0, ty + th + 0.18, cz, 0, p.roofTint);
+    const rib = this.b.shared('dome-rib', () => taperedTube(dome.map(([x, y]) => new Vector3(0, y, x + 0.03)), 0.07, 0.04, 4));
+    for (let k = 0; k < 12; k++) batch.instance('dome-rib', rib, 'metal', new Matrix4().multiplyMatrices(root, mat(0, ty + th + 0.18, cz, (k / 12) * Math.PI * 2)), new Color(PALETTE.bronze));
+    const dTop = ty + th + 0.18 + dr * 1.18 * 1.08;
+    put('stone', cyl(0.55, 0.45, 0.25, 12), 0, dTop - 0.1, cz, 0, p.trim);
+    const lan = this.b.shared('rotunda-lantern', () => cyl(0.32, 0.32, 0.8, 10));
+    inst('rotunda-lantern', lan, 'glow', 0, dTop + 0.15, cz, 0, 1, 1, 1, new Color(2.8, 1.6, 2.4));
+    put('metal', cone(0.42, 0.7, 10), 0, dTop + 0.95, cz, 0, PALETTE.bronze);
+    put('metal', cone(0.05, 1.1, 6), 0, dTop + 1.6, cz, 0, PALETTE.bronze);
+    emitters.push({ pos: world(0, dTop + 0.6, cz), color: 0xff8ad8, intensity: 9, range: 16 });
+    return {
+      params: p, emitters,
+      footprint: { x: p.x, z: p.z, w: 2 * R, d: 2 * R, ry: p.ry },
+      door: world(0, p.plinth, pd + 1.2),
+      collider: { center: world(0, 0, cz), w: 2 * R + 0.7, d: 2 * R + 0.7, ry: p.ry, round: R + 0.35 },
+      portico: { center: world(0, 0, pd / 2), w: pw + 1.2, d: pd + 0.6, columns: [-1, 1].map((s) => world(s * pw / 2, 0, pd)) },
+      height: dTop + 2.2,
+    };
   }
 }
