@@ -37,7 +37,7 @@ export class InteractionSystem {
       const dot = (dx * forward.x + dy * forward.y + dz * forward.z) / dist;
       const ang = Math.acos(Math.max(-1, Math.min(1, dot))), angR = Math.atan(it.radius / dist) + 0.03;
       const score = ang / angR;
-      if (score < bestScore && !(this.occluder && this.occluder(eye, p))) { best = it; bestScore = score; }
+      if (score < bestScore && !this.occluded(eye, p, dist, it.radius)) { best = it; bestScore = score; }
     }
     if (eyes > 0.9) best = null; // nothing is seen with the eyes closed
     if (best !== this.focus) this.setFocus(best);
@@ -67,6 +67,12 @@ export class InteractionSystem {
       for (const it of this.items.values()) if (it.kind === 'blink' && this.active(it) && this.inside.has(it.id) && c >= it.minClosed) this.fire(it, 'blink', { closed: c });
     }
     this.eyes = eyes;
+  }
+  // line of sight to the object's surface, not its centre: an object never hides itself
+  occluded(eye, p, dist, radius) {
+    if (!this.occluder) return false;
+    const k = Math.max(0, (dist - radius * 1.3) / dist);
+    return this.occluder(eye, { x: eye.x + (p.x - eye.x) * k, y: eye.y + (p.y - eye.y) * k, z: eye.z + (p.z - eye.z) * k });
   }
   setFocus(it) {
     if (this.focus) { this.bus?.emit('interact.blur', { id: this.focus.id }); this.focus.onBlur?.(this.focus); }

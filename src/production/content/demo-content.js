@@ -5,7 +5,7 @@ import keeperDialogue from './dialogues/keeper.json' with { type: 'json' };
 export const MAP = {
   id: 'quartier-des-lanternes', seed: 12, dimension: 'threshold-dusk',
   bounds: { x0: -44, z0: -40, x1: 44, z1: 40 },
-  terrain: { size: 110, amp: 2.2, base: 0.2, freq: 0.03 },
+  terrain: { size: 110, amp: 2.2, base: 0.2, freq: 0.03, colors: { low: 0x3f6b4f, grass: 0x4f8a58, high: 0x6f8a70, rock: 0x6a5a70 } },
   districts: [
     { type: 'street', path: [[-38, -2], [-20, -2], [-8, 0]], width: 6, left: 3, right: 0, seed: 4, lamps: 9 },
     { type: 'plaza', x: 4, z: 0, w: 20, d: 18, props: [

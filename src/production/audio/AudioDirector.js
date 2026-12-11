@@ -86,7 +86,7 @@ export class AudioDirector {
     const gains = {};
     // each layer is a sub-bus of 'music' registered on the engine, so its instruments (bell...) can target it
     for (const L of mood.layers) { const g = ctx.createGain(); g.gain.value = 0; g.connect(this.e.buses.music); gains[L] = g; this.e.buses[`music.${L}`] = g; }
-    const pad = this.e.pad([midi(degree(mood, 0, -1)), midi(degree(mood, 2, -1)), midi(degree(mood, 4, -1))], { gain: 1, cutoff: 900, bus: 'music', type: 'sawtooth' });
+    const pad = this.e.pad([midi(degree(mood, 0, -1)), midi(degree(mood, 2, -1)), midi(degree(mood, 4, -1))], { gain: 0.25, cutoff: 700, bus: 'music', type: 'sawtooth' }); // the bed stays under the layers
     pad.out.disconnect(); pad.out.connect(gains.pad); pad.set(1, 0.5);
     this.music = { mood, moodName, gains, pad, t0: ctx.currentTime + 0.1, nextT: ctx.currentTime + 0.1, beat: 0, phrase: phrase(mood, this.rng), pi: 0, nextNote: 0 };
     this.intensity = this.targetIntensity = intensity;
@@ -147,7 +147,7 @@ export class AudioDirector {
   dispose() { this.offs.forEach((f) => f()); this.stopMusic(); for (const em of [...this.emitters]) em.stop(); for (const a of Object.values(this.ambiences)) a.nodes?.forEach((n) => n.stop(0.5)); }
 }
 
-const LAYER_LEVEL = { pad: 0.5, pulse: 0.8, melody: 0.9, choir: 0.7 };
+const LAYER_LEVEL = { pad: 0.5, pulse: 2.0, melody: 1.6, choir: 1.4 };
 // procedural sound effects: (director, out, t, payload)
 const env = (ctx, g, t, a, d, peak) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
 export const SFX = {

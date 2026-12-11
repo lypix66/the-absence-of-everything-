@@ -35,6 +35,11 @@ import { VFXDirector } from '../vfx/VFXDirector.js';
 import { dissolve, transform, fresnelMaterial } from '../vfx/Shaders.js';
 import { PerfMonitor } from '../perf/PerfMonitor.js';
 import { auditGeometry, auditTextures, LoadTracker } from '../perf/SceneAudit.js';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { createCharacter } from '../characters/CharacterFactory.js';
+import { buildLibrary } from '../characters/AnimationLibrary.js';
+import { leakCheck } from '../perf/SceneAudit.js';
 import { MAP, STONES, PUZZLES, BEATS, PERSONALITIES, DIALOGUES, TRIGGERS } from '../content/demo-content.js';
 
 const qs = new URLSearchParams(location.search);
@@ -209,7 +214,8 @@ async function main() {
     // advance the simulation by `sec` seconds at a fixed rate; render the last frame only
     async advance(sec, { fps = 30, render: r = true, drive = false } = {}) {
       driving = drive; const dt = 1 / fps; const n = Math.max(1, Math.round(sec * fps));
-      for (let i = 0; i < n; i++) { step(dt); flushWaits(); if (i % 15 === 14) await Promise.resolve(); }
+      // yield to scripted coroutines (waits resolved this frame) before the next frame
+      for (let i = 0; i < n; i++) { step(dt); flushWaits(); for (let k = 0; k < 4; k++) await Promise.resolve(); }
       await new Promise((res) => setTimeout(res, 0)); flushWaits();
       if (r) render(dt);
       driving = false;
@@ -223,6 +229,8 @@ async function main() {
     keys(codes, on = true) { for (const c of [].concat(codes)) (on ? input.keys.add(c) : input.keys.delete(c)); },
     use: () => inter.use(),
     talk, setTransform, stones: stoneMeshes,
+    // classes for tests that build their own objects (offline audio, GLB export, leak checks)
+    lib: { AudioEngine, AudioDirector, EventBus, createCharacter, buildLibrary, GLTFExporter, GLTFLoader, assembleMap, leakCheck, MAP },
     audit: () => ({ geometry: auditGeometry(engine.scene), textures: (({ list, ...r }) => r)(auditTextures(engine.scene)) }),
     state: () => ({ pos: player.pos.toArray(), y: player.pos.y, yaw: player.yaw, zone, eyes: G.uEyes.value, dimension: dims.current, beats: BEATS.map((b) => [b.id, story.done(b.id)]),
       stones: puzzles.isSolved('stones'), well: puzzles.isSolved('well'), flags: { ...save.flags }, events: bus.history.length, errors: [...errors] }),

@@ -10,3 +10,4 @@ model-out/
 *.keystore
 *.jks
 demo-out/
+studio-out/

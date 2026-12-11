@@ -16,7 +16,7 @@ function chain(material, key, fn) {
 }
 const hasNoise = (src) => src.includes('fbm3o') || src.includes('float hash');
 
-export function dissolve(material, { edge = 0x40e0ff, width = 0.08, scale = 1.4 } = {}) {
+export function dissolve(material, { edge = 0x40e0ff, width = 0.08, scale = 4 } = {}) {
   const u = { uDissolve: { value: 0 }, uEdgeColor: { value: new Color(edge) }, uEdgeWidth: { value: width }, uDissolveScale: { value: scale } };
   material.userData.dissolve = u;
   return chain(material, 'dissolve', (s) => {
@@ -29,7 +29,8 @@ export function dissolve(material, { edge = 0x40e0ff, width = 0.08, scale = 1.4 
       uniform float uDissolve, uEdgeWidth, uDissolveScale; uniform vec3 uEdgeColor; varying vec3 vDisPos;
       ${hasNoise(s.fragmentShader) ? '' : NOISE}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      float dn = fbm3o(vDisPos * uDissolveScale) * 0.5 + 0.5;
+      // fbm3o (render/glsl.js) spans 0..0.875 and clusters around 0.44: spread it over 0..1
+      float dn = clamp((fbm3o(vDisPos * uDissolveScale) - 0.12) / 0.64, 0.0, 1.0);
       float dcut = uDissolve * 1.08 - 0.04;
       if (dn < dcut) discard;
       totalEmissiveRadiance += uEdgeColor * 4.0 * (1.0 - smoothstep(0.0, uEdgeWidth, dn - dcut)) * step(0.001, uDissolve);`);
