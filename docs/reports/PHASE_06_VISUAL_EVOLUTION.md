@@ -12,6 +12,11 @@ _11 décembre 2026. Branche `studio/phase-06-visual-evolution`, au sommet de `st
   - 4 préréglages de lumière, avec une lumière d'appoint contre le contre-jour ;
   - masques et costumes v2 des personnages.
 - Tout est mesuré par une suite navigateur de 12 contrôles (`npm run test:lab`), qui passe en qualité basse, moyenne et haute.
+- **Revues indépendantes** (constitution, art. 8) :
+  - Art Director : **5,5/10**, contre environ 7 en auto-évaluation ; zones A, C, D et F refusées.
+  - QA : **BLOQUÉ**, pour la qualité des preuves (test instable, assertions trop faibles), sans défaut de jeu observé.
+
+  Une **passe corrective C10** a suivi (§10), puis une nouvelle revue (§11).
 - **Rien n'est intégré au Chapitre I ni au quartier.** Le prompt demande cette intégration après validation du laboratoire : elle attend la décision de l'auteur.
 
 ## 1. Défauts de départ
@@ -67,23 +72,29 @@ Captures du jeu réel (Chromium, SwiftShader, qualité haute, 1280×720) : `phas
 |---|---|
 | `npm run check` | 33 réussis, 0 échec (dont le budget de 6 000 triangles par personnage) |
 | `npm test` (check + build + smoke) | OK : 0 erreur, 0 budget dépassé sur le Chapitre I |
-| `node tests/browser/run-all.cjs` | studio 21/21 · audio 9/9 · export 5/5 · visuel 5/5 · quartier 14/14 · laboratoire 12/12 |
+| `node tests/browser/run-all.cjs` | studio 21/21 · audio 9/9 · export 5/5 · visuel 5/5 · quartier 14/14 · laboratoire 12/12 (après C10, avec les tests renforcés) |
 | `npm run test:lab -- --q=medium` et `--q=high` | 12/12 et 12/12 |
 | `npm run procgen:export -- tree6-monumental tree6-willow tree6-crystal island6 arch6-temple arch6-pavilion arch6-observatory arch6-fantasy-house` | 8 exports valides (profils `procgen`/`prop`), rechargés dans GLTFLoader |
 
-La suite `lab` contrôle :
+La suite `lab` contrôle, **après le renforcement C10 demandé par la QA** :
 1. **Chargement** : contrat de monde complet, 0 erreur.
-2. **Déterminisme** : deux constructions donnent la même empreinte de géométrie.
-3. **Contenu** : 7 bâtiments, au moins 25 arbres de 8 familles, 3 habitants et Kai, structure cosmique, cascade.
-4. **Navigation** : la promenade complète à pied, sans mur ni chute (plus haute marche 0,23 m).
-5. **Collisions** : chaque bâtiment, le puits et chaque habitant, approchés sous 8 angles, ne sont jamais traversés. Le temple n'est accessible que par sa porte.
-6. **Chevauchements** : aucun arbre ni habitant dans un bâtiment ou sur un chemin.
-7. **Intérieur** : on passe la porte et on marche sur le plancher.
-8. **Zone D** : les habitants réagissent à moins de 5 m et répondent ; Kai parcourt ses 8 expressions.
-9. **Préréglages** : luminance mesurée sur une rue éclairée et sur une vue ouverte, ni noire ni brûlée, la nuit la plus sombre.
-10. **Budgets** de rendu sur 8 vues.
-11. **Mémoire** : 3 reconstructions, compteurs stables.
+2. **Déterminisme** : toutes les positions et matrices d'instance entrent dans l'empreinte, sans échantillonnage. Elle est identique pour le monde chargé et pour 2 reconstructions.
+3. **Contenu** : les 11 bâtiments nommés, dont temple, intérieur, pavillon, observatoire, maison biscornue et puits. Au moins 25 arbres de 8 familles, les groupes de zones, 3 habitants et Kai, la structure cosmique, la cascade.
+4. **Navigation** : la promenade complète à pied, sans mur ni chute de plus de 3 m (plus haute marche 0,23 m).
+5. **Collisions** : tous les bâtiments, le puits et les habitants, approchés sous 8 angles. Le temple et l'intérieur ne sont franchis qu'une fois, **par l'angle de leur porte**. Le pavillon, ouvert, est exclu : ses colonnes sont des obstacles.
+6. **Chevauchements** : arbres, habitants et Kai, ni dans un bâtiment, ni dans un obstacle cylindrique, ni sur un chemin.
+7. **Intérieur** : un marcheur entre par la porte, marche sur le plancher (au moins 0,15 m au-dessus du sol extérieur), gravit l'escalier et atteint la mezzanine (y = 2,81). Sous la mezzanine, on reste au plancher.
+8. **Zone D** : pour chacun des 3 habitants, aucune réaction à 6,5 m, une réaction à 1,4 m, et **le texte** de sa réplique. Kai parcourt ses 8 expressions et ses 4 gestes.
+9. **Préréglages** :
+   - ni noir ni brûlé ;
+   - la nuit est la plus sombre **dans les 2 vues** ;
+   - les 4 ambiances diffèrent deux à deux d'au moins 3 niveaux ;
+   - la transition est progressive : à mi-transition, la vue est entre les deux ambiances.
+10. **Budgets** de rendu sur 8 vues, resserrés à environ 20 % au-dessus des mesures (§5).
+11. **Mémoire** : 3 reconstructions, géométries et textures stables.
 12. **Aucune erreur** JavaScript ni de shader.
+
+Le test Z/W du quartier était **instable en CI** : 2 échecs sur 3 runs (0,47 m et 0,43 m pour un seuil de 0,5 m), parce qu'il dépendait d'une fenêtre d'horloge de 2,5 s. Le premier rapport ne le disait pas. La touche est maintenant tenue jusqu'à 1 m parcouru, avec 20 s au maximum.
 
 Exports des personnages : la gardienne et l'astronome sont exportés en glTF puis réimportés. On retrouve 22 os, 10 animations, 11 morphs faciaux et les parties lumineuses (3 maillages skinnés).
 
@@ -93,18 +104,22 @@ Exports des personnages : la gardienne et l'astronome sont exportés en glTF pui
 - **Nuit plus claire que le crépuscule** en vue ouverte. Corrigé ; c'est maintenant vérifié par le test.
 - **Capuchon** qui cachait les yeux des masques v2.
 - **Lanterne** fermée qui cachait sa flamme.
-- **Temple** à 40 170 triangles pour un budget d'export de 40 000. Ramené à 32 346 en élargissant les rangs de tuiles.
+- **Temple** à 40 170 triangles pour un budget d'export de 40 000. Ramené à 32 346 en élargissant les rangs de tuiles ; 33 710 après la cella articulée de C10.
+- **Observatoire traversable** (trouvé en C10 par le test de collisions élargi) : son collider n'était pas ajouté au monde.
+- **Référence `portrait-gardienne` régénérée sans revue préalable de l'Art Director**, à cause du changement des bras (`ARM_DOWN`). C'est un écart de procédure. L'AD l'a accepté a posteriori sur le fond (voir `AI_KNOWLEDGE/PROJECT_DECISIONS.md`, D-013).
 
 ## 5. Performance (mesurée, pas estimée)
 Mesures sous SwiftShader (rendu logiciel, sans GPU), à 960×540. Les compteurs (appels, triangles, programmes, textures) sont déterministes. **Aucune image/s n'est donnée** : SwiftShader n'est pas représentatif, et aucune mesure n'a été faite sur téléphone.
 
 | Profil | Appels max / budget | Triangles max / budget | Programmes | Textures | Construction (CPU du conteneur) |
 |---|---|---|---|---|---|
-| Basse | 79 / 260 | 451 k / 620 k | 45 | 26 | ~0,77 s |
-| Moyenne | 82 / 300 | 605 k / 820 k | 48 | 34 | ~1,0 s |
-| Haute | 86 / 320 | 662 k / 950 k | 48 | 34 | ~1,0 s |
+| Basse | 81 / 96 | 459 k / 560 k | 45 | 26 | ~0,8 s |
+| Moyenne | 84 / 100 | 641 k / 740 k | 48 | 34 | ~1,0 s |
+| Haute | 86 / 104 | 697 k / 800 k | 48 | 34 | ~1,0 s |
 
-- Triangles totaux de la scène (avant élimination hors champ) : 532 k en basse, 737 k en moyenne (contre 859 k avant l'allègement du LOD de la forêt), 864 k en haute.
+Ces chiffres sont mesurés après C10. Les premiers budgets (260 à 320 appels, 620 k à 950 k triangles) étaient annoncés comme « environ 15 % au-dessus des mesures » : c'était faux. La marge était de ×3,3 sur les appels. Ils ont été resserrés. Pendant C10, la haute qualité a d'abord atteint 793 k : le coût a été réduit, le budget n'a pas été élargi.
+
+- Triangles totaux de la scène, avant élimination hors champ et **avant C10** : 532 k en basse, 737 k en moyenne (contre 859 k avant l'allègement du LOD de la forêt), 864 k en haute. Ils n'ont pas été remesurés après C10 ; les budgets par vue ci-dessus le sont.
 - Personnages (corps et visage) :
   - habitant ordinaire : 4 330 triangles ;
   - gardienne : 5 998, plus 664 de parties lumineuses ;
@@ -136,19 +151,38 @@ Mesures sous SwiftShader (rendu logiciel, sans GPU), à 960×540. Les compteurs 
 ## 7. Limites honnêtes
 - **Pas d'intégration** au Chapitre I ni au quartier. C'est l'étape suivante, à valider.
 - Les **feuillages** sont des rosettes de quads pliés : de près, la feuille reste anguleuse.
-- Le **sol** est uni entre les prairies : il n'y a ni petites pierres ni herbe rase continue.
-- La **maison biscornue** a un toit encore simple.
-- **L'intérieur** visitable est sombre (une seule lampe) ; la mezzanine n'est pas vérifiée par un test.
+- Le **sol** a maintenant des taches de couleur, de la terre battue et un couvert épars (C10). Il reste moins dense qu'une vraie prairie.
+- La **maison biscornue** a son toit tuilé (C10), mais ses murs restent unis.
+- **L'intérieur** visitable est sombre (une seule lampe). La mezzanine est maintenant atteinte par le test.
 - **Personnages** :
   - les vêtements restent des volumes lisses ;
   - pas de tissu simulé ;
   - les mains sont des cylindres ;
   - le jardinier accroupi a une pose un peu raide.
 - L'ancien look `keeper` (phase 03) garde son capuchon bas, qui couvre les yeux ; seuls les looks v2 ont le capuchon rejeté en arrière.
-- Le **dessous de l'île** reste lisible comme une masse qui s'effile, désormais en grappe ; il n'y a pas encore d'érosion verticale fine.
+- Le **dessous de l'île** flottante (pas le plateau) reste une masse qui s'effile, en grappe.
 - **Aucune mesure sur téléphone** (voir le protocole).
 
-## 8. Notes internes (sur 10, justifiées par les captures et les tests)
+## 8. Notes : auto-évaluation et revue indépendante de l'Art Director (première version)
+La première version de ce rapport ne donnait que l'auto-évaluation. La revue indépendante de l'Art Director, faite sur les captures `apres/`, est nettement plus sévère :
+
+| Zone | Verdict AD | Note AD | Auto-évaluation |
+|---|---|---|---|
+| A — rue, toits, temple, intérieur | REFUSÉ | 6 | Architecture 7,5 |
+| B — forêt, grand arbre, jardin | ACCEPTÉ avec réserves | 6,5 (flore 5) | Arbres 7 ; flore 6,5 |
+| C — île, cascade, rivière, ruines, falaises, bord | REFUSÉ | 4,5 | Falaises 7 ; île et eau 6,5 |
+| D — place, habitants, Kai, maison biscornue | REFUSÉ | 5 | Personnages 6,5 |
+| E — 4 préréglages | ACCEPTÉ avec réserves | 6,5 | Lumière 7 |
+| F — promenade et cohérence | REFUSÉ | 5 | Cohérence 7 |
+| **Global** | | **5,5** | environ 7 |
+
+Autres constats de l'AD :
+- la capture `20-F-promenade` montrait en réalité la place D : la légende était trompeuse ;
+- les captures « avant » viennent de la démo procédurale et les « après » du labo, donc avant et après ne montrent pas les mêmes vues. La comparaison n'est qu'indicative ; cette limite demeure.
+
+L'ancienne grille d'auto-évaluation est conservée ci-dessous pour l'historique.
+
+### 8 bis. Auto-évaluation initiale (sur 10)
 
 | Domaine | Avant | Après | Pourquoi |
 |---|---|---|---|
@@ -160,6 +194,32 @@ Mesures sous SwiftShader (rendu logiciel, sans GPU), à 960×540. Les compteurs 
 | Lumière | 4 | 7 | Contre-jour lisible, 4 ambiances mesurées et distinctes (`E-planche`) |
 | Personnages | 4 | 6,5 | Masques expressifs, accessoires lumineux (`17`) ; corps et mains encore simples |
 | Cohérence d'ensemble | — | 7 | Un seul plateau, des chemins qui relient les zones, la palette tenue (`01`, `20`) |
+
+## 10. Passe corrective C10 (après les revues)
+Captures dans `docs/reports/phase-06/apres-v2/`. Ce sont les mêmes points de vue que `apres/`, plus 4 vraies vues de promenade, 2 vues de nuit, le bord ouest et le flanc du temple.
+
+| Défaut signalé par l'AD | Ce qui a changé | Capture |
+|---|---|---|
+| Bord du monde en pile de crêpes | Falaise en blocs (joints, retraits, saillies), strates qui plongent, relief horizontal réduit, fractures verticales. Dessous sans paliers ni collerette, avec nervures verticales et 5 masses rocheuses suspendues | `15`, `23` |
+| Sol en dalle vide | Taches violettes et teal ; terre battue autour des chemins, qui fond les fins de chemin dans l'herbe ; couvert épars et galets sur tout le plateau | `08`, `13`, `20-*` |
+| Cascade en rideau plat | Filets en demi-tubes, voile arrière, écume en deux anneaux, brume plus large ; écume teintée par l'ambiance | `11`, `22` |
+| Rivière plus claire que le chemin ; chemin invisible la nuit | Reflets plafonnés et ponctuels, écume de berge réduite ; pavé du chemin éclairci ; bornes lumineuses tous les 8 m, avec un halo au sol plus fort la nuit | `12`, `21`, `22` |
+| Façade arrière aveugle | Fenêtres arrière et latérales de la maison-intérieur (dont celle de la mezzanine) | `04` |
+| Cella du temple en boîte | Soubassement, bandeaux, pilastres à chapiteau, portail à double encadrement, corniche, clef, deux lanternes | `06`, `24` |
+| Fenêtres blanc pur | Vitres ambrées avec meneau et traverse (option `warm`, labo seulement) | `02`, `03` |
+| Toit de la maison biscornue | Le toit porteur passe sous les tuiles affaissées : tout le toit est tuilé | `18` |
+| `20-F` montrait la place D | 4 vues prises sur le parcours F | `20-F-promenade-1` à `4` |
+
+**Non traité dans C10**, et toujours vrai :
+- corps des personnages (cou-cylindre, mains en moufles) ;
+- feuilles en grands quads ;
+- ruines « colonnes sur dalles » ;
+- pont au niveau de l'eau ;
+- aube hors palette ;
+- aberration chromatique en basse qualité ;
+- intérieur sombre et peu meublé ;
+- mur uni de la maison biscornue ;
+- la place D n'a ni pavage ni foule.
 
 ## 9. Recommandations
 1. **Mesurer sur le S24** avec le protocole du §6, avant toute intégration. Il faut d'abord choisir la voie de l'étape 1 : un APK de test ou une page web.

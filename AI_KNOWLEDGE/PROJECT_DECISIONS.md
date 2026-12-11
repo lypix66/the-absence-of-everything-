@@ -102,7 +102,9 @@ Arbres ramifiés en 9 familles, flore à pétales, falaises stratifiées, île e
 - **Conséquences :**
   - La référence visuelle `portrait-gardienne` a été régénérée (écart Δ 0,58, 0,65 % de pixels).
   - **Écart de procédure :** la décision « Tests qui mesurent » exige une revue de l'Art Director avant toute régénération. Elle n'a pas été faite au moment du changement ; elle a été demandée a posteriori le 11/12/2026.
-- **Statut :** EN ATTENTE (revue de l'Art Director, puis l'auteur).
+- **Revue de l'Art Director (11/12/2026, a posteriori) :** ACCEPTÉ sur le fond. Environ 2 % des pixels changent, tous dans les épaules et les bras ; la silhouette est moins en « A », sans régression de visage ni de palette. Procédure jugée NON CONFORME ; cette revue vaut régularisation pour cette seule image.
+- **Règle pour la suite :** aucune régénération de référence sans capture avant/après soumise à l'Art Director.
+- **Statut :** TECHNIQUE (régularisée par l'AD). Reste à porter à la connaissance de l'auteur, puisque cela change la pose de tous les personnages de la couche de production.
 
 ### D-014 — Correction de la fuite de texture d'os (`Character.dispose`)
 - **Problème :** chaque personnage détruit laissait une texture sur le GPU. Mesuré par la suite `lab` (+3 textures par reconstruction).
@@ -116,13 +118,71 @@ Arbres ramifiés en 9 familles, flore à pétales, falaises stratifiées, île e
 - **Statut :** TECHNIQUE.
 
 ### D-016 — Budgets de la suite `lab`
-- **Budgets :** 260 / 300 / 320 appels, 620 k / 820 k / 950 k triangles (basse / moyenne / haute), 56 programmes.
-- **Justification :** environ 15 % au-dessus des mesures du 11/12/2026, qui sont 79 / 82 / 86 appels et 451 k / 605 k / 662 k triangles.
+- **Première version :** 260 / 300 / 320 appels et 620 k / 820 k / 950 k triangles, présentés comme « environ 15 % au-dessus des mesures ».
+- **Problème relevé par la revue QA :** c'était faux. La marge réelle était de ×3,3 sur les appels et de ×2 à ×2,8 sur les textures, ce qui ne détectait rien.
+- **Solutions étudiées :**
+  - garder les budgets en corrigeant seulement le commentaire ;
+  - resserrer à environ 20 % au-dessus des mesures.
+- **Solution choisie (C10) :** resserrer.
+  - Basse : 96 appels, 560 k triangles, 52 programmes, 32 textures.
+  - Moyenne : 100 appels, 740 k triangles, 54 programmes, 40 textures.
+  - Haute : 104 appels, 800 k triangles, 54 programmes, 40 textures.
+  - Toutes qualités : 400 géométries.
+- **Conséquence :** la passe C10 a d'abord dépassé 790 k triangles en haute. Le coût a été réduit (couvert du sol allégé, galets à 80 triangles), sans élargir le budget. Mesures finales : 81/459 k, 84/641 k, 86/697 k.
 - **Statut :** TECHNIQUE. Ces budgets ne remplacent pas une mesure sur téléphone (D-003).
 
 ### D-017 — Allègement du LOD de la forêt en qualité moyenne
 - **Changement :** 859 k → 737 k triangles sur la scène.
 - **Statut :** TECHNIQUE.
+
+### D-018 — Revues indépendantes de la phase 06 (constitution, art. 8)
+- **Date :** 11/12/2026.
+- **Art Director :** 5,5/10 contre environ 7 en auto-évaluation.
+  - A refusé (6), B accepté avec réserves (6,5), C refusé (4,5), D refusé (5), E accepté avec réserves (6,5), F refusé (5).
+  - Défauts majeurs :
+    - bord du monde « en pile de crêpes » ;
+    - sol en dalle vide ;
+    - cascade en rideau plat ;
+    - rivière plus claire que le chemin, et chemin invisible la nuit ;
+    - façade arrière aveugle et cella du temple en boîte.
+- **QA :** BLOQUÉ pour la qualité des preuves, sans défaut de jeu observé.
+  - Test Z/W du quartier instable en CI (2 échecs sur 3).
+  - Tests du labo plus faibles que leur titre : intérieur, zone D, budgets, déterminisme.
+  - Écarts entre le rapport et les mesures.
+- **Solution choisie :** passe corrective C10 (D-019), puis nouvelle revue indépendante. Le rapport de phase est corrigé pour donner les notes de l'AD, pas seulement l'auto-évaluation.
+- **Statut :** TECHNIQUE (application de la constitution).
+
+### D-019 — Passe corrective C10
+- **Tests :**
+  - Z/W déterministe : la touche est tenue jusqu'à 1 m parcouru.
+  - Intérieur gravi jusqu'à la mezzanine.
+  - Les 3 habitants testés : réaction sous 5 m, aucune au-delà, texte de la réplique.
+  - Gestes de Kai vérifiés.
+  - Nuit la plus sombre dans les 2 vues, préréglages distincts, transition progressive.
+  - Budgets resserrés (D-016) ; déterminisme sans échantillonnage, monde chargé compris.
+  - Tous les bâtiments testés en collision.
+- **Défaut réel trouvé par les nouveaux tests :** le collider de l'observatoire n'était pas ajouté au monde, qui était donc traversable. Corrigé.
+- **Visuel :**
+  - falaise du bord en blocs, avec joints et strates qui plongent ;
+  - dessous sans paliers, avec nervures verticales et 5 masses suspendues ;
+  - sol à taches de palette, terre battue autour des chemins, couvert épars et galets ;
+  - eau plus sombre que le chemin ;
+  - bornes et halos lumineux le long des chemins, plus forts la nuit ;
+  - fenêtres ambrées à meneaux (option `warm`, labo seulement : le Chapitre I ne change pas) ;
+  - fenêtres arrière et latérales de la maison-intérieur ;
+  - cascade en volume avec écume teintée ;
+  - cella du temple articulée ;
+  - toit de la maison biscornue entièrement tuilé.
+- **Hors périmètre de C10, signalé :**
+  - corps des personnages (cou, mains) ;
+  - feuilles en quads ;
+  - ruines encore « colonnes sur dalles » ;
+  - pont au niveau de l'eau ;
+  - aube hors palette ;
+  - aberration chromatique ;
+  - intérieur sombre ;
+  - façade unie de la maison biscornue.
+- **Statut :** TECHNIQUE (réversible). La validation artistique reste à l'AD (nouvelle revue), puis à l'auteur.
 
 ---
 
