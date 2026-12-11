@@ -12,6 +12,7 @@ import { Awakening } from './worlds/awakening/Awakening.js';
 import { Threshold } from './worlds/threshold/Threshold.js';
 import { Creation } from './worlds/creation/Creation.js';
 import { District } from './worlds/district/District.js';
+import { Lab } from './worlds/lab/Lab.js';
 import { tickTime } from './core/time.js';
 import { SaveSystem } from './systems/SaveSystem.js';
 
@@ -37,7 +38,7 @@ class Game {
     this.mode = 'title';
     this.paused = false;
     // ?world=quartier : the district built by the studio (phase 04), outside the chapter flow
-    const worlds = { awakening: [Awakening, Creation], quartier: [District] };
+    const worlds = { awakening: [Awakening, Creation], quartier: [District], lab: [Lab] };
     this.worldList = worlds[params.get('world')] || [Threshold, Creation];
     this.worldIndex = 0;
     this.titleT = 0;

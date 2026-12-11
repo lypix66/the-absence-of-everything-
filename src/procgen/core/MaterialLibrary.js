@@ -105,6 +105,38 @@ export class MaterialLibrary {
             transformed.z += cos(ph * 0.8) * ${key === 'grass' ? '0.08' : '0.05'} * uWind * hw;`,
         });
       }
+      case 'bark': { // phase 06: vertex-coloured wood, vertical furrows and moss on the upward faces
+        const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+        return patchStandard(m, {
+          key: 'pg-bark',
+          onShader: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+            float fur = vnoise(vec3(vObjPos.x * 9.0, vObjPos.y * 1.3, vObjPos.z * 9.0));
+            float fine = vnoise(vObjPos * 22.0);
+            diffuseColor.rgb *= 0.62 + 0.5 * fur + 0.18 * fine;
+            float moss = smoothstep(0.55, 0.9, vWNormal.y) * smoothstep(0.35, 0.7, vnoise(vObjPos * 3.0));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.18, 0.42, 0.34), moss * 0.7);`); },
+        });
+      }
+      case 'leaf': { // phase 06: double-sided leaves, wind sway growing with height, per-leaf flutter, soft translucency
+        const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: DoubleSide });
+        return patchStandard(m, {
+          key: 'pg-leaf', uniforms: { uWind: this.uWind },
+          vertexHead: 'uniform float uWind;',
+          vertexBody: `
+            #ifdef USE_INSTANCING
+              vec3 ip = instanceMatrix[3].xyz;
+            #else
+              vec3 ip = modelMatrix[3].xyz;
+            #endif
+            float hw = clamp((position.y - 1.2) * 0.12, 0.0, 1.0);
+            float ph = uTime * 0.8 + ip.x * 0.31 + ip.z * 0.27;
+            float fl = sin(uTime * 3.1 + dot(position, vec3(3.1, 1.7, 2.3))) * 0.025;
+            transformed.x += (sin(ph) * 0.12 + fl) * uWind * hw;
+            transformed.z += (cos(ph * 0.83) * 0.09 + fl) * uWind * hw;
+            transformed.y += fl * 0.6 * hw;`,
+          emissive: 'vColor * 0.07',
+        });
+      }
       case 'water': return waterMaterial();
       case 'waterfall': return waterMaterial(true);
       case 'cosmic': { // iridescent emissive structures: colour from vertex, shimmer along height
