@@ -360,14 +360,26 @@ export class LandformGenerator {
         const c = L.clone().addScaledVector(S, off + Math.sin(t * 3 + s) * 0.05).addScaledVector(D, h); c.y = Math.max(bottom, y);
         if (prev) along += c.distanceTo(prev); prev = c;
         const ww = w * (1 + 0.35 * Math.min(1, fall / drop)) * (1 + 0.1 * Math.sin(along * 1.3 + s));
-        for (const sd of [-1, 1]) { pos.push(c.x + S.x * ww / 2 * sd, c.y, c.z + S.z * ww / 2 * sd); uv.push(sd < 0 ? 0 : 1, along); col.push(1, 1, 1); }
-        if (k) { const a = (k - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+        // cross-section: a half-tube bulging forward (5 vertices), not a flat ribbon: the fall has volume
+        const bulge = ww * 0.32 * (1 + 0.5 * Math.min(1, fall / drop));
+        for (let j = 0; j < 5; j++) { const th = (j / 4 - 0.5) * Math.PI, sx = Math.sin(th) * ww / 2, dz = Math.cos(th) * bulge; pos.push(c.x + S.x * sx + D.x * dz, c.y, c.z + S.z * sx + D.z * dz); uv.push(j / 4, along); col.push(1, 1, 1); }
+        if (k) { const a = (k - 1) * 5; for (let j = 0; j < 4; j++) idx.push(a + j, a + j + 5, a + j + 1, a + j + 1, a + j + 5, a + j + 6); }
         k++;
         if (y <= bottom) { impact = impact || c.clone(); break; }
         if (t > 8) break;
       }
       batch.add('cascade', geo(pos, col, idx, uv), null, { uv: 'keep' });
     }
+    // back veil: one wide sheet a little behind the strands (slower, so it trails), gives the fall depth
+    { const pos = [], uv = [], col = [], idx = []; let along = 0, prev = null, k = 0; const v0 = speed * 0.7;
+      for (let t = 0; t < 8; t += 0.06) {
+        const fall = 0.5 * g * t * t, c = L.clone().addScaledVector(D, v0 * t - 0.12); c.y = Math.max(bottom, L.y - fall);
+        if (prev) along += c.distanceTo(prev); prev = c; const ww = width * (1.05 + 0.3 * Math.min(1, fall / drop));
+        for (const sd of [-1, 1]) { pos.push(c.x + S.x * ww / 2 * sd, c.y, c.z + S.z * ww / 2 * sd); uv.push(sd < 0 ? 0 : 1, along * 0.7 + 3.1); col.push(1, 1, 1); }
+        if (k) { const a = (k - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+        k++; if (c.y <= bottom) break;
+      }
+      batch.add('cascade', geo(pos, col, idx, uv), null, { uv: 'keep' }); }
     // lip foam: a short glowing white crest across the lip
     const crest = [];
     for (let i = 0; i <= 8; i++) { const p = L.clone().addScaledVector(S, (i / 8 - 0.5) * width * 1.05); crest.push(p); }
@@ -376,7 +388,9 @@ export class LandformGenerator {
     // impact: foam ring of lumps + mist puffs (soft additive billboards are added by the caller via 'mist')
     if (impact) {
       const lumps = [];
-      for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, rr = width * 0.6 * rng.range(0.6, 1.1); lumps.push([impact.x + Math.cos(a) * rr, impact.z + Math.sin(a) * rr, rng.range(0.25, 0.5)]); }
+      // foam: two rings of white mounds (inner tall, outer low and wide) where the fall hits
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, rr = width * 0.45 * rng.range(0.5, 1.0); lumps.push([impact.x + Math.cos(a) * rr, impact.z + Math.sin(a) * rr, rng.range(0.4, 0.75) * Math.min(1.4, width / 2)]); }
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + 0.2, rr = width * 0.9 * rng.range(0.8, 1.2); lumps.push([impact.x + Math.cos(a) * rr, impact.z + Math.sin(a) * rr, rng.range(0.3, 0.55)]); }
       for (const [fx, fz, s] of lumps) {
         const pos = [], col = [], idx = [];
         for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI * 2; pos.push(fx + Math.cos(a) * s, impact.y + 0.05, fz + Math.sin(a) * s); col.push(1.2, 1.25, 1.3); }
@@ -384,7 +398,7 @@ export class LandformGenerator {
         for (let i = 0; i < 6; i++) idx.push(i, 7, i + 1);
         batch.add('glow', geo(pos, col, idx), null, { uv: 'keep' });
       }
-      if (mist) this.mist(batch, { x: impact.x, y: impact.y, z: impact.z, r: width * 0.9, n: 7, seed });
+      if (mist) this.mist(batch, { x: impact.x, y: impact.y, z: impact.z, r: width * 1.3, n: 12, seed });
     }
     return { impact };
   }

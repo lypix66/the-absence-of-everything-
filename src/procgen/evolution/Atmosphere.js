@@ -92,6 +92,8 @@ export class Atmosphere {
     if (e?.fx) { e.fx.uSat.value = c.sat; e.fx.uVignette.value = c.vignette; e.fx.uGain?.value.copy(c.gain); e.fx.uLift?.value.copy(c.lift); }
     if (e?.bloom) { e.bloom.strength = c.bloom; e.bloom.threshold = c.bloomT; }
     for (const em of L.emitters) em.intensity = (em.base ?? em.intensity) * c.lamps;
+    // falling water and foam take a little of the preset's light (not pure white in every ambience)
+    const cs = this.lib?.mats.get('cascade'); if (cs?.uniforms?.uFoam) cs.uniforms.uFoam.value.set(0xf4f0ff).lerp(c.fogSun, 0.25).lerp(c.hemiSky, 0.15);
     const lp = this.lib?.mats.get('lightpool'); if (lp?.uniforms?.uLamps) lp.uniforms.uLamps.value = c.lamps;
     for (const k of ['water', 'water6', 'cascade']) { const w = this.lib?.mats.get(k); if (w?.uniforms?.uDeep) { w.uniforms.uDeep.value.copy(c.deep); w.uniforms.uShallow.value.copy(c.shallow); } }
   }

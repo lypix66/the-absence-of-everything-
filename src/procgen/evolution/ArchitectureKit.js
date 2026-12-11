@@ -244,6 +244,27 @@ export class ArchitectureKit {
     put('stone', box(cw, colH, 0.6), 0, st, -cd / 2, 0, PALETTE.stoneWarm);
     for (const sx of [-1, 1]) put('stone', box(0.6, colH, cd), sx * (cw / 2 - 0.3), st, 0, 0, PALETTE.stoneWarm);
     put('glow', archPane(1.8, 4.1), 0, st, -cd / 2 + 0.35, 0, new Color(1.6, 1.1, 2.2));
+    // articulated cella (art-director review, view 06: "a smooth box"): base course, dado and frieze bands
+    // all round, pilasters with capitals on the sides and back, a framed monumental portal with two lamps
+    const ow = cw / 2, od = cd / 2 + 0.3, ch = colH;
+    for (const [hh, yy, dd] of [[0.45, 0, 0.14], [0.14, ch * 0.34, 0.07], [0.5, ch - 0.5, 0.12]]) {
+      put('stone', box(cw + 2 * dd, hh, 0.08 + dd), 0, st + yy, -od - dd / 2 + 0.04, 0, 0xfff4e8);
+      for (const sx of [-1, 1]) put('stone', box(0.08 + dd, hh, cd + 0.6 + 2 * dd), sx * (ow + dd / 2 - 0.04), st + yy, 0, 0, 0xfff4e8);
+      for (const sx of [-1, 1]) put('stone', box((cw - 1.8) / 2 - 0.5, hh, 0.08 + dd), sx * (0.9 + 0.25 + ((cw - 1.8) / 2 - 0.5) / 2), st + yy, od + dd / 2 - 0.04, 0, 0xfff4e8);
+    }
+    const pil = (px, pz, rot) => { put('stone', box(0.55, ch - 0.95, 0.14).translate(0, 0, 0.07), px, st + 0.45, pz, rot, 0xf4ece4); put('stone', box(0.75, 0.22, 0.24).translate(0, 0, 0.12), px, st + ch - 0.72, pz, rot, 0xfff4e8); };
+    for (let k = 0, n = Math.max(2, Math.round(cd / 2.1)); k <= n; k++) for (const sx of [-1, 1]) pil(sx * ow, -cd / 2 - 0.3 + (cd + 0.6) * (k / n), sx * Math.PI / 2);
+    for (let k = 0, n = Math.max(2, Math.round(cw / 2.1)); k <= n; k++) pil(-ow + cw * (k / n), -od, Math.PI);
+    // portal: stepped frame around the arch, a lintel cornice with a keystone, lamps on brackets
+    put('stone', archFrame(1.8, 3.2 - 0.9, 0.32, 0.8), 0, st, cd / 2, 0, 0xfff4e8);
+    put('stone', archFrame(2.3, 3.2 - 0.9, 0.2, 0.7), 0, st, cd / 2 + 0.05, 0, PALETTE.stoneWarm);
+    put('stone', box(3.4, 0.24, 0.5), 0, st + 3.75, od + 0.2, 0, 0xfff4e8);
+    put('stone', box(0.4, 0.55, 0.3), 0, st + 3.2, od + 0.1, 0, 0xfff4e8);
+    for (const sx of [-1, 1]) {
+      put('metal', box(0.06, 0.06, 0.5), sx * 1.75, st + 2.6, od + 0.25, 0, 0x2a2030);
+      put('glow', sphere(0.16, 10, 8).scale(1, 1.3, 1), sx * 1.75, st + 2.42, od + 0.5, 0, LAMP);
+      emitters.push({ pos: world(sx * 1.75, st + 2.4, od + 0.8), color: 0xffa860, intensity: 4, range: 7 });
+    }
     emitters.push({ pos: world(0, st + 2, cd / 2 - 1), color: 0xc890ff, intensity: 8, range: 12 });
     for (const c of [{ box: { ...this.xz(world(0, 0, -cd / 2 + 0.3)), y: y + st + colH / 2, hx: cw / 2, hy: colH / 2, hz: 0.3, ry } }, ...[-1, 1].map((sx) => ({ box: { ...this.xz(world(sx * (cw / 2 - 0.3), 0, 0)), y: y + st + colH / 2, hx: 0.3, hy: colH / 2, hz: cd / 2, ry } })), ...[-1, 1].map((sx) => ({ box: { ...this.xz(world(sx * (cw / 4 + 0.45), 0, cd / 2 - 0.3)), y: y + st + colH / 2, hx: cw / 4 - 0.45, hy: colH / 2, hz: 0.3, ry } }))]) colliders.push(c);
     // entablature: architrave, frieze with glowing triglyph rhythm, cornice
@@ -334,7 +355,9 @@ export class ArchitectureKit {
     // sagging, steep tiled roof: each slope bends (the ridge dips in the middle)
     const rh = 3.0, half = D / 2 + 0.55, L = Math.hypot(half, rh), th = Math.atan2(rh, half), rlen = W + 1.3;
     const base = new Matrix4().makeTranslation(0.3 + lean * 2.4, 5.5, 0);
-    putM('roof', gableRoof(rlen, 2 * half, rh), base, new Color(roofTint).multiplyScalar(0.45));
+    // the sagging tile layer dips up to 0.35 m: the bearing roof sits 0.45 m lower so no tile sinks into it
+    // (art-director review, view 18: only the eave fringe of tiles showed over a flat red plane)
+    putM('roof', gableRoof(rlen - 0.1, 2 * half - 0.2, rh - 0.1), base.clone().multiply(new Matrix4().makeTranslation(0, -0.45, 0)), new Color(roofTint).multiplyScalar(0.35));
     putM('plaster', gableRoof(W + 0.3, D + 0.3, rh * 0.85), base.clone().multiply(new Matrix4().makeTranslation(0, -0.1, 0)), tint);
     for (const side of [1, -1]) {
       const g = tileSlope(L, () => rlen, this.tileOpts({ color: new Color(roofTint).getHex(), seed: seed + side, moss: 0.6 }));
