@@ -49,7 +49,7 @@ export function buildLab({ quality = 'medium' } = {}) {
   // ------------------------------------------------------------------ the landmass: perimeter cliffs + underside
   const rimTop = (x, z) => heightAt(x, z);
   wb.land.cliff(batch('cliffs'), { path: PLAN.OUTLINE, closed: true, top: rimTop, bottom: -16, seed: 7, uStep: lowQ ? 2.2 : 1.5, vStep: lowQ ? 1.4 : 1.0, cavities: 8, overhang: 1.1 });
-  const under = wb.land.underside(batch('cliffs'), { outline: PLAN.OUTLINE, y: -15.5, depth: 38, seed: 12, step: lowQ ? 4 : 2.6 });
+  const under = wb.land.underside(batch('cliffs'), { outline: PLAN.OUTLINE, y: -14.8, depth: 38, mossTop: false, seed: 12, step: lowQ ? 4 : 2.6 });
   wb.land.roots(batch('cliffs'), under.hang.slice(0, lowQ ? 10 : 28), { seed: 4, len: [3, 9] });
   // the mesa: its western wall is the lab's showcase cliff (strata, fractures, overhang, cavities)
   const mesaPath = []; for (let z = 86; z >= -86; z -= 2) { const x = PLAN.mesaLine(z); if (inside(x, z) || inside(x - 2, z)) mesaPath.push([x, z]); }

@@ -1,6 +1,6 @@
 # État du projet
 
-_Mis à jour : 11 décembre 2026, phase 04 du studio._
+_Mis à jour : 11 décembre 2026, phase 06 du studio._
 
 ## Jouable
 - **Chapitre I « Le Seuil ».** 6 actes, 2 fins, ~25 min, testé de bout en bout par `tools/shoot.cjs story`. Rapport : `docs/07-RAPPORT-FINAL.md`.
@@ -37,6 +37,12 @@ _Mis à jour : 11 décembre 2026, phase 04 du studio._
   - ampoules de guirlande plus petites ;
   - quai du quartier avec barques, bancs et caisses.
 - Rapport global et visuel du jeu entier, destiné à un relecteur extérieur (ChatGPT) : `docs/12-RAPPORT-GLOBAL.md` et `docs/12-RAPPORT-GLOBAL.pdf`.
+
+## Évolution visuelle (phase 06, branche `studio/phase-06-visual-evolution`, non fusionnée)
+- Laboratoire jouable **ABSOLUTE_VISUAL_EVOLUTION_LAB** : `index.html?world=lab` (`&preset=dawn|dusk|night|cosmic`, touches 1 à 4). Zones A (architecture et intérieur), B (forêt et jardin), C (île, cascade, rivière, ruines, observatoire, cosmique), D (Kai et 3 habitants v2), E (4 préréglages), F (promenade).
+- Nouveaux générateurs dans `src/procgen/evolution/` : arbres, flore, reliefs et eau, kit d'architecture, atmosphère. Masques et costumes v2 : `src/production/characters/Wardrobe.js`. Voir `PROCGEN.md`.
+- Tests : `npm run test:lab` (12 contrôles, basse, moyenne et haute), exports GLB des nouveaux générateurs. Rapport : `docs/reports/PHASE_06_VISUAL_EVOLUTION.md`.
+- **Non intégré au Chapitre I ni au quartier** : à valider par l'auteur, après une mesure sur le S24.
 
 ## Points faibles connus (repris du rapport final)
 - Habitants stylisés, simples de près.

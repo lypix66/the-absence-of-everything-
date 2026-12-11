@@ -13,12 +13,13 @@
 | `node tools/touch.cjs`, `node tools/continue.cjs` | tactile, sauvegarde et reprise | ~2 min |
 | `npm run test:unit` | tests unitaires des départements (`tests/unit/*.test.mjs`, 33 tests ; inclus dans `check`) | ~1 s |
 | `npm run check:production` | valide carte, dialogues (canon), progression, énigmes de `src/production/content` (inclus dans `check`) | <1 s |
-| `npm run test:studio` | suites navigateur sur `dist/studio.html` : studio (21), audio (9), export (3), régression visuelle (5), quartier (14) ; rapport `studio-out/SUMMARY.md` | ~30 s |
+| `npm run test:studio` | suites navigateur sur `dist/studio.html` : studio (21), audio (9), export (5), régression visuelle (5), quartier (14), laboratoire (12) ; rapport `studio-out/SUMMARY.md` | ~30 s |
+| `npm run test:lab` | laboratoire visuel (12 contrôles : chargement, déterminisme par empreinte, contenu des zones, promenade complète à pied, collisions sous 8 angles, chevauchements, intérieur, réactions de la zone D et 8 expressions de Kai, luminance des 4 préréglages, budgets par vue, mémoire) ; `--q=medium`, `--shots` ; aussi lancé par `run-all` | ~20 s |
 | `npm run test:district` | quartier de la Veille (14 contrôles : plan, chevauchements, parcours complet à pied, collisions, canal, pont, habitants, contemplation, budgets par vue, mémoire) ; `--q=medium` pour l'autre profil ; aussi lancé par `test:studio` | ~20 s |
 | `npm run studio` | idem, avec les captures de documentation | ~45 s |
 | `node tests/browser/visual.test.cjs --update` | régénère `tests/baselines/*.png` (vérifie d'abord que deux rendus sont identiques) | ~15 s |
 
-Depuis la phase 05, le job `smoke` de la CI lance aussi `tests/browser/run-all.cjs` (studio, audio, export, visuel, quartier : 52 contrôles). Les rapports sont dans l'artefact `smoke-<sha>`, sous `studio/`.
+Depuis la phase 05, le job `smoke` de la CI lance aussi `tests/browser/run-all.cjs` (studio, audio, export, visuel, quartier, puis laboratoire depuis la phase 06 : 66 contrôles). Les rapports sont dans l'artefact `smoke-<sha>`, sous `studio/`.
 
 `python3 tools/report-pdf.py <rapport.md> <sortie.pdf>` produit un PDF autonome (images intégrées) à partir d'un rapport Markdown de `docs/` ; il demande `pip install markdown pillow`.
 

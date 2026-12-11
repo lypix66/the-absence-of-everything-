@@ -33,6 +33,14 @@ L'agent principal (le **Directeur**, défini dans CLAUDE.md) découpe le travail
 | `src/worlds/district/plan.js` | Level Designer | Environment Artist, Narrative Designer (répliques) |
 | `src/worlds/district/build.js` | Environment Artist | Level Designer (collisions), 3D Artist |
 | `src/worlds/district/District.js` | Gameplay Developer | Optimization Engineer |
+| `src/procgen/evolution/TreeGenerator.js`, `FloraGenerator.js` | Environment Artist | 3D Artist |
+| `src/procgen/evolution/LandformGenerator.js` | Environment Artist | Level Designer (collisions) |
+| `src/procgen/evolution/ArchitectureKit.js` | 3D Artist | Environment Artist |
+| `src/procgen/evolution/Atmosphere.js` | Art Director (valeurs) | Optimization Engineer (coût) |
+| `src/production/characters/Wardrobe.js` | 3D Artist | Art Director |
+| `src/worlds/lab/plan.js` | Level Designer | Environment Artist |
+| `src/worlds/lab/build.js` | Environment Artist | Level Designer, 3D Artist |
+| `src/worlds/lab/Lab.js`, `ZoneD.js` | Gameplay Developer | Narrative Designer (répliques du labo) |
 | `tests/unit/*`, `tests/browser/*`, `tests/baselines/*` | QA Engineer | chaque département ajoute ses tests |
 | `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/*`, `.claude/agents/*` | Directeur, après validation de l'auteur | |
 

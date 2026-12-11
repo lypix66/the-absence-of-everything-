@@ -61,6 +61,7 @@ Bibliothèque de générateurs indépendants (bâtiments, rues, terrain, végét
 | `?q=low\|medium\|high` | qualité |
 | `?world=awakening` | ancien Monde I |
 | `?world=quartier` | quartier de la Veille (phase 04, hors parcours du Chapitre I) |
+| `?world=lab` | laboratoire visuel ABSOLUTE_VISUAL_EVOLUTION_LAB (phase 06, hors parcours) ; `&preset=dawn`, `dusk`, `night` ou `cosmic` ; touches 1 à 4 |
 | `?cp=shore\|city\|temple\|mirror\|conversation\|choice` | démarre à un point de contrôle |
 | `?debug=autostart,skipintro,fast` | démarre sans menu, saute l'intro, temps accéléré |
 
@@ -78,3 +79,10 @@ Bibliothèque de départements indépendants, reliés par un bus d'événements,
 - `District.js` : monde au contrat standard (`build`, `start`, `update`, `groundHeight`, `collide`, `interact`, `dispose`, `titleCamera`). Habitants = `src/actors/Inhabitant`. Contemplation : immobilité au belvédère → Iris, brouillard, vignette.
 - Accès : `index.html?world=quartier`. Le Chapitre I n'est pas modifié.
 - `Engine.compile()` compile les shaders pour la cible réelle du rendu (tampon du composer), au chargement de chaque monde.
+
+## Laboratoire visuel (`src/worlds/lab/`, phase 06)
+- `plan.js` : données pures. Contour du plateau flottant (56 points, bruit), mesa de 11 m à l'est, place centrale, zones A (rue de 6 bâtiments et temple), B (forêt, jardin, grand arbre), C (île, cascade, rivière, pont, ruines, observatoire, structure cosmique), D (place du village), chemins, parcours `TOUR` (zone F).
+- `build.js` : construit tout avec `WorldBuilder` (générateurs de la phase 02 et de `src/procgen/evolution/`) et le `CollisionWorld`. Renvoie `{ root, collision, heightAt, buildings, trees, cosmic, stats, dispose }`. `Lab.buildData` le réexpose pour les tests (déterminisme, mémoire).
+- `Lab.js` : contrat de monde, `Atmosphere` (zone E), `ZoneD`.
+- `ZoneD.js` : Kai (fichier `src/actors/Kai.js` **inchangé**, piloté par son API publique) et 3 `Character` de la couche de production, avec masques et costumes v2. Touche `E` près d'un habitant : réplique propre au labo (non canonique).
+- Le Chapitre I et le quartier ne sont pas modifiés.

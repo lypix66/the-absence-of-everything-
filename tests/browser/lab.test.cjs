@@ -10,7 +10,7 @@ const SHOTS = process.argv.includes('--shots');
 
 // budgets per view (renderer.info summed over every pass of one frame, 960x540); measured in
 // December 2026 on the lab, rounded up ~15 %. The lab is denser than the chapter on purpose.
-const BUDGET = { low: { calls: 260, tris: 620000, programs: 48, textures: 72 }, medium: { calls: 300, tris: 820000, programs: 48, textures: 72 }, high: { calls: 320, tris: 950000, programs: 48, textures: 72 } };
+const BUDGET = { low: { calls: 260, tris: 620000, programs: 56, textures: 72 }, medium: { calls: 300, tris: 820000, programs: 56, textures: 72 }, high: { calls: 320, tris: 950000, programs: 56, textures: 72 } };
 
 (async () => {
   const s = suite('lab'); fs.mkdirSync(out, { recursive: true });

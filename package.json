@@ -21,6 +21,7 @@
     "test:unit": "node --no-warnings --test tests/unit/*.test.mjs",
     "test:studio": "node tests/browser/run-all.cjs",
     "test:district": "node tests/browser/district.test.cjs",
+    "test:lab": "node tests/browser/lab.test.cjs",
     "studio": "node tests/browser/run-all.cjs --shots"
   },
   "keywords": [],

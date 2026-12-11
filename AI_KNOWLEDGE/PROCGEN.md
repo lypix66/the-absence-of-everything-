@@ -56,3 +56,21 @@ Chromium exécute les vrais générateurs. Ensuite :
 4. le fichier est validé selon le profil `procgen` ou `prop` ;
 5. il est rechargé dans GLTFLoader pour produire une planche de contrôle (`model-out/<id>.png`) ;
 6. avec `--catalog`, le fichier va dans `src/assets/models/procgen/`, une entrée au catalogue est créée (licence `original`) et le `LICENSES.md` est régénéré.
+
+## Générateurs de la phase 06 (`src/procgen/evolution/`)
+Branchés sur `WorldBuilder` : `wb.trees`, `wb.flora`, `wb.land`, `wb.arch`. Utilisés par le laboratoire `?world=lab` seulement. **Pas encore utilisés par le Chapitre I ni par le quartier.**
+
+| Générateur | Méthodes | Règles |
+|---|---|---|
+| `trees` (`TreeGenerator`) | `place(b, { family, x, z, y, variant, lod, scale, tint })`, `forest(b, { points, families, heightAt, lod })` | 9 familles : `broad`, `slender`, `willow`, `blossom`, `crystal`, `biolum`, `dead`, `monumental`, `spiral`. Ramification récursive (phyllotaxie, réduction de section), évasement des racines, rosettes de feuilles en bout de rameau (jamais de boule), lianes du saule, cristaux, gousses lumineuses. Une variante par (famille, variante, lod), instanciée. `lod: 'lo'` pour le fond |
+| `flora` (`FloraGenerator`) | `place(b, kind, …)`, `meadow(b, { x, z, r, heightAt, mix, density, accept })`, `vine`, `hanging` | Herbe (12 à 18 lames courbes), 5 fleurs à pétales (`starbloom`, `cupflower`, `violetbell`, `starlily`, `moonflower`), fougère, buisson de rameaux feuillus, champignons lumineux, bulbes, mousse. Prairie en grappes (jamais une grille) |
+| `land` (`LandformGenerator`) | `ground`, `cliff`, `underside`, `roots`, `boulder(s)`, `island`, `riverCarve`, `river`, `pool`, `waterfall`, `mist` | Falaise en strates d'épaisseur variable, surplombs, fractures, cavités, mousse au sommet ; normale extérieure correcte pour un chemin fermé (corrigée en phase 06). Dessous étagé avec queue. Île : dessus naturel avec source, chenal et lèvre, dessous en grappe (masse principale et 2 ou 3 lobes). Cascade alimentée par une source : filets balistiques, écume, brume, bassin d'arrivée |
+| `arch` (`ArchitectureKit`) | `roof` (via `roofDetail: true` de `buildings`), `pavilion`, `temple`, `observatory`, `fantasyHouse`, `interiorHouse` | Toits en rangs de tuiles creuses, faîtage, rives, gouttières ouvertes, descentes, cheminées, lucarnes. Chaque bâtiment renvoie `{ emitters, colliders }`. La maison biscornue a une tourelle, des colombages et des fenêtres sur toutes ses faces. L'intérieur a une vraie porte, un plancher, une mezzanine et des meubles qui racontent |
+| `Atmosphere` | `apply(name, instant)`, `update(dt)` | 4 préréglages : `dawn`, `dusk`, `night`, `cosmic`. Ils règlent le ciel, l'hémisphère, le soleil, **une lumière d'appoint opposée au soleil** (contre-jour lisible), le brouillard, l'étalonnage, le bloom, l'intensité des lampes et la teinte de l'eau. Transition douce d'environ 2,5 s |
+
+Nouveaux matériaux de `MaterialLibrary` : `bark`, `leaf`, `strata`, `ground`, `mist`, `cascade`, `water6` (reflet de ciel de Fresnel, scintillement, écume de berge).
+
+### Pièges connus (phase 06)
+- Des paramètres `undefined` écrasent les valeurs par défaut d'un style (`{ ...defaults, ...opts }`) : filtrer les clés `undefined` avant `buildings.generate`.
+- Toute géométrie à normales calculées passe par `orient()` : sans cela, un enroulement inversé rend la surface invisible d'un côté.
+- Export : le temple de la phase 06 était à 40 170 triangles (budget `procgen` de 40 000). Ses rangs de tuiles ont été élargis : il est maintenant à 32 346.

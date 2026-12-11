@@ -77,3 +77,15 @@ Mesures du 11/12/2026 (`npm run test:studio`, carte de démo, q=low, 960×540, S
 - **Règle.** Un nombre de lumières variable recompile tous les shaders éclairés. Le réservoir de `LightingGenerator` garde donc ses lumières visibles.
 - **Règle.** Précompiler avec `engine.compile()`, et non `renderer.compile()`, qui vise le canvas.
 - Budget de 40 programmes de shader dans le test : une recompilation en cours de visite le ferait dépasser.
+
+## Laboratoire visuel (`npm run test:lab`, 11 décembre 2026, 960×540, SwiftShader, phase 06)
+| Profil | Appels max / budget | Triangles max / budget | Programmes | Textures | Construction |
+|---|---|---|---|---|---|
+| Basse | 79 / 260 | 451 k / 620 k | 45 | 26 | ~0,77 s |
+| Moyenne | 82 / 300 | 605 k / 820 k | 48 | 34 | ~1,0 s |
+| Haute | 86 / 320 | 662 k / 950 k | 48 | 34 | ~1,0 s |
+
+- Forêt en `lo` à plus de 4,5 m d'un chemin en moyenne (9 m en haute) : 859 k → 737 k triangles sur la scène entière.
+- Personnages v2 : au plus 5 998 triangles pour le corps et le visage (budget de 6 000), plus 664 à 832 pour les parties lumineuses (`MeshBasicMaterial`, un appel).
+- Mémoire : 3 reconstructions, compteurs stables, depuis la correction de la texture d'os.
+- **Aucune image/s mesurée sur téléphone.** Protocole S24 : `docs/reports/PHASE_06_VISUAL_EVOLUTION.md`, §6.

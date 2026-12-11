@@ -262,7 +262,7 @@ export class ArchitectureKit {
     const L = Math.hypot((W + 1.9) / 2, ph + 0.05), th = Math.atan2(ph, (W + 1.9) / 2);
     for (const side of [1, -1]) {
       const M = slopeMatrix(new Vector3(0, rt + ph + 0.05, 0), new Vector3(0, 0, -side), new Vector3(side * Math.sin(th), Math.cos(th), 0), new Vector3(side * Math.cos(th), -Math.sin(th), 0));
-      putM('plain', tileSlope(L, () => D + 1.9, this.tileOpts({ color: PALETTE.roofViolet, seed: seed + side })), M);
+      putM('plain', tileSlope(L, () => D + 1.9, this.tileOpts({ color: PALETTE.roofViolet, seed: seed + side, rowH: 0.4, tile: 0.3 })), M);
     }
     putM('plain', new CylinderGeometry(0.13, 0.13, D + 1.9, 8, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), new Matrix4().makeTranslation(0, rt + ph + 0.06, 0), new Color(PALETTE.roofViolet).multiplyScalar(0.8));
     // braziers flanking the steps

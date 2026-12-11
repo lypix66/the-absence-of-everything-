@@ -118,7 +118,8 @@ export class LandformGenerator {
   // (auto for closed paths: away from the centroid). Returns ledges [{x,y,z,nx,nz}] for planting.
   cliff(batch, { path, closed = false, top = 10, bottom = 0, side = 1, seed = 7, uStep = 1.1, vStep = 0.75, overhang = 0.9, cavities = 3, fractures = 0.18, bands = STRATA, mossTop = true }) {
     const rng = new Rng(seed), P = resample(path, uStep, closed), N = P.length;
-    if (closed) { const [cx, cz] = centroid(P); side = 1; const s = signedArea(P); side = s > 0 ? -1 : 1; void cx; void cz; }
+    // counter-clockwise in (x, z): (tz, -tx) already points outward
+    if (closed) side = signedArea(P) > 0 ? 1 : -1;
     const topAt = typeof top === 'function' ? top : () => top;
     // per-column normal (averaged segment normals)
     const nrm = P.map((_, i) => {
@@ -164,7 +165,7 @@ export class LandformGenerator {
   // ------------------------------------------------------------------ underside of a floating mass
   // outline at height y; layered rings shrink downward with stepped strata and lumps, ending in a
   // tail (or several); returns hanging points for roots and vines
-  underside(batch, { outline, y = 0, depth = 10, seed = 11, bands = STRATA, step = 1.4, tails = 1 }) {
+  underside(batch, { outline, y = 0, depth = 10, seed = 11, bands = STRATA, step = 1.4, tails = 1, mossTop = true }) {
     const rng = new Rng(seed), P = resample(outline, step, true), N = P.length, [cx, cz] = centroid(P);
     const rows = Math.max(8, Math.round(depth / 0.9)), pos = [], col = [], cc = new Color(), hang = [];
     const steps = []; let a = 0; while (a < 1) { steps.push(a); a += rng.range(0.08, 0.16); }
@@ -182,7 +183,7 @@ export class LandformGenerator {
         const yy = y - depth * Math.pow(t, 0.9) - (t > 0.97 ? 0 : 0) + lump * 0.4 * t;
         pos.push(bx + (x - cx) * f, r === 0 ? y : yy, bz + (z - cz) * f);
         cc.set(bands[(s + (lump > 0.3 ? 1 : 0)) % bands.length]).multiplyScalar((0.7 + 0.3 * (lump * 0.5 + 0.5)) * (1 - 0.35 * t) * (k > 0.6 ? 0.82 : 1));
-        if (r === 0) cc.lerp(C(0x3f7a5e), 0.7); else if (r === 1) cc.lerp(C(0x5a4a50), 0.6);
+        if (mossTop) { if (r === 0) cc.lerp(C(0x3f7a5e), 0.7); else if (r === 1) cc.lerp(C(0x5a4a50), 0.6); } // under a cliff the strata simply continue
         col.push(cc.r, cc.g, cc.b);
         if (r > 0 && r < rows * 0.5 && k > 0.7 && rng.chance(0.06)) hang.push(new Vector3(bx + (x - cx) * f * 0.97, yy, bz + (z - cz) * f * 0.97));
       }
@@ -249,8 +250,18 @@ export class LandformGenerator {
       if (ccw) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
     }
     batch.add('ground', geo(pos, col, idx), null, { uv: 'keep' });
-    const u = this.underside(batch, { outline, y, depth, seed: seed + 1, bands });
-    return { outline, topAt, spring: springP, lip: lipP, lipDir: [Math.cos(la), Math.sin(la)], channel, hang: u.hang, tip: u.tip, r, y };
+    const u = this.underside(batch, { outline, y, depth, seed: seed + 1, bands, step: Math.min(1.4, r / 7) });
+    // a single taper reads as a cone: two or three secondary masses grow out of the flanks at
+    // different heights, each with its own strata and tail, so the silhouette becomes a cluster
+    const hang = [...u.hang], lobes = 2 + (rng.next() < 0.5 ? 1 : 0);
+    for (let k = 0; k < lobes; k++) {
+      const a = la + Math.PI * (0.55 + (k * 2) / (lobes + 1)) + rng.range(-0.3, 0.3), off = r * rng.range(0.24, 0.34), sc = rng.range(0.4, 0.5);
+      const cx2 = x + Math.cos(a) * off, cz2 = z + Math.sin(a) * off * 0.85, y2 = y - depth * rng.range(0.2, 0.32);
+      const sub = outline.map(([ox, oz]) => [cx2 + (ox - x) * sc, cz2 + (oz - z) * sc]);
+      const v = this.underside(batch, { outline: sub, y: y2, depth: depth * rng.range(0.45, 0.68), seed: seed + 11 + k, bands, step: Math.min(1.0, r / 9), mossTop: false });
+      hang.push(...v.hang);
+    }
+    return { outline, topAt, spring: springP, lip: lipP, lipDir: [Math.cos(la), Math.sin(la)], channel, hang, tip: u.tip, r, y };
   }
 
 

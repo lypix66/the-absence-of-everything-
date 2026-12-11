@@ -106,3 +106,18 @@ Format : `## AAAA-MM-JJ — titre`, puis Contexte, Décision, Conséquences. On 
 - **Conséquences.**
   - Une régression de gameplay, de son, de rendu ou de performance du quartier bloque la CI.
   - Les références visuelles sont déterministes d'une machine à l'autre (vérifié : CI verte avec les références générées dans le cloud).
+
+## 2026-12-11 — Évolution visuelle dans un laboratoire séparé (phase 06)
+- **Décision.** Les nouveaux générateurs vivent dans `src/procgen/evolution/` et ne servent qu'au monde `?world=lab`. Le Chapitre I, le quartier, `Kai.js` et `Inhabitant.js` ne sont pas modifiés.
+  - **Pourquoi.** Le prompt 06 demande de valider le laboratoire avant toute intégration.
+- **Décision.** Les bâtiments existants n'utilisent le toit détaillé que si l'option `roofDetail: true` est passée. Sinon, le rendu du quartier est identique.
+- **Décision.** `ARM_DOWN` passe de 1,22 à 1,4 rad : les bras restent plus près du corps.
+  - **Effet.** La référence visuelle `portrait-gardienne` est régénérée (écart d'avant : Δ 0,58, 0,65 % de pixels). Les 4 autres références sont inchangées.
+- **Décision.** `Character.dispose()` libère le squelette.
+  - **Pourquoi.** Fuite d'une texture d'os par personnage, mesurée par la suite `lab` ; elle existait depuis la phase 03.
+- **Décision.** Normale extérieure des falaises fermées : `side = signedArea > 0 ? 1 : -1`.
+  - **Pourquoi.** L'ancien signe montrait l'intérieur de la falaise, et faisait un trou au bord du monde.
+- **Budgets de la suite `lab`** : 260 / 300 / 320 appels et 620 k / 820 k / 950 k triangles (basse / moyenne / haute), 56 programmes, 72 textures.
+  - **Justification.** Mesure du 11 décembre : 79 / 82 / 86 appels, 451 k / 605 k / 662 k triangles, 48 programmes.
+  - Le labo réunit volontairement toutes les zones sur un seul plateau. Ces budgets restent sous ceux du Chapitre I en triangles.
+- **Le budget d'export `procgen` (40 000 triangles) est conservé.** Le temple a été allégé à 32 346.
