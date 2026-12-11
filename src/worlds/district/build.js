@@ -333,6 +333,25 @@ export function buildDistrict({ quality = 'medium' } = {}) {
       emitters.push(...wb.props.lampPost(b, { x, y: 0.08, z, ry: s > 0 ? Math.PI / 2 : -Math.PI / 2, height: 3.4 }).emitters);
       col.addCylinder({ x, z, r: 0.22, y0: -1, y1: 4, tag: 'lamp' });
     }
+    // life on the quay: benches facing the water, crates, moored boats with a lantern
+    for (const z of [-14, 17, 31]) {
+      wb.props.bench(b, { x: 30.3, y: 0.08, z, ry: Math.PI / 2 }); col.addBox({ x: 30.3, y: 0.4, z, hx: 0.3, hy: 0.25, hz: 0.85, walkable: false, tag: 'bench' });
+    }
+    for (const [x, z, k] of [[29.2, -4.5, 'crate'], [29.3, -3.6, 'barrel'], [29.2, 4.6, 'crate'], [29.0, 22.5, 'barrel'], [44.6, 20, 'crate']]) {
+      if (k === 'barrel') { wb.props.barrel(b, { x, y: 0.08, z }); col.addCylinder({ x, z, r: 0.4, y0: -1, y1: 1, tag: 'barrel' }); }
+      else { wb.props.crate(b, { x, y: 0.08, z, ry: z }); col.addBox({ x, y: 0.38, z, hx: 0.34, hy: 0.3, hz: 0.34, ry: z, tag: 'crate' }); }
+    }
+    const hullOut = () => lathe([[0, -0.32], [0.42, -0.28], [0.62, -0.12], [0.7, 0.08], [0.72, 0.16]], 14).scale(1, 1, 3.1); // batch.add consumes its geometry: one per boat
+    const hullIn = () => lathe([[0.66, 0.14], [0.64, 0.06], [0.56, -0.1], [0.38, -0.22], [0, -0.25]], 14).scale(1, 1, 3.1);
+    for (const [x, z, ry, tint] of [[35.6, -16, 0.04, 0xb0606a], [40.4, 12, -0.05, 0x5a7aa8], [35.6, 27, -0.03, 0xc8a070]]) {
+      const M = mat(x, C.water + 0.2, z, ry);
+      b.add('wood', hullOut(), M, { color: tint });
+      b.add('wood', hullIn(), M, { color: 0x4a3a30 });
+      for (const lz of [-0.8, 0.6]) b.add('wood', box(1.2, 0.05, 0.26), new Matrix4().multiplyMatrices(M, mat(0, 0.02, lz)), { color: 0xb89a78 });
+      b.add('metal', box(0.04, 1.0, 0.04), new Matrix4().multiplyMatrices(M, mat(0, 0.45, 1.75)), { color: PALETTE.bronze });
+      b.instance('bulb-boat', wb.shared('boat-lantern', () => sphere(0.09, 8, 6)), 'glow', new Matrix4().multiplyMatrices(M, mat(0, 0.98, 1.75)), new Color(2.4, 1.5, 0.7));
+    }
+
     // the bridge (stone arch), its deck is walkable over the water
     const BR = PLAN.BRIDGE, a = new Vector3(BR.a[0], BR.base, BR.a[1]), bb = new Vector3(BR.b[0], BR.base, BR.b[1]);
     const r = wb.bridges.generate({ a, b: bb, width: BR.width, type: 'stone', archDepth: -BR.base }, b);

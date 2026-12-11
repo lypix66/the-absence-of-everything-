@@ -109,8 +109,8 @@ export class PropGenerator {
   garland(batch, { a, b, sag = 0.6, spacing = 0.7, colors = [WARM, new Color(2.6, 1.1, 1.9), CYAN] }) {
     const pts = catenary(a, b, sag, Math.max(6, Math.round(a.distanceTo(b) / spacing)));
     batch.add('metal', taperedTube(pts, 0.012, 0.012, 3), null, { color: 0x3a2a3a, uv: 'keep' });
-    const bulb = this.b.shared('bulb', () => sphere(0.06, 6, 4));
-    pts.slice(1, -1).forEach((p, i) => batch.instance('bulb', bulb, 'glow', mat(p.x, p.y - 0.06, p.z), colors[i % colors.length]));
+    const bulb = this.b.shared('bulb', () => sphere(0.045, 6, 4));
+    pts.slice(1, -1).forEach((p, i) => batch.instance('bulb', bulb, 'glow', mat(p.x, p.y - 0.05, p.z), colors[i % colors.length]));
     return { emitters: [] };
   }
 
@@ -118,8 +118,15 @@ export class PropGenerator {
     const r = this.M(x, y, z, ry), rng = this.b.rng.fork(Math.round(x * 3 + z * 11));
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) this.put(batch, 'wood', box(0.12, h, 0.12), r, sx * w / 2, 0, sz * d / 2, 0, 0xe8dcc8);
     for (let k = 0; k < 6; k++) this.put(batch, 'wood', box(w + 0.4, 0.08, 0.1), r, 0, h, -d / 2 + k * d / 5, 0, 0xe8dcc8);
-    const leaf = this.b.shared('vine-leaf', () => ico(0.18, 0));
-    for (let k = 0; k < 26; k++) batch.instance('vine-leaf', leaf, 'foliage', new Matrix4().multiplyMatrices(r, mat(rng.range(-w / 2, w / 2), h + 0.05 - rng.next() * (rng.chance(0.3) ? 1.2 : 0.1), rng.range(-d / 2, d / 2), rng.range(0, 6))), new Color(rng.chance(0.35) ? PALETTE.pink : PALETTE.turquoise).multiplyScalar(0.75));
+    // vine: clusters of small flattened leaves along the beams, a few trailing down the posts
+    const leaf = this.b.shared('vine-leaf', () => ico(0.075, 0).scale(1, 0.45, 1.3));
+    const rest = (lx, ly, lz) => mat(lx, ly, lz, rng.range(0, 6), rng.range(-0.6, 0.6), rng.range(-0.6, 0.6));
+    for (let k = 0; k < 120; k++) {
+      const trail = rng.chance(0.22), sx = rng.chance(0.5) ? -1 : 1, sz = rng.chance(0.5) ? -1 : 1;
+      const p = trail ? [sx * w / 2 + rng.range(-0.12, 0.12), h - rng.range(0, h * 0.75), sz * d / 2 + rng.range(-0.12, 0.12)] : [rng.range(-w / 2 - 0.15, w / 2 + 0.15), h + 0.06 + rng.range(-0.08, 0.1), -d / 2 + rng.int(0, 5) * d / 5 + rng.range(-0.1, 0.1)];
+      const c = rng.chance(0.2) ? PALETTE.pink : PALETTE.turquoise;
+      batch.instance('vine-leaf', leaf, 'foliage', new Matrix4().multiplyMatrices(r, rest(...p)), new Color(c).multiplyScalar(rng.range(0.55, 0.8)));
+    }
     return { emitters: [] };
   }
 

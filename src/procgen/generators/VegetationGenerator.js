@@ -5,7 +5,7 @@
 // Art rules: forests have a dense core with large trees and a lighter edge of
 // small trees and bushes; species form clusters (noise bands), clearings carry
 // flowers; gardens are composed (axes, symmetric beds, a centre, hedged border).
-import { Vector3, Color, Float32BufferAttribute, Matrix4, BufferGeometry } from 'three';
+import { Vector3, Color, Float32BufferAttribute, Matrix4, BufferGeometry, SphereGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ico, taperedTube, roughen, mat, box, cyl, lathe, plane, ribbon } from '../core/geometry.js';
 import { poissonDisk, fbm } from '../core/rng.js';
@@ -83,8 +83,18 @@ export class VegetationGenerator {
   flowers({ points, heightAt = () => 0, colors = [PALETTE.pink, PALETTE.gold], seed = 41, glow = 0 }, batch) {
     const rng = this.b.rng.fork(seed);
     const g = this.b.shared('flower', () => {
-      const stem = box(0.015, 0.32, 0.015), head = ico(0.06, 0).scale(1, 0.55, 1).translate(0, 0.33, 0);
-      return mergeGeometries([stripUv(stem), stripUv(head)]);
+      // stem, one leaf, a corolla of five tilted petals around a small heart
+      const lo = (r) => new SphereGeometry(r, 4, 2); // 8 triangles: flower beds hold thousands of these
+      const parts = [box(0.012, 0.32, 0.012), lo(0.04).scale(1, 0.2, 2.2).translate(0, 0, 0.07).rotateX(-0.5).translate(0, 0.12, 0), lo(0.024).translate(0, 0.335, 0)];
+      for (let k = 0; k < 5; k++) parts.push(lo(0.042).scale(1.0, 0.28, 1.7).translate(0, 0, 0.055).rotateX(-0.3).rotateY(k * Math.PI * 0.4).translate(0, 0.33, 0));
+      // vertex colour: dark green-grey stem and leaf (the instance colour tints only the corolla)
+      const tinted = parts.map(stripUv).map((g, i) => {
+        const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(1);
+        if (i < 2) for (let v = 0; v < n; v++) c.set([0.22, 0.42, 0.3], v * 3);
+        if (i === 2) for (let v = 0; v < n; v++) c.set([1.6, 1.4, 0.6], v * 3);
+        g.setAttribute('color', new Float32BufferAttribute(c, 3)); return g;
+      });
+      return mergeGeometries(tinted);
     });
     for (const [x, z] of points) {
       const c = new Color(rng.pick(colors)); if (glow) c.multiplyScalar(1 + glow);

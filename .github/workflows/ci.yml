@@ -54,6 +54,8 @@ jobs:
         run: |
           node tools/studio/smoke.cjs --q=low --out=smoke-out
           node tools/studio/smoke.cjs --q=medium --out=smoke-out
+      - name: Suites navigateur du studio (studio, audio, export, visuel, quartier)
+        run: node tests/browser/run-all.cjs --out=smoke-out/studio
       - name: Captures et mesures
         if: always()
         uses: actions/upload-artifact@v4
