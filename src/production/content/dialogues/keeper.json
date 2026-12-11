@@ -1,0 +1,25 @@
+{
+  "id": "keeper-intro",
+  "_doc": "Contenu de démonstration du bac à sable studio (non canonique, hors Chapitre I).",
+  "start": "hello",
+  "speakers": { "keeper": { "name": "La Gardienne des stèles" } },
+  "nodes": {
+    "hello": { "if": "keeper.met", "then": "again", "else": "first" },
+    "first": { "say": ["keeper", "Tu marches doucement. Peu de gens marchent doucement, ici."], "expr": "curious", "set": { "keeper.met": true }, "next": "ask" },
+    "ask": { "choice": [
+      { "text": "Qu'est-ce que vous gardez ?", "next": "stones", "react": { "keeper": "honesty" } },
+      { "text": "Je vous ai dérangée.", "next": "sorry", "react": { "keeper": "kindness" } },
+      { "text": "Je cherche la sortie.", "next": "exit", "react": { "keeper": "coldness" } }
+    ], "timeout": 16, "silence": "quiet" },
+    "quiet": { "say": ["keeper", "Tu te tais. C'est une réponse aussi."], "expr": "serene", "next": "stones" },
+    "sorry": { "say": ["keeper", "Non. On ne dérange pas quelqu'un qui attendait."], "expr": "happy", "next": "stones" },
+    "exit": { "say": ["keeper", "Toutes les rues finissent sur la place. C'est leur façon de répondre."], "expr": "thoughtful", "next": "stones" },
+    "stones": { "say": ["keeper", "Trois stèles. Regarde-les dans l'ordre où le jour se lève : l'aube, le midi, le soir."], "expr": "neutral", "emit": "quest.stones", "next": "trust" },
+    "trust": { "if": "trust.keeper >= 1", "then": "hint", "else": "end" },
+    "hint": { "say": ["keeper", "Et quand ce sera fait, ferme les yeux près du puits. Ce qui manque s'entend mieux."], "expr": "serene", "set": { "hint.well": true }, "next": "end" },
+    "end": { "say": ["keeper", "Va. Je reste."], "next": null },
+    "again": { "if": "puzzle.stones.solved", "then": "after", "else": "remind" },
+    "remind": { "say": ["keeper", "L'aube, le midi, le soir. Prends ton temps."], "expr": "serene", "next": null },
+    "after": { "say": ["keeper", "Tu les as entendues. Elles ne parlaient à personne depuis longtemps."], "expr": "happy", "react": { "keeper": "wonder" }, "next": null }
+  }
+}
