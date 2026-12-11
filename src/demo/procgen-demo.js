@@ -188,6 +188,8 @@ if (qs.has('shot')) document.body.classList.add('shot');
 
 window.__demo = {
   ready: false, error: null, views: Object.keys(VIEWS), setView, stats, renderer: engine.renderer,
+  // free camera for comparison captures (phase 06 « avant » shots)
+  setCam(pos, look) { VIEWS.__free = { pos, look }; return setView('__free'); },
   async rebuild() { dispose(); buildInfo = await build(); return stats(); },
   dispose,
 };
