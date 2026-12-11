@@ -24,6 +24,8 @@ export class Lab {
     this.iris = createIris(); this.d.root.add(this.iris);
     this.motes = createMotes(engine.q); this.d.root.add(this.motes);
     this.d.builder.lighting.add(this.d.emitters);
+    // water reads as water at dusk (deep blue, teal shallows), not as a neon strip
+    for (const k of ['water', 'cascade']) { const w = this.d.builder.lib.mats.get(k); if (w) { w.uniforms.uDeep.value.set(0x0c1a40); w.uniforms.uShallow.value.set(0x2a7a8a); } }
     engine.bloom.strength = 0.7; engine.bloom.threshold = 1.0; engine.bloom.radius = 0.6;
     engine.raysStrength = 0.4; engine.fx.uSat.value = 1.05; engine.fx.uVignette.value = 0.5;
     this.buildMs = Math.round(performance.now() - t0);

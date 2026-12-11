@@ -21,6 +21,8 @@ import { EnvironmentGenerator } from './generators/EnvironmentGenerator.js';
 import { AssetLibrary } from './assets/AssetLibrary.js';
 import { TreeGenerator } from './evolution/TreeGenerator.js';
 import { FloraGenerator } from './evolution/FloraGenerator.js';
+import { LandformGenerator } from './evolution/LandformGenerator.js';
+import { ArchitectureKit } from './evolution/ArchitectureKit.js';
 
 export class WorldBuilder {
   constructor({ seed = 1, quality = 'medium', lib = null, catalog = null } = {}) {
@@ -40,6 +42,8 @@ export class WorldBuilder {
     // phase 06 (src/procgen/evolution/)
     this.trees = new TreeGenerator(this);
     this.flora = new FloraGenerator(this);
+    this.land = new LandformGenerator(this);
+    this.arch = new ArchitectureKit(this);
   }
   batch() { return new GeometryBatch(this.lib, this.tracker); }
   // geometry built once and reused (instancing, repeated details)

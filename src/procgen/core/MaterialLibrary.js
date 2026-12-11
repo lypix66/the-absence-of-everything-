@@ -60,7 +60,7 @@ export class MaterialLibrary {
     return t;
   }
   // metres per texture repeat for projected UVs (GeometryBatch)
-  uvScale(key) { return TEX[key]?.[3] ?? 2; }
+  uvScale(key) { return TEX[key]?.[3] ?? ({ strata: 4, ground: 3 })[key] ?? 2; }
   get(key) {
     if (this.mats.has(key)) return this.mats.get(key);
     const m = this.create(key);
@@ -104,6 +104,42 @@ export class MaterialLibrary {
             transformed.x += sin(ph) * ${key === 'grass' ? '0.12' : '0.08'} * uWind * hw;
             transformed.z += cos(ph * 0.8) * ${key === 'grass' ? '0.08' : '0.05'} * uWind * hw;`,
         });
+      }
+      case 'strata': { // phase 06 cliffs / island undersides: band colours from vertices, rock normal detail,
+        // fine grain and fissures from world noise (never stretched), moss on upward ledges
+        const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.93 });
+        if (!lowNormals) { m.normalMap = this.tex(TEX.rock[1], false); m.normalScale.set(0.8, 0.8); }
+        return patchStandard(m, { key: 'pg-strata', onShader: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+          float gr = vnoise(vObjPos * 3.1) * 0.6 + vnoise(vObjPos * 11.0) * 0.4;
+          float fis = smoothstep(0.47, 0.5, vnoise(vec3(vObjPos.x * 0.9, vObjPos.y * 0.25, vObjPos.z * 0.9))) * (1.0 - smoothstep(0.5, 0.53, vnoise(vec3(vObjPos.x * 0.9, vObjPos.y * 0.25, vObjPos.z * 0.9))));
+          diffuseColor.rgb *= (0.78 + 0.34 * gr) * (1.0 - 0.45 * fis);
+          float moss = smoothstep(0.62, 0.92, vWNormal.y) * smoothstep(0.3, 0.65, vnoise(vObjPos * 1.7));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.44, 0.34), moss * 0.8);`); } });
+      }
+      case 'ground': { // phase 06 terrain: vertex colours (grass / soil / rock by slope) + mottling at 3 scales
+        const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.96 });
+        return patchStandard(m, { key: 'pg-ground', onShader: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+          float a = vnoise(vObjPos * 0.35), b = vnoise(vObjPos * 2.3), c = vnoise(vObjPos * 9.0);
+          diffuseColor.rgb *= 0.74 + 0.22 * a + 0.2 * b + 0.12 * c;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.15, 0.95, 1.2), smoothstep(0.62, 0.8, a) * 0.5);`); } });
+      }
+      case 'cascade': { // phase 06 falling water: streaks along the flow, thin translucent edges, white crests
+        const m = waterMaterial(true);
+        m.fragmentShader = m.fragmentShader.replace(/gl_FragColor = vec4\(applyFog\(col, vFogWorld\),[^;]*;/, `
+          float st = vnoise(vec3(vUv.x * 9.0, vUv.y * 0.12 - t * 0.35, 3.0)), st2 = vnoise(vec3(vUv.x * 23.0, vUv.y * 0.3 - t * 0.6, 7.0));
+          float fade = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+          col = mix(uShallow * 0.8, uFoam * 1.3, smoothstep(0.45, 0.85, st * 0.7 + st2 * 0.5));
+          gl_FragColor = vec4(applyFog(col, vFogWorld), (0.25 + 0.6 * smoothstep(0.3, 0.8, st)) * fade);`);
+        return m;
+      }
+      case 'mist': { // soft additive puffs (waterfall spray): radial fade, slow drift, fog-aware
+        const m = new ShaderMaterial({
+          uniforms: { ...G }, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide,
+          vertexShader: `varying vec2 vUv; varying vec3 vFogWorld; uniform float uTime; void main() { vUv = uv; vec3 p = position; p.y += sin(uTime * 0.7 + position.x * 0.5) * 0.15; vec4 w = modelMatrix * vec4(p, 1.0); vFogWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+          fragmentShader: `uniform float uTime; varying vec2 vUv; varying vec3 vFogWorld; ${NOISE} ${FOG_PARS}
+            void main() { float r = length(vUv - 0.5) * 2.0; float n = vnoise(vec3(vUv * 3.0, uTime * 0.3)); float a = pow(max(0.0, 1.0 - r), 2.0) * (0.5 + 0.5 * n) * 0.22;
+              gl_FragColor = vec4(applyFog(vec3(0.85, 0.92, 1.0), vFogWorld) * a, a); }` });
+        return m;
       }
       case 'bark': { // phase 06: vertex-coloured wood, vertical furrows and moss on the upward faces
         const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });

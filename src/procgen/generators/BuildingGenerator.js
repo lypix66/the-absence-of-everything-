@@ -207,6 +207,8 @@ export class BuildingGenerator {
   roof(p, put, inst, W, D, emitters, world) {
     const { rng } = p, top = p.height + 0.12, ov = 0.35;
     const pitch = rng.range(0.55, 0.75); // tan(29°..37°)
+    // phase 06: tiled roofs with ridge, barge boards, gutters, downpipes, chimney pots and dormers (opt-in)
+    if (p.roofDetail && this.b.arch?.roof(p, put, inst, W, D, top, ov, pitch, emitters, world)) return;
     switch (p.roof) {
       case 'gable': {
         const h = (D / 2 + ov) * pitch;
