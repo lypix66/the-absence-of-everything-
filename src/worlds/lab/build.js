@@ -5,7 +5,7 @@
 import { Group, Vector3, Color, CircleGeometry, RingGeometry, TorusGeometry, OctahedronGeometry, SphereGeometry } from 'three';
 import { WorldBuilder } from '../../procgen/index.js';
 import { Rng, poissonDisk } from '../../procgen/core/rng.js';
-import { mat, ribbon, box, cyl, archWall, gableRoof } from '../../procgen/core/geometry.js';
+import { mat, ribbon, box, cyl, archWall, gableRoof, ico } from '../../procgen/core/geometry.js';
 import { CollisionWorld } from '../../production/world/CollisionWorld.js';
 import { distToPolyline, resample } from '../../procgen/evolution/LandformGenerator.js';
 import * as PLAN from './plan.js';
@@ -30,6 +30,9 @@ export function buildLab({ quality = 'medium' } = {}) {
   const areas = {}, batch = (k) => (areas[k] ||= wb.batch());
   const emitters = [], stats = {}, trees = [], obstacles = [];
   const C = PLAN.ZONE_C;
+  // pebbles: 80-triangle icospheres, flattened and dented (the 320-triangle boulders cost 55 k triangles here);
+  // the dent is a hash of the vertex position, so the duplicated vertices of a face move together (no cracks)
+  const peb = [0, 1, 2].map((v) => { const g = ico(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const h = Math.sin(p.getX(i) * 12.9898 + p.getY(i) * 78.233 + p.getZ(i) * 37.719 + v * 5.1) * 43758.5453, k = 0.8 + 0.35 * (h - Math.floor(h)); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.7, p.getZ(i) * k); } g.computeVertexNormals(); return g; });
 
   // ------------------------------------------------------------------ terrain
   const carveRiver = wb.land.riverCarve(C.river, 3.4, 1.4, 2.6);
@@ -40,7 +43,10 @@ export function buildLab({ quality = 'medium' } = {}) {
   const inside = (x, z) => PLAN.insidePolygon(PLAN.OUTLINE, x, z);
   const snapOutline = (x, z) => { if (inside(x, z)) return null; const [px, pz] = PLAN.nearestOnPolygon(PLAN.OUTLINE, x, z); return [px, pz]; };
   const bounds = { x0: -86, z0: -86, x1: 86, z1: 86 }, step = lowQ ? 1.7 : 1.15;
-  wb.land.ground(batch('ground'), { bounds, step, heightAt: lowAt, snap: (x, z) => { let q = snapOutline(x, z); const [sx, sz] = q || [x, z]; if (PLAN.onMesa(sx, sz)) q = [PLAN.mesaLine(sz) - 0.02, sz]; return q; } });
+  // trodden halo around every path and the hub: the paths blend into the grass instead of ending as rectangles
+  const PATHS_ALL = [...PLAN.PATHS, { id: 'A', pts: PLAN.ZONE_A.street, width: PLAN.ZONE_A.width }];
+  const wear = (x, z) => { let k = 1 - smooth(PLAN.HUB.r - 0.2, PLAN.HUB.r + 2.2, Math.hypot(x - PLAN.HUB.x, z - PLAN.HUB.z)); for (const P of PATHS_ALL) { const { d } = distToPolyline(P.pts, x, z); k = Math.max(k, 1 - smooth(P.width / 2 - 0.3, P.width / 2 + 1.6, d)); } return k; };
+  wb.land.ground(batch('ground'), { bounds, step, heightAt: lowAt, wear, snap: (x, z) => { let q = snapOutline(x, z); const [sx, sz] = q || [x, z]; if (PLAN.onMesa(sx, sz)) q = [PLAN.mesaLine(sz) - 0.02, sz]; return q; } });
   wb.land.ground(batch('mesa'), { bounds: { x0: 38, z0: -86, x1: 86, z1: 86 }, step: step * 1.3, heightAt: (x, z) => PLAN.mesaHeight(x, z), seed: 23,
     snap: (x, z) => { let q = null; if (!PLAN.onMesa(x, z)) q = [PLAN.mesaLine(z) + 0.02, z]; const [sx, sz] = q || [x, z]; const o = snapOutline(sx, sz); return o || q; } });
   col.addHeightfield(heightAt, bounds, 'terrain');
@@ -48,12 +54,22 @@ export function buildLab({ quality = 'medium' } = {}) {
 
   // ------------------------------------------------------------------ the landmass: perimeter cliffs + underside
   const rimTop = (x, z) => heightAt(x, z);
-  wb.land.cliff(batch('cliffs'), { path: PLAN.OUTLINE, closed: true, top: rimTop, bottom: -16, seed: 7, uStep: lowQ ? 2.2 : 1.5, vStep: lowQ ? 1.4 : 1.0, cavities: 8, overhang: 1.1 });
-  const under = wb.land.underside(batch('cliffs'), { outline: PLAN.OUTLINE, y: -14.8, depth: 38, mossTop: false, seed: 12, step: lowQ ? 4 : 2.6 });
+  const fallExit = resample(C.river, 1).find((p) => !inside(p[0], p[1])); // where the river leaves the landmass
+  wb.land.cliff(batch('cliffs'), { path: PLAN.OUTLINE, closed: true, top: rimTop, bottom: -19, seed: 7, uStep: lowQ ? 2.2 : 1.5, vStep: lowQ ? 1.4 : 1.0, cavities: 14, overhang: 1.1, blocks: 1.6, dip: 3, bandAmp: 0.6, fractures: 0.7, calm: fallExit ? [fallExit] : [] });
+  const under = wb.land.underside(batch('cliffs'), { outline: PLAN.OUTLINE, y: -15.5, depth: 50, mossTop: false, seed: 12, step: lowQ ? 3 : 2, inset: 0.93, taper: 1.6, lumps: 0.3, stepped: false, ridges: 0.12 });
   wb.land.roots(batch('cliffs'), under.hang.slice(0, lowQ ? 10 : 28), { seed: 4, len: [3, 9] });
+  // secondary rock masses hanging under the landmass (no single cone): irregular lobes at different depths
+  { const lr = new Rng(19), [ocx, ocz] = [0, 0];
+    for (let k = 0; k < (lowQ ? 3 : 5); k++) {
+      const a = k * 2.4 + lr.range(-0.4, 0.4), d = lr.range(38, 56), lx = ocx + Math.cos(a) * d, lz = ocz + Math.sin(a) * d, r = lr.range(10, 18);
+      const ol = []; for (let j = 0; j < 14; j++) { const t = (j / 14) * Math.PI * 2, rr2 = r * (0.75 + 0.35 * lr.next()); ol.push([lx + Math.cos(t) * rr2, lz + Math.sin(t) * rr2 * 0.8]); }
+      // the main underside's surface at that radius (taper 1.6, inset 0.93): the lobe hangs from it, not inside it
+      const R = PLAN.OUTLINE.reduce((m, [x, z]) => m + Math.hypot(x, z), 0) / PLAN.OUTLINE.length, tt = 1 - Math.pow(Math.min(0.99, d / (R * 0.93)), 1 / 1.6), ys = -15.5 - 50 * Math.pow(tt, 0.9);
+      wb.land.underside(batch('cliffs'), { outline: ol, y: ys + 3, depth: lr.range(14, 26), mossTop: false, seed: 40 + k, step: lowQ ? 3 : 2, taper: 1.3, lumps: 0.3, stepped: false, ridges: 0.15 });
+    } }
   // the mesa: its western wall is the lab's showcase cliff (strata, fractures, overhang, cavities)
   const mesaPath = []; for (let z = 86; z >= -86; z -= 2) { const x = PLAN.mesaLine(z); if (inside(x, z) || inside(x - 2, z)) mesaPath.push([x, z]); }
-  const mesa = wb.land.cliff(batch('mesa-cliff'), { path: mesaPath, top: (x, z) => PLAN.mesaHeight(x + 0.05, z), bottom: -1.5, side: 1, seed: 31, uStep: lowQ ? 1.6 : 1.0, vStep: lowQ ? 1.1 : 0.7, cavities: 5, overhang: 1.3, fractures: 0.3 });
+  const mesa = wb.land.cliff(batch('mesa-cliff'), { path: mesaPath, top: (x, z) => PLAN.mesaHeight(x + 0.05, z), bottom: -1.5, side: 1, seed: 31, uStep: lowQ ? 1.6 : 1.0, vStep: lowQ ? 1.1 : 0.7, cavities: 7, overhang: 1.3, fractures: 0.6, blocks: 1.2, dip: 1.6, bandAmp: 0.8 });
   for (let i = 0; i < mesaPath.length - 1; i++) { // the cliff is a wall for the player
     const [ax, az] = mesaPath[i], [bx, bz] = mesaPath[i + 1], len = Math.hypot(bx - ax, bz - az);
     col.addBox({ x: (ax + bx) / 2 + 0.3, y: 6, z: (az + bz) / 2, hx: 0.6, hy: 8, hz: len / 2 + 0.3, ry: Math.atan2(bx - ax, bz - az), walkable: false, tag: 'mesa-cliff' });
@@ -249,7 +265,7 @@ export function buildLab({ quality = 'medium' } = {}) {
   // ------------------------------------------------------------------ paths and hub (zone F walks on them)
   {
     const b = batch('paths');
-    const PG = { post: cyl(0.07, 0.1, 0.62, 6), cap: cyl(0.13, 0.08, 0.05, 6), light: new SphereGeometry(0.09, 8, 6).scale(1, 1.3, 1) };
+    const PG = { post: cyl(0.07, 0.1, 0.62, 6), cap: cyl(0.13, 0.08, 0.05, 6), light: new SphereGeometry(0.12, 8, 6).scale(1, 1.3, 1), pool: new CircleGeometry(3.0, 20).rotateX(-Math.PI / 2) };
     for (const P of [...PLAN.PATHS, { id: 'A', pts: PLAN.ZONE_A.street, width: PLAN.ZONE_A.width }]) {
       const pts = resample(P.pts, 0.8);
       // the walking path is the lightest ground surface (art-director review: the river read as the path)
@@ -263,7 +279,7 @@ export function buildLab({ quality = 'medium' } = {}) {
           if (col.collide(px, pz, py, 0.3).x !== px) continue; // never inside an obstacle
           b.instance('path-post', PG.post, 'stone', mat(px, py - 0.05, pz, lr.range(0, 6)), 0x8a7a8a);
           b.instance('path-cap', PG.cap, 'stone', mat(px, py + 0.57, pz), 0x6a5a6a);
-          b.instance('path-light', PG.light, 'glow', mat(px, py + 0.5, pz), new Color(2.0, 1.1, 0.42));
+          b.instance('path-light', PG.light, 'glow', mat(px, py + 0.5, pz), new Color(2.0, 1.1, 0.42)); b.instance('path-pool', PG.pool, 'lightpool', mat(px, py + 0.07, pz), 0xffffff);
           stats.pathLights = (stats.pathLights || 0) + 1;
         }
       }
@@ -272,14 +288,45 @@ export function buildLab({ quality = 'medium' } = {}) {
       for (const [x, z] of resample(P.pts, 1.3)) for (const s of [-1, 1]) if (rr.chance(0.5)) {
         const { i } = distToPolyline(P.pts, x, z), [ax, az] = P.pts[i], [bx, bz] = P.pts[i + 1], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l, nz = (bx - ax) / l;
         const px = x + nx * s * (P.width / 2 + 0.25), pz = z + nz * s * (P.width / 2 + 0.25), v = rr.int(0, 4), sc = rr.range(0.16, 0.3);
-        b.instance('boulder6-' + v, wb.land.boulder(v), 'strata', mat(px, heightAt(px, pz) - sc * 0.3, pz, rr.range(0, 6), 0, 0, sc, sc, sc), 0xffffff);
+        b.instance('pebble-' + (v % 3), peb[v % 3], 'strata', mat(px, heightAt(px, pz) - sc * 0.3, pz, rr.range(0, 6), 0, 0, sc * 1.1, sc, sc * 1.1), 0xffffff);
       }
     }
     const H = PLAN.HUB;
+    // the hub ring carries 6 lanterns between the path mouths
+    for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + 0.26, px = H.x + Math.cos(a) * (H.r + 0.55), pz = H.z + Math.sin(a) * (H.r + 0.55), py = heightAt(px, pz);
+      if (PATHS_ALL.some((P) => distToPolyline(P.pts, px, pz).d < P.width / 2 + 0.3)) continue;
+      b.instance('path-post', PG.post, 'stone', mat(px, py - 0.05, pz, a), 0x8a7a8a); b.instance('path-cap', PG.cap, 'stone', mat(px, py + 0.57, pz), 0x6a5a6a); b.instance('path-light', PG.light, 'glow', mat(px, py + 0.5, pz), new Color(2.0, 1.1, 0.42)); b.instance('path-pool', PG.pool, 'lightpool', mat(px, py + 0.07, pz), 0xffffff); stats.pathLights = (stats.pathLights || 0) + 1; }
     b.add('cobble', new CircleGeometry(H.r, 48).rotateX(-Math.PI / 2), mat(H.x, 0.05, H.z), { color: 0xf4ecf4, uvScale: 1.4 });
     b.add('marble', new RingGeometry(H.r - 0.4, H.r + 0.2, 64).rotateX(-Math.PI / 2), mat(H.x, 0.07, H.z), { color: 0xfff4e8, uvScale: 1 });
   }
   mark('paths');
+
+  // ------------------------------------------------------------------ ground cover over the whole plateau
+  // art-director review: "uniform empty slab ground" between the zones. A sparse layer of tufts, moss,
+  // ferns and a few flowers, plus pebble clusters, everywhere that is not a path, water or a building.
+  {
+    const b = batch('cover'), rr = new Rng(131);
+    const free = (x, z, m = 0.6) => {
+      if (!inside(x, z) || PLAN.onMesa(x + 1, z)) return false;
+      if (Math.hypot(x - PLAN.HUB.x, z - PLAN.HUB.z) < PLAN.HUB.r + m) return false;
+      for (const P of PATHS_ALL) if (distToPolyline(P.pts, x, z).d < P.width / 2 + m) return false;
+      if (distToPolyline(C.river, x, z).d < 2.4 || Math.hypot(x - pool.x, z - pool.z) < pool.r + 1) return false;
+      const y = heightAt(x, z), q = col.collide(x, z, y, 0.4); return q.x === x && q.z === z;
+    };
+    stats.cover = wb.flora.meadow(b, { x: 0, z: 0, r: 78, heightAt, mix: { grass: 3, moss: 3, fern: 1, flower: 0.8 }, seed: 133, density: lowQ ? 0.028 : 0.04, accept: (x, z) => free(x, z) }).total;
+    let pebbles = 0;
+    for (let k = 0; k < (lowQ ? 70 : 130); k++) {
+      const a = rr.range(0, 6.28), d = 76 * Math.sqrt(rr.next()), cx = Math.cos(a) * d, cz = Math.sin(a) * d;
+      if (!free(cx, cz, 1)) continue;
+      for (let i = 0, n = rr.int(2, 5); i < n; i++) {
+        const px = cx + rr.range(-0.9, 0.9), pz = cz + rr.range(-0.9, 0.9), sc = rr.range(0.12, 0.38) * (i === 0 ? 1.6 : 1);
+        b.instance('pebble-' + (i % 3), peb[i % 3], 'strata', mat(px, heightAt(px, pz) - sc * 0.35, pz, rr.range(0, 6), rr.range(-0.2, 0.2), 0, sc, sc * rr.range(0.6, 0.9), sc), 0xffffff);
+        pebbles++;
+      }
+    }
+    stats.pebbles = pebbles;
+  }
+  mark('cover');
 
   // ------------------------------------------------------------------ assemble
   const groups = {};

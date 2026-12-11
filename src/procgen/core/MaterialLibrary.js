@@ -141,13 +141,28 @@ export class MaterialLibrary {
           vec3 N = normalize(vec3((rip - 0.5) * 0.35, 1.0, (vnoise(vec3(vFogWorld.zx * 2.3, uTime * 0.4)) - 0.5) * 0.35));
           // reflection capped and darkened: water must stay DARKER than the path it runs beside
           // (art-director review C.4: a pale river reads as the main path on a phone)
-          float fr = 0.05 + 0.4 * pow(1.0 - max(dot(V, N), 0.0), 5.0);
-          vec3 sky = mix(uFogColor, uFogSun * 0.7, 0.25 + 0.35 * max(dot(reflect(-V, N), normalize(uSunDir)), 0.0)) * 0.8;
+          float fr = 0.04 + 0.32 * pow(1.0 - max(dot(V, N), 0.0), 5.0);
+          vec3 sky = mix(uFogColor, uFogSun * 0.7, 0.25 + 0.35 * max(dot(reflect(-V, N), normalize(uSunDir)), 0.0)) * 0.6;
           vec3 body = mix(uDeep, uShallow, 0.3 + 0.35 * n);
           col = mix(body, sky, fr);
-          col += uFoam * pow(max(dot(reflect(-V, N), normalize(uSunDir)), 0.0), 80.0) * 0.9;
-          col = mix(col, uFoam * 0.75, smoothstep(0.46, 0.5, abs(vUv.x - 0.5)) * (0.3 + 0.3 * rip));
+          // glints: sparse, tinted by the sun colour of the preset (not white sheets across the surface)
+          col += uFogSun * smoothstep(0.55, 0.9, rip) * pow(max(dot(reflect(-V, N), normalize(uSunDir)), 0.0), 160.0) * 0.35;
+          col = mix(col, uFoam * 0.55, smoothstep(0.47, 0.5, abs(vUv.x - 0.5)) * (0.2 + 0.25 * rip));
           gl_FragColor = vec4(applyFog(col, vFogWorld), 0.9);`);
+        return m;
+      }
+      case 'lightpool': { // phase 06: the warm pool a lantern throws on the ground (additive radial disc,
+        // instanced). uLamps follows the lighting preset (strong at night, faint at dawn): no real light needed
+        const m = new ShaderMaterial({
+          uniforms: { ...G, uLamps: { value: 1 }, uTint: { value: new Color(1.0, 0.62, 0.3) } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+          vertexShader: `varying vec2 vUv; varying vec3 vFogWorld; void main() { vUv = uv; vec4 lp = vec4(position, 1.0);
+            #ifdef USE_INSTANCING
+              lp = instanceMatrix * lp;
+            #endif
+            vec4 w = modelMatrix * lp; vFogWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+          fragmentShader: `uniform float uLamps; uniform vec3 uTint; varying vec2 vUv; varying vec3 vFogWorld; ${FOG_PARS}
+            void main() { float r = length(vUv - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - r), 1.8) * 0.55 * uLamps;
+              gl_FragColor = vec4(applyFog(uTint, vFogWorld) * a, a); }` });
         return m;
       }
       case 'mist': { // soft additive puffs (waterfall spray): radial fade, slow drift, fog-aware

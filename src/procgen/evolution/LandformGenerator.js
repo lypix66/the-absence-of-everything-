@@ -82,14 +82,14 @@ export class LandformGenerator {
   // ------------------------------------------------------------------ ground
   // heightfield from heightAt; colour from slope / height / noise unless colorAt is given;
   // keep(x,z) drops triangles outside the landmass (no slab beyond the cliffs)
-  ground(batch, { bounds, step = 1.2, heightAt, colorAt = null, keep = null, snap = null, seed = 17, palette = {} }) {
+  ground(batch, { bounds, step = 1.2, heightAt, colorAt = null, keep = null, snap = null, seed = 17, palette = {}, wear = null }) {
     const { x0, z0, x1, z1 } = bounds;
     const g = new PlaneGeometry(x1 - x0, z1 - z0, Math.round((x1 - x0) / step), Math.round((z1 - z0) / step)).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (fbm(p.getX(i) * 0.7, p.getZ(i) * 0.7, { seed, octaves: 1 }) * step * 0.3), z = p.getZ(i) + (fbm(p.getZ(i) * 0.7, p.getX(i) * 0.7, { seed: seed + 1, octaves: 1 }) * step * 0.3); if (snap) { const q = snap(x, z); if (q) { p.setXYZ(i, q[0], heightAt(q[0], q[1]), q[1]); continue; } } p.setXYZ(i, x, heightAt(x, z), z); }
     g.computeVertexNormals();
     const P = { grass: 0x3f7a5e, lush: 0x2f6a56, dry: 0x6a7a5a, violet: 0x5a4a7a, soil: 0x5a4a50, rock: 0x7a6a80, ...palette };
-    const n = g.attributes.normal, cc = new Color(), col = new Float32Array(p.count * 3), cG = C(P.grass), cL = C(P.lush), cD = C(P.dry), cV = C(P.violet), cS = C(P.soil), cR = C(P.rock);
+    const n = g.attributes.normal, cc = new Color(), col = new Float32Array(p.count * 3), cG = C(P.grass), cL = C(P.lush), cD = C(P.dry), cV = C(P.violet), cS = C(P.soil), cR = C(P.rock), cT = C(P.teal ?? 0x1f5a62), cW = C(P.worn ?? 0x6a5652);
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), y = p.getY(i), slope = 1 - n.getY(i);
       if (colorAt) { cc.set(colorAt(x, z, y, slope)); }
@@ -97,7 +97,12 @@ export class LandformGenerator {
         const v = fbm(x * 0.09, z * 0.09, { seed: seed + 3, octaves: 3 }) * 0.5 + 0.5, w = fbm(x * 0.4, z * 0.4, { seed: seed + 4, octaves: 2 }) * 0.5 + 0.5;
         cc.copy(cG).lerp(cL, smooth(0.35, 0.75, v)).lerp(cD, smooth(0.6, 0.9, w) * 0.4).lerp(cV, smooth(2, 6, y) * 0.35)
           .lerp(cS, smooth(0.12, 0.3, slope) * 0.8).lerp(cR, smooth(0.32, 0.6, slope));
-        cc.multiplyScalar(0.85 + w * 0.25);
+        // large palette patches (violet heather, deep teal clover) so the ground is never one flat tint
+        const pv = fbm(x * 0.045 + 7, z * 0.045, { seed: seed + 5, octaves: 2 }) * 0.5 + 0.5, pt = fbm(x * 0.06, z * 0.06 - 3, { seed: seed + 6, octaves: 2 }) * 0.5 + 0.5;
+        cc.lerp(cV, smooth(0.6, 0.8, pv) * 0.55).lerp(cT, smooth(0.62, 0.82, pt) * 0.5);
+        // worn soil: trodden halo around paths (optional wear(x, z) → 0..1), so paths fade into the grass
+        if (wear) cc.lerp(cW, wear(x, z) * (0.55 + 0.3 * w));
+        cc.multiplyScalar(0.78 + w * 0.36);
       }
       col.set([cc.r, cc.g, cc.b], i * 3);
     }
@@ -116,7 +121,7 @@ export class LandformGenerator {
   // ------------------------------------------------------------------ cliff
   // path: [[x,z]...]; top: number | (x,z)=>y; bottom: number; side: +1 / -1 picks the outward normal
   // (auto for closed paths: away from the centroid). Returns ledges [{x,y,z,nx,nz}] for planting.
-  cliff(batch, { path, closed = false, top = 10, bottom = 0, side = 1, seed = 7, uStep = 1.1, vStep = 0.75, overhang = 0.9, cavities = 3, fractures = 0.18, bands = STRATA, mossTop = true }) {
+  cliff(batch, { path, closed = false, top = 10, bottom = 0, side = 1, seed = 7, uStep = 1.1, vStep = 0.75, overhang = 0.9, cavities = 3, fractures = 0.18, bands = STRATA, mossTop = true, blocks = 0, dip = 0, calm = [], bandAmp = 1.5 }) {
     const rng = new Rng(seed), P = resample(path, uStep, closed), N = P.length;
     // counter-clockwise in (x, z): (tz, -tx) already points outward
     if (closed) side = signedArea(P) > 0 ? 1 : -1;
@@ -132,17 +137,28 @@ export class LandformGenerator {
     const fr = []; for (let i = 0; i < N; i++) if (rng.chance(fractures / 2)) fr.push({ u: i, w: rng.range(0.6, 1.4), d: rng.range(0.5, 1.4), v0: rng.range(0, 0.5), v1: rng.range(0.5, 1) });
     const cav = []; for (let k = 0; k < cavities; k++) cav.push({ u: rng.range(0, N), v: rng.range(0.25, 0.8), r: rng.range(1.2, 2.6), d: rng.range(1.0, 2.0) });
     const bandOf = (dy) => { let b = 0; while (b + 1 < bandT.length && bandT[b + 1] <= dy) b++; return b; };
+    // blocks (phase 06 review: "pancake stack"): the wall is cut into irregular blocks, a few metres wide,
+    // each with its own setback, how far down it reaches, and a groove at its joints. Strata dip along the
+    // wall instead of running level. blocks = strength (0 = off), dip = metres of strata undulation.
+    const blk = []; if (blocks > 0) { for (let i = 0; i < N;) { const w = rng.int(3, 8); blk.push({ i0: i, i1: Math.min(N, i + w), o: rng.range(-1.3, 1.0) * blocks, vEnd: rng.range(0.45, 1.0), lean: rng.range(-0.25, 0.25) }); i += w; } }
+    const blockAt = (i) => { for (const b of blk) if (i >= b.i0 && i < b.i1) return b; return null; };
     const pos = [], col = [], cc = new Color(), ledges = [];
     for (let r = 0; r < rows; r++) {
       const v = r / (rows - 1);
       for (let i = 0; i < N; i++) {
         const [x, z] = P[i], [nx, nz] = nrm[i], yt = topAt(x, z), y = lerp(yt, bottom, v), dy = yt - y;
         const wob = fbm(i * 0.13, y * 0.18, { seed: seed + 2, octaves: 3 });
-        const b = bandOf(dy + wob * 0.35), bt = bandT[b], bh = (bandT[b + 1] ?? bt + 2) - bt, inBand = (dy - bt) / bh;
+        const dipY = dip ? fbm(i * uStep * 0.025, 3.3, { seed: seed + 9, octaves: 2 }) * dip : 0;
+        const b = bandOf(dy + wob * 0.35 + dipY), bt = bandT[b], bh = (bandT[b + 1] ?? bt + 2) - bt, inBand = (dy - bt) / bh;
         // strata: each band has its own setback; its top edge is bevelled (a ledge), its base recessed
-        let d = bandO[b] * 1.5 + 0.18 * Math.sin(inBand * Math.PI) - 0.45 * smooth(0.82, 0.97, inBand) + 0.25 * smooth(0, 0.08, inBand) + wob * 0.7;
+        let d = (bandO[b] + (blocks ? 0.45 * fbm(i * uStep * 0.06, b * 1.7, { seed: seed + 4, octaves: 1 }) : 0)) * bandAmp + (blocks ? 0.06 : 0.18) * Math.sin(inBand * Math.PI) - 0.45 * smooth(0.82, 0.97, inBand) + 0.25 * smooth(0, 0.08, inBand) + wob * 0.7;
         // overhanging lip under the top edge, the face below steps back
         d += overhang * smooth(0, 0.6, dy) * (1 - smooth(0.6, 2.4, dy)) - 0.4 * smooth(2, 5, dy);
+        const calmK = calm.length ? Math.min(...calm.map(([qx, qz]) => smooth(3, 7, Math.hypot(x - qx, z - qz)))) : 1;
+        if (blocks && calmK > 0) { const bk = blockAt(i); if (bk) {
+          const j = Math.min(i - bk.i0, bk.i1 - 1 - i), joint = Math.exp(-(j * j) / 0.5);
+          d += calmK * ((bk.o + bk.lean * v * 4) * smooth(0.3, 1.2, dy) * (v < bk.vEnd ? 1 : 1 - smooth(bk.vEnd, bk.vEnd + 0.1, v)) - 0.55 * blocks * joint * smooth(0.4, 1.5, dy));
+        } }
         if (r === 0) d = 0; // top row sits exactly on the terrain edge
         for (const f of fr) { const k = Math.exp(-(((i - f.u) / f.w) ** 2)); if (v > f.v0 && v < f.v1) d -= f.d * k * smooth(f.v0, f.v0 + 0.08, v) * (1 - smooth(f.v1 - 0.08, f.v1, v)); }
         let hollow = 0; for (const c of cav) { const du = (i - c.u) * uStep, dv = (v - c.v) * H, k = Math.exp(-(du * du + dv * dv) / (c.r * c.r)); hollow = Math.max(hollow, k); d -= c.d * k; }
@@ -165,7 +181,7 @@ export class LandformGenerator {
   // ------------------------------------------------------------------ underside of a floating mass
   // outline at height y; layered rings shrink downward with stepped strata and lumps, ending in a
   // tail (or several); returns hanging points for roots and vines
-  underside(batch, { outline, y = 0, depth = 10, seed = 11, bands = STRATA, step = 1.4, tails = 1, mossTop = true }) {
+  underside(batch, { outline, y = 0, depth = 10, seed = 11, bands = STRATA, step = 1.4, tails = 1, mossTop = true, inset = 1, taper = 1.25, lumps = 0.18, stepped = true, ridges = 0 }) {
     const rng = new Rng(seed), P = resample(outline, step, true), N = P.length, [cx, cz] = centroid(P);
     const rows = Math.max(8, Math.round(depth / 0.9)), pos = [], col = [], cc = new Color(), hang = [];
     const steps = []; let a = 0; while (a < 1) { steps.push(a); a += rng.range(0.08, 0.16); }
@@ -175,10 +191,14 @@ export class LandformGenerator {
       // stepped taper: within each stratum the wall is near-vertical, then it steps inward
       let s = 0; while (s + 1 < steps.length && steps[s + 1] <= t) s++;
       const st = steps[s], sn = steps[s + 1] ?? 1, k = (t - st) / (sn - st);
-      const shrink = (st + (sn - st) * smooth(0.55, 1, k)), rf = Math.pow(1 - shrink, 1.25);
+      const shrink = stepped ? (st + (sn - st) * smooth(0.55, 1, k)) : t, rf = Math.pow(1 - shrink, taper) * inset;
       for (let i = 0; i < N; i++) {
         const [x, z] = P[i], ang = Math.atan2(z - cz, x - cx), lump = fbm(Math.cos(ang) * 2 + t * 3, Math.sin(ang) * 2 + t * 1.5, { seed, octaves: 3 });
-        const f = Math.max(0.02, rf * (1 + lump * 0.18 * (1 - t * 0.5)));
+        // ridges: vertical buttresses and gullies (noise stretched along the height), so the underside reads
+        // as an inverted mountain and not as stacked rings
+        const rid = ridges ? fbm(ang * 11, t * 0.9, { seed: seed + 3, octaves: 2 }) * ridges : 0;
+        // the top ring stays under the cliff (lumps and ridges grow from 0 there: no flange sticking out)
+        const f = Math.max(0.02, rf * (1 + (lump * lumps * (1 - t * 0.5) + rid) * (stepped ? 1 : smooth(0, 0.18, t))));
         const bx = lerp(tail[0], cx, 1 - t * t), bz = lerp(tail[1], cz, 1 - t * t); // centre drifts toward the tail
         const yy = y - depth * Math.pow(t, 0.9) - (t > 0.97 ? 0 : 0) + lump * 0.4 * t;
         pos.push(bx + (x - cx) * f, r === 0 ? y : yy, bz + (z - cz) * f);

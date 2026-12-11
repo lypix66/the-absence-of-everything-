@@ -92,6 +92,7 @@ export class Atmosphere {
     if (e?.fx) { e.fx.uSat.value = c.sat; e.fx.uVignette.value = c.vignette; e.fx.uGain?.value.copy(c.gain); e.fx.uLift?.value.copy(c.lift); }
     if (e?.bloom) { e.bloom.strength = c.bloom; e.bloom.threshold = c.bloomT; }
     for (const em of L.emitters) em.intensity = (em.base ?? em.intensity) * c.lamps;
+    const lp = this.lib?.mats.get('lightpool'); if (lp?.uniforms?.uLamps) lp.uniforms.uLamps.value = c.lamps;
     for (const k of ['water', 'water6', 'cascade']) { const w = this.lib?.mats.get(k); if (w?.uniforms?.uDeep) { w.uniforms.uDeep.value.copy(c.deep); w.uniforms.uShallow.value.copy(c.shallow); } }
   }
   dispose() { this.fillLight.parent?.remove(this.fillLight); this.fillLight.target.parent?.remove(this.fillLight.target); this.fillLight.dispose?.(); }
