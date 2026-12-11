@@ -120,25 +120,25 @@ Le chapitre est vérifié par un **test automatisé qui joue la partie entière*
 
 ![Acte III — le Temple de la Mémoire](captures/global/s07-temple.jpg)
 
-![Acte III — la statue (regard prolongé)](captures/global/s08-statue.jpg)
+![Acte III — la statue : un regard prolongé fait apparaître un texte « écrit à l'intérieur des paupières »](captures/global/s08-statue.jpg)
 
-![Acte III — un souvenir reconstruit à partir des trois éclats](captures/global/s09-souvenir.jpg)
+![Acte III — le premier souvenir, reconstruit à partir des trois éclats](captures/global/s09-souvenir.jpg)
 
-![Acte III — structures de lumière révélées les yeux fermés](captures/global/s10-structures.jpg)
+![Acte III — les structures de lumière révélées les yeux fermés, et le souvenir du banc ; Kai à droite](captures/global/s10-structures.jpg)
 
-![Acte IV — le Miroir : la ville perd sa réalité](captures/global/s11-miroir.jpg)
+![Acte IV — le Miroir : Kai, dans la salle du temple, au moment de son aveu](captures/global/s11-miroir.jpg)
 
-![Acte IV — le pont invisible vers l'observatoire](captures/global/s12-pont.jpg)
+![Acte IV — la place vue depuis le belvédère nord, où le pont invisible apparaît les yeux fermés](captures/global/s12-pont.jpg)
 
-![Acte V — l'Entité, à l'observatoire](captures/global/s13-entite.jpg)
+![Acte V — la sphère armillaire de l'observatoire : regarder à travers elle révèle l'Entité](captures/global/s13-entite.jpg)
 
-![Acte VI — le portail et les trois étoiles](captures/global/s14-portail.jpg)
+![Acte VI — le portail, ouvert par l'alignement des trois étoiles](captures/global/s14-portail.jpg)
 
-![Fin du chapitre](captures/global/s15-fin.jpg)
+![Fin du chapitre : la phrase finale](captures/global/s15-fin.jpg)
 
 ### 4.2 La Ville du Seuil (tour des lieux)
 
-![La place centrale et le grand arbre](captures/global/c-place.jpg)
+![La place centrale, la fontaine et le grand arbre ; Kai (robot à écharpe rouge) à droite](captures/global/c-place.jpg)
 
 ![Le marché](captures/global/c-marche.jpg)
 
@@ -146,7 +146,7 @@ Le chapitre est vérifié par un **test automatisé qui joue la partie entière*
 
 ![La place haute](captures/global/c-place-haute.jpg)
 
-![Le jardin](captures/global/c-jardin.jpg)
+![Le quartier résidentiel](captures/global/c-quartier.jpg)
 
 ![Le rivage](captures/global/c-rivage.jpg)
 
@@ -247,7 +247,7 @@ Un test automatique de 14 contrôles le parcourt **à pied** avec le vrai contr�
 
 ![Le jardin clos](captures/global/q-jardin.jpg)
 
-![Le quai et les barques](captures/global/q-quai.jpg)
+![Le quai : bancs face au canal, lampadaires, parapets (les barques, sombres, restent peu lisibles de nuit)](captures/global/q-quai.jpg)
 
 ![Le belvédère du Silence (zone de contemplation)](captures/phase-04/09-belvedere.jpg)
 
