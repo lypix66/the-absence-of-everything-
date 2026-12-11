@@ -13,12 +13,12 @@ const out = arg('out', 'studio-out');
   const h = await open('studio.html?manual=1&fresh=1&q=low', { width: 320, height: 180 });
   try {
     await h.page.waitForFunction(() => window.__studioReady, null, { timeout: 240000 });
-    for (const look of ['inhabitant', 'traveller', 'keeper']) {
+    for (const look of ['inhabitant', 'traveller', 'keeper', 'lampkeeper', 'astronomer']) {
       await s.check(`export glTF : ${look} (squelette, poids, animations, morphs) puis réimport`, async () => {
         const r = await h.page.evaluate(async (look) => {
           const L = window.__studio.lib;
           const c = L.createCharacter({ look, name: look });
-          const clips = Object.values(L.buildLibrary(c.rig));
+          const clips = Object.values(L.buildLibrary(c.rig)), nClips = clips.length;
           const glb = await new L.GLTFExporter().parseAsync(c.group, { binary: true, animations: clips });
           const gltf = await new Promise((res, rej) => new L.GLTFLoader().parse(glb, '', res, rej));
           const skinned = []; gltf.scene.traverse((o) => o.isSkinnedMesh && skinned.push(o));
@@ -29,13 +29,13 @@ const out = arg('out', 'studio-out');
           const thigh = gltf.scene.getObjectByName('LeftUpLeg'); const q = [];
           for (let i = 0; i < 8; i++) { mixer.update(0.13); q.push(thigh.quaternion.x); }
           const bytes = new Uint8Array(glb); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-          return { size: glb.byteLength, skinned: skinned.length, joints: skinned[0].skeleton.bones.length, clips: gltf.animations.map((a) => a.name), morphs: Object.keys(face?.morphTargetDictionary || {}), swing: Math.max(...q) - Math.min(...q), b64: btoa(bin) };
+          return { nClips, accent: !!c.accent, size: glb.byteLength, skinned: skinned.length, joints: skinned[0].skeleton.bones.length, clips: gltf.animations.map((a) => a.name), morphs: Object.keys(face?.morphTargetDictionary || {}), swing: Math.max(...q) - Math.min(...q), b64: btoa(bin) };
         }, look);
         fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, `character_${look}.glb`), Buffer.from(r.b64, 'base64'));
-        assert(r.skinned === 2 && r.joints === 22, `${r.skinned} maillages skinnés, ${r.joints} os`);
-        assert(r.clips.length === 7 && r.morphs.length === 11, `${r.clips} / ${r.morphs}`);
+        assert(r.skinned === (r.accent ? 3 : 2) && r.joints === 22, `${r.skinned} maillages skinnés, ${r.joints} os`);
+        assert(r.clips.length === r.nClips && r.nClips >= 10 && r.morphs.length === 11, `${r.clips} / ${r.morphs}`);
         assert(r.swing > 0.15, `cuisse immobile après réimport (${r.swing})`);
-        return `${(r.size / 1024).toFixed(0)} Ko, 22 os, 7 clips, 11 morphs, la marche réimportée bouge la cuisse`;
+        return `${(r.size / 1024).toFixed(0)} Ko, 22 os, ${r.nClips} clips, 11 morphs${r.accent ? ', parties lumineuses' : ''}, la marche réimportée bouge la cuisse`;
       });
     }
     if (h.errors.length) throw new Error(h.errors.join(' | '));

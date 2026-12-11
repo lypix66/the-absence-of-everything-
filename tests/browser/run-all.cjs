@@ -5,7 +5,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs'); const path = require('path');
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
 const out = arg('out', 'studio-out'), only = arg('only', '').split(',').filter(Boolean);
-const SUITES = ['studio', 'audio', 'export', 'visual', 'district'].filter((s) => !only.length || only.includes(s));
+const SUITES = ['studio', 'audio', 'export', 'visual', 'district', 'lab'].filter((s) => !only.length || only.includes(s));
 fs.mkdirSync(out, { recursive: true });
 const t0 = Date.now(); const summary = [];
 for (const s of SUITES) {

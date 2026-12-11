@@ -112,7 +112,8 @@ export function createCharacter({ look = 'inhabitant', height = 1.75, name = 'ch
     const robe = prep(lathe([[0.31, 0.08], [0.27, 0.3], [0.21, 0.6], [0.17, 0.85], [0.155, 0.98]].map(([r, y]) => [r * s, y * s]), 20), L.robe);
     add(robe, ['Hips', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg']);
     const belt = prep(new CylinderGeometry(0.165 * s, 0.17 * s, 0.05 * s, 18), L.accent); place(belt, 0, W.Hips.y + 0.03 * s, 0); add(belt, ['Hips', 'Spine']);
-    const hood = prep(new SphereGeometry(0.15 * s, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62).scale(1, 1.08, 1.05), L.robe); place(hood, 0, W.Head.y + 0.1 * s, -0.025 * s, -0.25); add(hood, ['Head', 'Neck']);
+    // with a v2 mask the hood is thrown back so it frames the mask instead of hiding its eyes
+    const hood = prep(new SphereGeometry(0.15 * s, 14, 10, 0, Math.PI * 2, 0, Math.PI * (L.mask6 ? 0.55 : 0.62)).scale(1, 1.08, 1.05), L.robe); place(hood, 0, W.Head.y + 0.1 * s, (L.mask6 ? -0.05 : -0.025) * s, L.mask6 ? -0.8 : -0.25); add(hood, ['Head', 'Neck']);
   } else {
     const coat = prep(lathe([[0.22, 0.45], [0.19, 0.7], [0.17, 0.98]].map(([r, y]) => [r * s, y * s]), 16), L.robe);
     add(coat, ['Hips', 'LeftUpLeg', 'RightUpLeg']);

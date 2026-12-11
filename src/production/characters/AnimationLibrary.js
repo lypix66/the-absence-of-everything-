@@ -6,7 +6,7 @@ import { BONE_NAMES } from './Skeleton.js';
 import { AnimationClip, QuaternionKeyframeTrack, VectorKeyframeTrack, Quaternion, Euler } from 'three';
 
 const TAU = Math.PI * 2;
-const ARM_DOWN = 1.22; // rotation that brings the T-pose arms down along the body
+const ARM_DOWN = 1.4; // rotation that brings the T-pose arms down along the body
 
 // rest pose: arms down, elbows slightly bent
 function rest(p = {}) {

@@ -11,6 +11,7 @@ import { ZoneD } from './ZoneD.js';
 import { Atmosphere, PRESETS_V2, PRESET_ORDER } from '../../procgen/evolution/Atmosphere.js';
 
 export class Lab {
+  static buildData = buildLab; // tests rebuild the data alone (determinism, memory)
   constructor(game) { this.game = game; this.name = 'lab'; this.t = 0; }
 
   build() {

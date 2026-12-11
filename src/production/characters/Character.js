@@ -67,6 +67,8 @@ export class Character {
     this.model.body.geometry.dispose(); this.model.face.geometry.dispose();
     this.model.body.material.dispose(); this.model.face.material.dispose();
     if (this.model.accent) { this.model.accent.geometry.dispose(); this.model.accent.material.dispose(); }
+    // the skeleton owns a bone texture on the GPU (shared by body, face and accent)
+    new Set([this.model.body, this.model.face, this.model.accent].filter(Boolean).map((m) => m.skeleton)).forEach((sk) => sk?.dispose());
     this.group.parent?.remove(this.group);
   }
 }

@@ -125,8 +125,12 @@ export function buildOutfit(rig, L, O) {
   const hand = (side) => W[`${side}Hand`].clone().add(new Vector3(Math.sign(W[`${side}Hand`].x) * 0.06 * s, 0, 0));
   if (O.accessory === 'lantern') {
     const h = hand('Right'), pole = new CylinderGeometry(0.008 * s, 0.008 * s, 0.32 * s, 5); pole.translate(h.x, h.y - 0.16 * s, h.z + 0.02 * s); add(paint(pole, 0x4a3a30), ['RightHand']);
-    const cage = lathe([[0.001, 0], [0.05, 0.02], [0.055, 0.09], [0.03, 0.12], [0.001, 0.13]].map(([r, y]) => [r * s, y * s]), 6); cage.translate(h.x, h.y - 0.45 * s, h.z + 0.02 * s); add(paint(cage, 0x8a6a3e), ['RightHand']);
-    const flame = new SphereGeometry(0.036 * s, 8, 6).scale(1, 1.3, 1); flame.translate(h.x, h.y - 0.39 * s, h.z + 0.02 * s); accent.push({ geo: paint(flame, new Color(O.glow ?? 0xf0a56f).multiplyScalar(2.6)), bones: ['RightHand'] });
+    // an open cage (base, four bars, a pointed cap and ring) so the flame inside shows
+    const ly = h.y - 0.45 * s, lz = h.z + 0.02 * s;
+    const base = new CylinderGeometry(0.05 * s, 0.045 * s, 0.018 * s, 8); base.translate(h.x, ly + 0.009 * s, lz); add(paint(base, 0x6a4a2e), ['RightHand']);
+    for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.4, bar = new CylinderGeometry(0.004 * s, 0.004 * s, 0.1 * s, 3); bar.translate(h.x + Math.cos(a) * 0.045 * s, ly + 0.065 * s, lz + Math.sin(a) * 0.045 * s); add(paint(bar, 0x8a6a3e), ['RightHand']); }
+    const cap = lathe([[0.058, 0], [0.035, 0.03], [0.006, 0.05]].map(([r, y]) => [r * s, y * s]), 8); cap.translate(h.x, ly + 0.115 * s, lz); add(paint(cap, 0x8a6a3e), ['RightHand']);
+    const flame = new SphereGeometry(0.036 * s, 8, 6).scale(1, 1.3, 1); flame.translate(h.x, ly + 0.06 * s, lz); accent.push({ geo: paint(flame, new Color(O.glow ?? 0xf0a56f).multiplyScalar(2.6)), bones: ['RightHand'] });
   }
   if (O.accessory === 'staff') { const h = hand('Left'), st = new CylinderGeometry(0.014 * s, 0.018 * s, 1.7 * s, 6); st.translate(h.x, h.y - 0.75 * s + 0.6 * s, h.z + 0.03 * s); add(paint(st, 0x5a4048), ['LeftHand']); const orb = new SphereGeometry(0.04 * s, 10, 8); orb.translate(h.x, h.y + 0.7 * s, h.z + 0.03 * s); accent.push({ geo: paint(orb, new Color(O.glow ?? 0x40e0ff).multiplyScalar(2.2)), bones: ['LeftHand'] }); }
   if (O.accessory === 'satchel') { const bag = new BoxGeometry(0.16 * s, 0.13 * s, 0.06 * s); bag.translate(-0.2 * s, W.Hips.y - 0.02 * s, 0.05 * s); add(paint(bag, 0x6a4a3a), ['Hips', 'LeftUpLeg']); const strap = ribbonGeo([new Vector3(-0.19 * s, W.Hips.y + 0.05 * s, 0.11 * s), new Vector3(0, W.Spine1.y, 0.17 * s), new Vector3(0.13 * s, W.Spine2.y + 0.08 * s, 0.13 * s)], 0.025 * s); add(paint(strap, 0x4a3428), ['Spine', 'Spine1', 'Spine2']); }

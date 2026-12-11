@@ -41,6 +41,15 @@ const PRESETS = {
   'tree-blossom': `wb.vegetation.scatterTrees({ points: [[0, 0]], species: { blossom: 1 } }, b)`,
   'tree-cypress': `wb.vegetation.scatterTrees({ points: [[0, 0]], species: { cypress: 1 } }, b)`,
   'tree-willow': `wb.vegetation.scatterTrees({ points: [[0, 0]], species: { willow: 1 } }, b)`,
+  // phase 06 generators (src/procgen/evolution)
+  'tree6-monumental': `wb.trees.place(b, { family: 'monumental', x: 0, z: 0, lod: 'hi' })`,
+  'tree6-willow': `wb.trees.place(b, { family: 'willow', x: 0, z: 0, lod: 'hi' })`,
+  'tree6-crystal': `wb.trees.place(b, { family: 'crystal', x: 0, z: 0, lod: 'hi' })`,
+  'island6': `wb.land.island(b, { x: 0, y: 0, z: 0, r: 7.5, depth: 11, seed: 5 })`,
+  'arch6-temple': `wb.arch.temple(b, { x: 0, z: 0 })`,
+  'arch6-pavilion': `wb.arch.pavilion(b, { x: 0, z: 0 })`,
+  'arch6-observatory': `wb.arch.observatory(b, { x: 0, z: 0 })`,
+  'arch6-fantasy-house': `wb.arch.fantasyHouse(b, { x: 0, z: 0 })`,
 };
 const PROFILE = (id) => (id.startsWith('prop-') || id.startsWith('tree-') ? 'prop' : 'procgen');
 const names = process.argv.slice(2).filter((a) => !a.startsWith('--'));

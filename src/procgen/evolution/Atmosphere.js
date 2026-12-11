@@ -25,16 +25,16 @@ export const PRESETS_V2 = {
   dusk: {
     label: 'Crépuscule', zenith: 0x0c0a26, mid: 0x3f2f7b, horizon: 0xe07a6a, opp: 0x0b8fa3,
     hemiSky: 0xb8a6ff, hemiGround: 0x3a1f48, hemi: 1.25, sun: 0xffb88a, sunI: 2.2, sunDir: [0.8, 0.2, -0.45],
-    fill: 0x5aa8c8, fillI: 0.55, fog: 0x2a1a44, fogSun: 0xf0a080, density: 0.0040,
+    fill: 0x5aa8c8, fillI: 0.85, fog: 0x2a1a44, fogSun: 0xf0a080, density: 0.0040,
     sat: 1.06, gain: [1.0, 0.98, 1.0], lift: [0.012, 0.004, 0.03], vignette: 0.5, bloom: 0.7, bloomT: 1.0,
     lamps: 1.0, deep: 0x0c1a40, shallow: 0x2a7a8a, glow: 1.0, iris: 0.15,
   },
   night: {
     label: 'Nuit', zenith: 0x02020c, mid: 0x0e1236, horizon: 0x223a5a, opp: 0x1a2a4a,
-    hemiSky: 0x5a6ab0, hemiGround: 0x140c28, hemi: 0.95, sun: 0xa8c0ff, sunI: 0.8, sunDir: [-0.35, 0.6, -0.7],
+    hemiSky: 0x5a6ab0, hemiGround: 0x140c28, hemi: 0.7, sun: 0xa8c0ff, sunI: 0.6, sunDir: [-0.35, 0.6, -0.7],
     fill: 0x5b3a8c, fillI: 0.45, fog: 0x0c0e26, fogSun: 0x3a4a8a, density: 0.0055,
-    sat: 1.08, gain: [0.98, 1.0, 1.06], lift: [0.02, 0.022, 0.05], vignette: 0.55, bloom: 0.95, bloomT: 0.95,
-    lamps: 1.6, deep: 0x060c26, shallow: 0x1a4a6a, glow: 1.15, iris: 0.22,
+    sat: 1.08, gain: [0.96, 0.98, 1.04], lift: [0.008, 0.012, 0.035], vignette: 0.6, bloom: 0.95, bloomT: 0.95,
+    lamps: 1.4, deep: 0x060c26, shallow: 0x1a4a6a, glow: 1.15, iris: 0.22,
   },
   cosmic: {
     label: 'Cosmique', zenith: 0x0a0420, mid: 0x3f2f7b, horizon: 0xaf3db6, opp: 0x0b8fa3,
