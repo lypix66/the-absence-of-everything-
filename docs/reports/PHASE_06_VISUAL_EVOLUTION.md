@@ -221,6 +221,66 @@ Captures dans `docs/reports/phase-06/apres-v2/`. Ce sont les mêmes points de vu
 - mur uni de la maison biscornue ;
 - la place D n'a ni pavage ni foule.
 
+## 11. Deuxième revue indépendante (après C10), puis passe C11
+**QA : PRÊT.**
+- Les 5 conditions de levée sont remplies.
+- 2 runs CI complets verts consécutifs depuis la correction du test Z/W.
+- Chapitre I intact : aucun changement dans `threshold/`, `Kai.js`, `Inhabitant.js` ni `canon-lines.json`.
+- Remarques non bloquantes :
+  - seuil de 5 m encadré seulement par 1,4 m et 6,5 m ;
+  - nuit en vue rue à peine plus sombre que le crépuscule ;
+  - libellé « transition à 24 % » ambigu (c'est l'avancement du mélange, pas la luminance) ;
+  - les triangles varient d'environ 1 % d'un run à l'autre ;
+  - baisse de géométries 117 → 63 après la première reconstruction : non expliquée.
+
+**Art Director : 6/10** (contre 5,5).
+
+| Zone | Verdict | Note v1 → v2 |
+|---|---|---|
+| A | REFUSÉ (extérieur acceptable avec réserves, intérieur inchangé) | 6 → 6,5 |
+| B | ACCEPTÉ avec réserves | 6,5 → 6,5 |
+| C | REFUSÉ | 4,5 → 5 |
+| D | REFUSÉ | 5 → 5 |
+| E | ACCEPTÉ avec réserves | 6,5 → 6,5 |
+| F | REFUSÉ | 5,5 |
+
+L'AD a relevé des défauts **introduits par C10** :
+- galets presque blancs ;
+- liseré blanc des berges (« route avec marquage » la nuit) ;
+- bornes à pas fixe ;
+- dents de scie sur la falaise ;
+- couture claire sur les colonnes du temple.
+
+Il ne voyait pas sur les captures trois corrections annoncées en §10 : les taches de sol, la terre battue aux fins de chemin et l'écume au pied. **C'était exact.** Le code existait, mais le contraste était trop faible pour être visible : ces corrections étaient donc annoncées à tort.
+
+**Passe C11** (captures `docs/reports/phase-06/apres-v3/`) :
+- galets et pierres de bordure teintés comme les rochers violets, et moins nombreux ;
+- berges en eau peu profonde, sans ligne blanche ;
+- valeurs mesurées sur la vue 12 et sa version de nuit (luminance 0–255) :
+
+  | Ambiance | Chemin | Rivière | Herbe |
+  |---|---|---|---|
+  | Crépuscule | 64 | 49 | 47 |
+  | Nuit | 48 | 30 | 25 |
+
+  Le chemin est désormais la valeur la plus claire du sol, de jour comme de nuit.
+- bornes à pas variable, halos plus larges et plus forts la nuit ;
+- taches de sol et terre battue nettement contrastées (visibles vue de dessus et au sol) ;
+- écume du pied de cascade au-dessus de l'eau, cascade teintée et assombrie selon l'ambiance ;
+- falaise moins dentelée.
+- Budgets : basse 81 appels / 463 k triangles, haute 87 / 705 k. Labo 12/12.
+
+**Toujours non traité :**
+- couture des colonnes du temple ;
+- corps des personnages ;
+- feuilles ;
+- ruines ;
+- pont ;
+- aube hors palette ;
+- intérieur ;
+- place D ;
+- strates encore régulières sur la face du bord du monde.
+
 ## 9. Recommandations
 1. **Mesurer sur le S24** avec le protocole du §6, avant toute intégration. Il faut d'abord choisir la voie de l'étape 1 : un APK de test ou une page web.
 2. Si l'auteur valide le laboratoire, **intégrer par étapes**, chacune sur sa branche avec ses tests :
