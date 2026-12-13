@@ -393,8 +393,9 @@ export class LandformGenerator {
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + 0.2, rr = width * 0.9 * rng.range(0.8, 1.2); lumps.push([impact.x + Math.cos(a) * rr, impact.z + Math.sin(a) * rr, rng.range(0.3, 0.55)]); }
       for (const [fx, fz, s] of lumps) {
         const pos = [], col = [], idx = [];
-        for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI * 2; pos.push(fx + Math.cos(a) * s * 1.3, impact.y + 0.3, fz + Math.sin(a) * s * 1.3); col.push(0.9, 0.95, 1.0); }
-        pos.push(fx, impact.y + 0.3 + s * 0.8, fz); col.push(1.6, 1.6, 1.7);
+        for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI * 2; pos.push(fx + Math.cos(a) * s * 1.3, impact.y + 0.3, fz + Math.sin(a) * s * 1.3); col.push(0.42, 0.46, 0.52); }
+        // foam stays below the falling water's brightness (AD v3: the foam was the brightest point of the night)
+        pos.push(fx, impact.y + 0.3 + s * 0.55, fz); col.push(0.62, 0.66, 0.72);
         for (let i = 0; i < 6; i++) idx.push(i, 7, i + 1);
         batch.add('glow', geo(pos, col, idx), null, { uv: 'keep' });
       }

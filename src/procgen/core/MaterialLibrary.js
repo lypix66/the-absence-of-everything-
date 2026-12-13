@@ -155,14 +155,15 @@ export class MaterialLibrary {
       case 'lightpool': { // phase 06: the warm pool a lantern throws on the ground (additive radial disc,
         // instanced). uLamps follows the lighting preset (strong at night, faint at dawn): no real light needed
         const m = new ShaderMaterial({
-          uniforms: { ...G, uLamps: { value: 1 }, uTint: { value: new Color(1.0, 0.62, 0.3) } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+          uniforms: { ...G, uLamps: { value: 1 }, uTint: { value: new Color(0.94, 0.55, 0.34) } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
           vertexShader: `varying vec2 vUv; varying vec3 vFogWorld; void main() { vUv = uv; vec4 lp = vec4(position, 1.0);
             #ifdef USE_INSTANCING
               lp = instanceMatrix * lp;
             #endif
             vec4 w = modelMatrix * lp; vFogWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
           fragmentShader: `uniform float uLamps; uniform vec3 uTint; varying vec2 vUv; varying vec3 vFogWorld; ${FOG_PARS}
-            void main() { float r = length(vUv - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - r), 1.6) * 0.8 * uLamps;
+            void main() { float r = length(vUv - 0.5) * 2.0; // AD v3: the halos were too wide and greyed a third of the frame; a tight warm pool, mostly at night
+              float a = pow(max(0.0, 1.0 - r), 2.4) * 0.5 * max(0.0, uLamps - 0.35);
               gl_FragColor = vec4(applyFog(uTint, vFogWorld) * a, a); }` });
         return m;
       }

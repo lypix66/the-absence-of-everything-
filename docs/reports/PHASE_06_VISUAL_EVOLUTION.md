@@ -263,11 +263,11 @@ Il ne voyait pas sur les captures trois corrections annoncées en §10 : les tac
   | Crépuscule | 64 | 49 | 47 |
   | Nuit | 48 | 30 | 25 |
 
-  Le chemin est désormais la valeur la plus claire du sol, de jour comme de nuit.
+  De jour, le chemin est désormais la valeur la plus claire du sol. **De nuit, seulement dans les flaques des bornes** : entre deux bornes, il ne se distingue pas de l'herbe. La mesure de nuit ci-dessus a été prise dans une flaque, et l'affirmation « de jour comme de nuit » de la première version de cette section était trop large (correction de l'AD).
 - bornes à pas variable, halos plus larges et plus forts la nuit ;
 - taches de sol et terre battue nettement contrastées (visibles vue de dessus et au sol) ;
 - écume du pied de cascade au-dessus de l'eau, cascade teintée et assombrie selon l'ambiance ;
-- falaise moins dentelée.
+- falaise : blocs moins saillants. L'AD ne voit **pas** la différence sur `15` et `23` : non levé.
 - Budgets : basse 81 appels / 463 k triangles, haute 87 / 705 k. Labo 12/12.
 
 **Toujours non traité :**
@@ -280,6 +280,48 @@ Il ne voyait pas sur les captures trois corrections annoncées en §10 : les tac
 - intérieur ;
 - place D ;
 - strates encore régulières sur la face du bord du monde.
+
+## 12. Troisième revue de l'AD (après C11), puis passe C12
+**AD : 6/10** (moyenne des zones 6,1).
+
+| Zone | Verdict | Note v2 → v3 |
+|---|---|---|
+| A | REFUSÉ (extérieur accepté avec réserves) | 6,5 → 6,5 |
+| B | ACCEPTÉ avec réserves | 6,5 → 7 |
+| C | REFUSÉ | 5 → 5,5 |
+| D | REFUSÉ | 5 → 5 |
+| E | ACCEPTÉ avec réserves, aube exclue | 6,5 → 6,5 |
+| F | REFUSÉ | 5,5 → 6 |
+
+- **Levés par C11 :**
+  - galets ;
+  - liseré des berges ;
+  - hiérarchie chemin, rivière et herbe de jour (82 / 64 / 65) ;
+  - pas variable des bornes ;
+  - cascade teintée ;
+  - taches de sol vues de dessus.
+- **Nouveaux défauts de C11 :**
+  - halos trop larges : un voile beige hors palette, des bornes brûlées ;
+  - écume plus brillante que la cascade la nuit (201 contre 154).
+
+**Passe C12**, qui traite les 4 corrections peu coûteuses demandées par l'AD :
+- **Halos :** petite flaque chaude dans la palette, presque éteinte à l'aube. Les lanternes des bornes sont moins brillantes.
+- **Écume :** ramenée sous la cascade.
+- **Nuit en rue :** lampes moins dominantes. Mesure : rue 55,4 de nuit contre 59,6 au crépuscule (64 contre 67 avant). En vue ouverte : 40,1 contre 76,3.
+- **Aube :** rebond violet (#3F2F7B), saturation réduite. L'herbe n'est plus vert pré.
+- **Fins de chemin :** arrondies par un disque pavé.
+- **Tests :** `npm test` OK ; labo 12/12 en qualité basse et haute.
+- **En attente :** la revue de l'AD sur C12.
+
+**Chantiers lourds restants** (hors C12) :
+- face du bord du monde encore en strates régulières ;
+- plateau en disque avec de grands vides ;
+- intérieur ;
+- place D ;
+- corps des personnages ;
+- ruines et pont ;
+- couture des colonnes du temple ;
+- chemin entre deux bornes, la nuit.
 
 ## 9. Recommandations
 1. **Mesurer sur le S24** avec le protocole du §6, avant toute intégration. Il faut d'abord choisir la voie de l'étape 1 : un APK de test ou une page web.

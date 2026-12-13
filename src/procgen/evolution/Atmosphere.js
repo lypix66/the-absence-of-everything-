@@ -17,9 +17,9 @@ import { G } from '../../render/glsl.js';
 export const PRESETS_V2 = {
   dawn: {
     label: 'Aube', zenith: 0x1c2c58, mid: 0x6a5a9a, horizon: 0xf0a56f, opp: 0x3a6a8a,
-    hemiSky: 0xffd6e4, hemiGround: 0x3a3050, hemi: 1.35, sun: 0xffd8b0, sunI: 2.5, sunDir: [-0.7, 0.22, -0.55],
+    hemiSky: 0xf0c8e8, hemiGround: 0x3f2f7b, hemi: 1.3, sun: 0xffc8a8, sunI: 2.3, sunDir: [-0.7, 0.22, -0.55],
     fill: 0x7ab8d8, fillI: 0.6, fog: 0x6a5a82, fogSun: 0xffb890, density: 0.0040,
-    sat: 1.04, gain: [1.04, 1.0, 0.98], lift: [0.02, 0.012, 0.03], vignette: 0.45, bloom: 0.5, bloomT: 1.0,
+    sat: 0.94, gain: [1.04, 0.95, 1.04], lift: [0.03, 0.012, 0.04], vignette: 0.45, bloom: 0.5, bloomT: 1.0,
     lamps: 0.55, deep: 0x1a2c5a, shallow: 0x4a8a9a, glow: 0.9, iris: 0.12,
   },
   dusk: {
@@ -34,7 +34,7 @@ export const PRESETS_V2 = {
     hemiSky: 0x5a6ab0, hemiGround: 0x140c28, hemi: 0.55, sun: 0xa8c0ff, sunI: 0.5, sunDir: [-0.35, 0.6, -0.7],
     fill: 0x5b3a8c, fillI: 0.45, fog: 0x0c0e26, fogSun: 0x3a4a8a, density: 0.0055,
     sat: 1.08, gain: [0.9, 0.93, 1.0], lift: [0.008, 0.012, 0.035], vignette: 0.6, bloom: 0.95, bloomT: 0.95,
-    lamps: 1.15, deep: 0x060c26, shallow: 0x1a4a6a, glow: 1.15, iris: 0.22,
+    lamps: 0.95, deep: 0x060c26, shallow: 0x1a4a6a, glow: 1.15, iris: 0.22,
   },
   cosmic: {
     label: 'Cosmique', zenith: 0x0a0420, mid: 0x3f2f7b, horizon: 0xaf3db6, opp: 0x0b8fa3,

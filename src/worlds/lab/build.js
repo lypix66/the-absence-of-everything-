@@ -265,11 +265,13 @@ export function buildLab({ quality = 'medium' } = {}) {
   // ------------------------------------------------------------------ paths and hub (zone F walks on them)
   {
     const b = batch('paths');
-    const PG = { post: cyl(0.07, 0.1, 0.62, 6), cap: cyl(0.13, 0.08, 0.05, 6), light: new SphereGeometry(0.12, 8, 6).scale(1, 1.3, 1), pool: new CircleGeometry(3.6, 20).rotateX(-Math.PI / 2) };
+    const PG = { post: cyl(0.07, 0.1, 0.62, 6), cap: cyl(0.13, 0.08, 0.05, 6), light: new SphereGeometry(0.12, 8, 6).scale(1, 1.3, 1), pool: new CircleGeometry(2.6, 20).rotateX(-Math.PI / 2) };
     for (const P of [...PLAN.PATHS, { id: 'A', pts: PLAN.ZONE_A.street, width: PLAN.ZONE_A.width }]) {
       const pts = resample(P.pts, 0.8);
       // the walking path is the lightest ground surface (art-director review: the river read as the path)
       b.add('cobble', ribbon(pts, P.width, { heightAt, lift: 0.04 }), null, { color: P.id === 'A' ? new Color(1.2, 1.12, 1.18) : new Color(1.4, 1.22, 1.05), uvScale: 1.6 });
+      // rounded ends: a path never stops on a hard rectangle (AD review: 13, 16, 20-F-4)
+      for (const [ex, ez] of [P.pts[0], P.pts[P.pts.length - 1]]) b.add('cobble', new CircleGeometry(P.width / 2, 16).rotateX(-Math.PI / 2), mat(ex, heightAt(ex, ez) + 0.035, ez), { color: P.id === 'A' ? new Color(1.2, 1.12, 1.18) : new Color(1.4, 1.22, 1.05), uvScale: 1.6 });
       // low path lanterns every ~8 m, alternating sides: the path stays readable at night on a phone
       if (P.id !== 'A') {
         const lr = new Rng(P.id.length * 31 + 7); let side = 1;
@@ -279,7 +281,7 @@ export function buildLab({ quality = 'medium' } = {}) {
           if (col.collide(px, pz, py, 0.3).x !== px) continue; // never inside an obstacle
           b.instance('path-post', PG.post, 'stone', mat(px, py - 0.05, pz, lr.range(0, 6)), 0x8a7a8a);
           b.instance('path-cap', PG.cap, 'stone', mat(px, py + 0.57, pz), 0x6a5a6a);
-          b.instance('path-light', PG.light, 'glow', mat(px, py + 0.5, pz), new Color(2.0, 1.1, 0.42)); b.instance('path-pool', PG.pool, 'lightpool', mat(px, py + 0.07, pz), 0xffffff);
+          b.instance('path-light', PG.light, 'glow', mat(px, py + 0.5, pz), new Color(1.5, 0.82, 0.32)); b.instance('path-pool', PG.pool, 'lightpool', mat(px, py + 0.07, pz), 0xffffff);
           stats.pathLights = (stats.pathLights || 0) + 1;
         }
       }
@@ -295,7 +297,7 @@ export function buildLab({ quality = 'medium' } = {}) {
     // the hub ring carries 6 lanterns between the path mouths
     for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + 0.26, px = H.x + Math.cos(a) * (H.r + 0.55), pz = H.z + Math.sin(a) * (H.r + 0.55), py = heightAt(px, pz);
       if (PATHS_ALL.some((P) => distToPolyline(P.pts, px, pz).d < P.width / 2 + 0.3)) continue;
-      b.instance('path-post', PG.post, 'stone', mat(px, py - 0.05, pz, a), 0x8a7a8a); b.instance('path-cap', PG.cap, 'stone', mat(px, py + 0.57, pz), 0x6a5a6a); b.instance('path-light', PG.light, 'glow', mat(px, py + 0.5, pz), new Color(2.0, 1.1, 0.42)); b.instance('path-pool', PG.pool, 'lightpool', mat(px, py + 0.07, pz), 0xffffff); stats.pathLights = (stats.pathLights || 0) + 1; }
+      b.instance('path-post', PG.post, 'stone', mat(px, py - 0.05, pz, a), 0x8a7a8a); b.instance('path-cap', PG.cap, 'stone', mat(px, py + 0.57, pz), 0x6a5a6a); b.instance('path-light', PG.light, 'glow', mat(px, py + 0.5, pz), new Color(1.5, 0.82, 0.32)); b.instance('path-pool', PG.pool, 'lightpool', mat(px, py + 0.07, pz), 0xffffff); stats.pathLights = (stats.pathLights || 0) + 1; }
     b.add('cobble', new CircleGeometry(H.r, 48).rotateX(-Math.PI / 2), mat(H.x, 0.05, H.z), { color: 0xf4ecf4, uvScale: 1.4 });
     b.add('marble', new RingGeometry(H.r - 0.4, H.r + 0.2, 64).rotateX(-Math.PI / 2), mat(H.x, 0.07, H.z), { color: 0xfff4e8, uvScale: 1 });
   }
