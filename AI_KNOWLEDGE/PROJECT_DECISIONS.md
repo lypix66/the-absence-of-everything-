@@ -40,7 +40,8 @@ _Tenu selon l'article 6 de la constitution (`GOVERNANCE.md`), depuis le 11 déce
   1. L'auteur active la protection dans les paramètres du dépôt.
   2. L'agent l'active lui-même. Impossible : le proxy cloud refuse l'écriture des paramètres (HTTP 403, 10/12/2026), et c'est une modification de paramètres GitHub, qui demande validation.
 - **Solution choisie :** la 1, à faire par l'auteur (modèle : `tools/studio/main-protection.json`).
-- **Statut :** OUVERTE.
+- **13/12/2026 :** l'auteur valide l'activation (« 3 oui »). Nouvel essai par `gh api -X PUT …/branches/main/protection` : refusé par le proxy (HTTP 403, « Write access to this GitHub API path is not permitted through this proxy »). L'activation doit donc être faite par l'auteur dans GitHub (procédure : `AI_KNOWLEDGE/PIPELINE.md`).
+- **Statut :** VALIDÉE, NON APPLIQUÉE (bloquée par le proxy ; action de l'auteur).
 
 ### D-003 — Comment mesurer le laboratoire sur le Samsung S24
 - **Date :** 11/12/2026.
@@ -49,9 +50,14 @@ _Tenu selon l'article 6 de la constitution (`GOVERNANCE.md`), depuis le 11 déce
   1. APK de test construit depuis la branche : modification du workflow.
   2. Page web de la branche, par exemple GitHub Pages : modification des paramètres du dépôt.
   3. Fusion dans `main` : publication, prématurée.
-- **Solution choisie :** aucune. Les voies 1 et 2 touchent la CI ou les paramètres, donc elles demandent validation.
-- **Conséquences :** la compatibilité mobile du laboratoire n'est **pas vérifiée** (article 5).
-- **Statut :** OUVERTE.
+- **Décision de l'auteur (13/12/2026) :** « Pas besoin d'APK de test, on reste sur l'APK officiel. »
+  - Pas de voie 1 ni de voie 2.
+  - Les mesures sur téléphone se feront sur l'APK officiel, donc sur ce qui sera fusionné dans `main`.
+- **Conséquences :**
+  - Le laboratoire `?world=lab` n'est pas atteignable depuis l'APK officiel ; sa compatibilité mobile reste **non vérifiée** (article 5).
+  - La mesure sur S24 portera sur les éléments de la phase 06 une fois intégrés au jeu (D-004). Chaque intégration est d'abord gardée par les budgets de rendu des tests.
+  - Si l'auteur veut un jour mesurer le labo lui-même dans l'APK, il faudra un accès en jeu (entrée de menu cachée). C'est une modification de gameplay et d'interface, qui demande sa validation.
+- **Statut :** VALIDÉE.
 
 ### D-004 — Intégration des générateurs de la phase 06 dans le jeu
 - **Date :** 11/12/2026.
@@ -150,7 +156,17 @@ Arbres ramifiés en 9 familles, flore à pétales, falaises stratifiées, île e
   - Tests du labo plus faibles que leur titre : intérieur, zone D, budgets, déterminisme.
   - Écarts entre le rapport et les mesures.
 - **Solution choisie :** passe corrective C10 (D-019), puis nouvelle revue indépendante. Le rapport de phase est corrigé pour donner les notes de l'AD, pas seulement l'auto-évaluation.
-- **Statut :** TECHNIQUE (application de la constitution).
+- **Nouvelle revue après C10 (13/12/2026) :**
+  - **QA : PRÊT.** Les 5 conditions sont levées ; 2 runs CI complets verts consécutifs (C10a, C10d) ; Chapitre I intact. 6 remarques non bloquantes.
+  - **Art Director : 6/10** (contre 5,5). B et E restent acceptés avec réserves ; A, C, D et F restent refusés.
+    - Bord du monde partiellement levé.
+    - Sol non levé.
+    - Cascade non levée.
+    - Rivière partiellement levée : elle reste plus claire que le chemin (71 contre 58).
+    - Façade et cella levées.
+    - Nouveaux défauts introduits par C10 : galets presque blancs, liseré blanc des berges, bornes à pas fixe, dents de scie, couture sur les colonnes du temple.
+    - L'AD ne voit pas sur les captures trois corrections annoncées : terre battue, écume en deux anneaux, taches de sol.
+- **Statut :** TECHNIQUE (application de la constitution). Passe C11 en cours sur ces points.
 
 ### D-019 — Passe corrective C10
 - **Tests :**
@@ -198,7 +214,7 @@ Arbres ramifiés en 9 familles, flore à pétales, falaises stratifiées, île e
 - **Contradiction relevée (article 2) :** l'article 6 demande `PROJECT_DECISIONS.md`, alors que `DECISIONS.md` existait déjà.
   - **Résolution proposée :** ce registre devient la référence ; `DECISIONS.md` reste l'historique et n'est plus complété.
 - **Point qui demande l'auteur :** pour que chaque session et chaque agent lisent la constitution, il faudrait la citer dans `CLAUDE.md` et dans `.claude/agents/*.md`. Ces fichiers ne se modifient qu'avec l'accord de l'auteur (règle 7 de `CLAUDE.md`, `OWNERSHIP.md`).
-- **Statut :** DEMANDÉE (enregistrement). La modification de `CLAUDE.md` et des agents est OUVERTE.
+- **Statut :** DEMANDÉE (enregistrement). La référence dans `CLAUDE.md` et dans les 9 fiches `.claude/agents/*.md` est VALIDÉE par l'auteur le 13/12/2026 (« 2 oui si c'est utile »), puis faite : une section « Constitution » dans `CLAUDE.md`, un encadré par agent.
 
 ---
 

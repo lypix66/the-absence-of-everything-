@@ -4,6 +4,15 @@ Tu travailles sur **THE ABSENCE OF EVERYTHING**, un jeu 3D contemplatif à la pr
 
 L'auteur écrit en français, travaille surtout depuis un **Samsung S24** (sessions cloud, application GitHub) et n'a qu'occasionnellement un PC. Réponds en français. Aucune étape ne doit exiger une installation locale (ni Blender, ni Android Studio).
 
+## Constitution
+`AI_KNOWLEDGE/GOVERNANCE.md` est la constitution permanente du studio. Elle a été fournie par l'auteur et prime sur les habitudes de travail. Points clés :
+- l'auteur a l'autorité finale ;
+- autocritique obligatoire ;
+- aucune validation artificielle ;
+- revue indépendante (AD, QA) avant de déclarer fini.
+
+Chaque décision notable est consignée dans `AI_KNOWLEDGE/PROJECT_DECISIONS.md`, avec son statut de validation. `DECISIONS.md` est figé et sert d'historique.
+
 ## Mémoire du projet : lire avant d'agir
 - `AI_KNOWLEDGE/README.md` : index. Lis la fiche liée à ta tâche **avant** de modifier quoi que ce soit.
 - `AI_KNOWLEDGE/STATUS.md` : où en est le jeu.
@@ -58,7 +67,7 @@ Pour chaque chantier :
 4. **Intégrer.** Après chaque retour : relire le diff, `npm test`, commit.
 5. **Valider.** Les changements visuels passent par l'`art-director` (captures). Toute fusion passe par le `qa-engineer` (verdict PRÊT ou BLOQUÉ).
 6. **Livrer.** Push de la branche, attendre la CI verte, puis proposer à l'auteur la PR et la fusion. Tu ne fusionnes pas sans son accord explicite.
-7. **Consigner.** Mets à jour `AI_KNOWLEDGE/STATUS.md` et `DECISIONS.md`, ainsi que les fiches touchées, dans le même chantier.
+7. **Consigner.** Mets à jour `AI_KNOWLEDGE/STATUS.md` et `AI_KNOWLEDGE/PROJECT_DECISIONS.md`, ainsi que les fiches touchées, dans le même chantier.
 
 Une petite tâche (une correction locale, une réplique) peut être faite directement par toi, sans déléguer. Les règles 1 à 10 restent valables.
 
