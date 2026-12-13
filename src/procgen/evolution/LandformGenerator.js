@@ -89,7 +89,7 @@ export class LandformGenerator {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (fbm(p.getX(i) * 0.7, p.getZ(i) * 0.7, { seed, octaves: 1 }) * step * 0.3), z = p.getZ(i) + (fbm(p.getZ(i) * 0.7, p.getX(i) * 0.7, { seed: seed + 1, octaves: 1 }) * step * 0.3); if (snap) { const q = snap(x, z); if (q) { p.setXYZ(i, q[0], heightAt(q[0], q[1]), q[1]); continue; } } p.setXYZ(i, x, heightAt(x, z), z); }
     g.computeVertexNormals();
     const P = { grass: 0x3f7a5e, lush: 0x2f6a56, dry: 0x6a7a5a, violet: 0x5a4a7a, soil: 0x5a4a50, rock: 0x7a6a80, ...palette };
-    const n = g.attributes.normal, cc = new Color(), col = new Float32Array(p.count * 3), cG = C(P.grass), cL = C(P.lush), cD = C(P.dry), cV = C(P.violet), cS = C(P.soil), cR = C(P.rock), cT = C(P.teal ?? 0x1f5a62), cW = C(P.worn ?? 0x6a5652);
+    const n = g.attributes.normal, cc = new Color(), col = new Float32Array(p.count * 3), cG = C(P.grass), cL = C(P.lush), cD = C(P.dry), cV = C(P.violet), cS = C(P.soil), cR = C(P.rock), cT = C(P.teal ?? 0x1f5a62), cW = C(P.worn ?? 0x9a7660);
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), y = p.getY(i), slope = 1 - n.getY(i);
       if (colorAt) { cc.set(colorAt(x, z, y, slope)); }
@@ -99,10 +99,10 @@ export class LandformGenerator {
           .lerp(cS, smooth(0.12, 0.3, slope) * 0.8).lerp(cR, smooth(0.32, 0.6, slope));
         // large palette patches (violet heather, deep teal clover) so the ground is never one flat tint
         const pv = fbm(x * 0.045 + 7, z * 0.045, { seed: seed + 5, octaves: 2 }) * 0.5 + 0.5, pt = fbm(x * 0.06, z * 0.06 - 3, { seed: seed + 6, octaves: 2 }) * 0.5 + 0.5;
-        cc.lerp(cV, smooth(0.6, 0.8, pv) * 0.55).lerp(cT, smooth(0.62, 0.82, pt) * 0.5);
+        cc.lerp(cV, smooth(0.55, 0.75, pv) * 0.8).lerp(cT, smooth(0.58, 0.78, pt) * 0.7);
         // worn soil: trodden halo around paths (optional wear(x, z) → 0..1), so paths fade into the grass
-        if (wear) cc.lerp(cW, wear(x, z) * (0.55 + 0.3 * w));
-        cc.multiplyScalar(0.78 + w * 0.36);
+        if (wear) cc.lerp(cW, wear(x, z) * (0.7 + 0.25 * w));
+        cc.multiplyScalar(0.7 + w * 0.5);
       }
       col.set([cc.r, cc.g, cc.b], i * 3);
     }
@@ -393,8 +393,8 @@ export class LandformGenerator {
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + 0.2, rr = width * 0.9 * rng.range(0.8, 1.2); lumps.push([impact.x + Math.cos(a) * rr, impact.z + Math.sin(a) * rr, rng.range(0.3, 0.55)]); }
       for (const [fx, fz, s] of lumps) {
         const pos = [], col = [], idx = [];
-        for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI * 2; pos.push(fx + Math.cos(a) * s, impact.y + 0.05, fz + Math.sin(a) * s); col.push(1.2, 1.25, 1.3); }
-        pos.push(fx, impact.y + s * 0.5, fz); col.push(1.6, 1.6, 1.7);
+        for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI * 2; pos.push(fx + Math.cos(a) * s * 1.3, impact.y + 0.3, fz + Math.sin(a) * s * 1.3); col.push(0.9, 0.95, 1.0); }
+        pos.push(fx, impact.y + 0.3 + s * 0.8, fz); col.push(1.6, 1.6, 1.7);
         for (let i = 0; i < 6; i++) idx.push(i, 7, i + 1);
         batch.add('glow', geo(pos, col, idx), null, { uv: 'keep' });
       }

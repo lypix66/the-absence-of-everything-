@@ -128,7 +128,7 @@ export class MaterialLibrary {
         m.fragmentShader = m.fragmentShader.replace(/gl_FragColor = vec4\(applyFog\(col, vFogWorld\),[^;]*;/, `
           float st = vnoise(vec3(vUv.x * 9.0, vUv.y * 0.12 - t * 0.35, 3.0)), st2 = vnoise(vec3(vUv.x * 23.0, vUv.y * 0.3 - t * 0.6, 7.0));
           float fade = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
-          col = mix(uShallow * 0.8, uFoam * 1.3, smoothstep(0.45, 0.85, st * 0.7 + st2 * 0.5));
+          col = mix(uShallow * 0.8, uFoam * 1.05, smoothstep(0.45, 0.85, st * 0.7 + st2 * 0.5));
           gl_FragColor = vec4(applyFog(col, vFogWorld), (0.25 + 0.6 * smoothstep(0.3, 0.8, st)) * fade);`);
         return m;
       }
@@ -143,11 +143,12 @@ export class MaterialLibrary {
           // (art-director review C.4: a pale river reads as the main path on a phone)
           float fr = 0.04 + 0.32 * pow(1.0 - max(dot(V, N), 0.0), 5.0);
           vec3 sky = mix(uFogColor, uFogSun * 0.7, 0.25 + 0.35 * max(dot(reflect(-V, N), normalize(uSunDir)), 0.0)) * 0.6;
-          vec3 body = mix(uDeep, uShallow, 0.3 + 0.35 * n);
+          vec3 body = mix(uDeep, uShallow, 0.15 + 0.25 * n);
           col = mix(body, sky, fr);
           // glints: sparse, tinted by the sun colour of the preset (not white sheets across the surface)
           col += uFogSun * smoothstep(0.55, 0.9, rip) * pow(max(dot(reflect(-V, N), normalize(uSunDir)), 0.0), 160.0) * 0.35;
-          col = mix(col, uFoam * 0.55, smoothstep(0.47, 0.5, abs(vUv.x - 0.5)) * (0.2 + 0.25 * rip));
+          // banks: a slightly lighter shallow band, never a white line (AD review: read as road markings at night)
+          col = mix(col, uShallow * 0.9, smoothstep(0.42, 0.5, abs(vUv.x - 0.5)) * 0.5);
           gl_FragColor = vec4(applyFog(col, vFogWorld), 0.9);`);
         return m;
       }
@@ -161,7 +162,7 @@ export class MaterialLibrary {
             #endif
             vec4 w = modelMatrix * lp; vFogWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
           fragmentShader: `uniform float uLamps; uniform vec3 uTint; varying vec2 vUv; varying vec3 vFogWorld; ${FOG_PARS}
-            void main() { float r = length(vUv - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - r), 1.8) * 0.55 * uLamps;
+            void main() { float r = length(vUv - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - r), 1.6) * 0.8 * uLamps;
               gl_FragColor = vec4(applyFog(uTint, vFogWorld) * a, a); }` });
         return m;
       }

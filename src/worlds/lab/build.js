@@ -55,7 +55,7 @@ export function buildLab({ quality = 'medium' } = {}) {
   // ------------------------------------------------------------------ the landmass: perimeter cliffs + underside
   const rimTop = (x, z) => heightAt(x, z);
   const fallExit = resample(C.river, 1).find((p) => !inside(p[0], p[1])); // where the river leaves the landmass
-  wb.land.cliff(batch('cliffs'), { path: PLAN.OUTLINE, closed: true, top: rimTop, bottom: -19, seed: 7, uStep: lowQ ? 2.2 : 1.5, vStep: lowQ ? 1.4 : 1.0, cavities: 14, overhang: 1.1, blocks: 1.6, dip: 3, bandAmp: 0.6, fractures: 0.7, calm: fallExit ? [fallExit] : [] });
+  wb.land.cliff(batch('cliffs'), { path: PLAN.OUTLINE, closed: true, top: rimTop, bottom: -19, seed: 7, uStep: lowQ ? 2.2 : 1.5, vStep: lowQ ? 1.4 : 1.0, cavities: 14, overhang: 1.1, blocks: 1.15, dip: 3, bandAmp: 0.6, fractures: 0.7, calm: fallExit ? [fallExit] : [] });
   const under = wb.land.underside(batch('cliffs'), { outline: PLAN.OUTLINE, y: -15.5, depth: 50, mossTop: false, seed: 12, step: lowQ ? 3 : 2, inset: 0.93, taper: 1.6, lumps: 0.3, stepped: false, ridges: 0.12 });
   wb.land.roots(batch('cliffs'), under.hang.slice(0, lowQ ? 10 : 28), { seed: 4, len: [3, 9] });
   // secondary rock masses hanging under the landmass (no single cone): irregular lobes at different depths
@@ -265,15 +265,15 @@ export function buildLab({ quality = 'medium' } = {}) {
   // ------------------------------------------------------------------ paths and hub (zone F walks on them)
   {
     const b = batch('paths');
-    const PG = { post: cyl(0.07, 0.1, 0.62, 6), cap: cyl(0.13, 0.08, 0.05, 6), light: new SphereGeometry(0.12, 8, 6).scale(1, 1.3, 1), pool: new CircleGeometry(3.0, 20).rotateX(-Math.PI / 2) };
+    const PG = { post: cyl(0.07, 0.1, 0.62, 6), cap: cyl(0.13, 0.08, 0.05, 6), light: new SphereGeometry(0.12, 8, 6).scale(1, 1.3, 1), pool: new CircleGeometry(3.6, 20).rotateX(-Math.PI / 2) };
     for (const P of [...PLAN.PATHS, { id: 'A', pts: PLAN.ZONE_A.street, width: PLAN.ZONE_A.width }]) {
       const pts = resample(P.pts, 0.8);
       // the walking path is the lightest ground surface (art-director review: the river read as the path)
-      b.add('cobble', ribbon(pts, P.width, { heightAt, lift: 0.04 }), null, { color: P.id === 'A' ? 0xf4ecf4 : 0xfff2e6, uvScale: 1.6 });
+      b.add('cobble', ribbon(pts, P.width, { heightAt, lift: 0.04 }), null, { color: P.id === 'A' ? new Color(1.2, 1.12, 1.18) : new Color(1.4, 1.22, 1.05), uvScale: 1.6 });
       // low path lanterns every ~8 m, alternating sides: the path stays readable at night on a phone
       if (P.id !== 'A') {
         const lr = new Rng(P.id.length * 31 + 7); let side = 1;
-        for (const [x, z] of resample(P.pts, 8).slice(1, -1)) {
+        for (const [x0, z0] of resample(P.pts, 6).slice(1, -1)) { if (lr.chance(0.25)) continue; const x = x0 + lr.range(-1.2, 1.2) * 0.6, z = z0 + lr.range(-1.2, 1.2) * 0.6;
           const { i } = distToPolyline(P.pts, x, z), [ax, az] = P.pts[i], [bx, bz] = P.pts[i + 1], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l, nz = (bx - ax) / l;
           const px = x + nx * side * (P.width / 2 + 0.45), pz = z + nz * side * (P.width / 2 + 0.45), py = heightAt(px, pz); side = -side;
           if (col.collide(px, pz, py, 0.3).x !== px) continue; // never inside an obstacle
@@ -285,10 +285,10 @@ export function buildLab({ quality = 'medium' } = {}) {
       }
       // edging stones every metre or so (not a kerb: irregular, half-buried)
       const rr = new Rng(P.id.length * 13);
-      for (const [x, z] of resample(P.pts, 1.3)) for (const s of [-1, 1]) if (rr.chance(0.5)) {
+      for (const [x, z] of resample(P.pts, 1.3)) for (const s of [-1, 1]) if (rr.chance(0.3)) {
         const { i } = distToPolyline(P.pts, x, z), [ax, az] = P.pts[i], [bx, bz] = P.pts[i + 1], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l, nz = (bx - ax) / l;
         const px = x + nx * s * (P.width / 2 + 0.25), pz = z + nz * s * (P.width / 2 + 0.25), v = rr.int(0, 4), sc = rr.range(0.16, 0.3);
-        b.instance('pebble-' + (v % 3), peb[v % 3], 'strata', mat(px, heightAt(px, pz) - sc * 0.3, pz, rr.range(0, 6), 0, 0, sc * 1.1, sc, sc * 1.1), 0xffffff);
+        b.instance('pebble-' + (v % 3), peb[v % 3], 'strata', mat(px, heightAt(px, pz) - sc * 0.3, pz, rr.range(0, 6), 0, 0, sc * 1.1, sc, sc * 1.1), new Color(0x6a5a78).multiplyScalar(rr.range(0.8, 1.15)));
       }
     }
     const H = PLAN.HUB;
@@ -320,7 +320,7 @@ export function buildLab({ quality = 'medium' } = {}) {
       if (!free(cx, cz, 1)) continue;
       for (let i = 0, n = rr.int(2, 5); i < n; i++) {
         const px = cx + rr.range(-0.9, 0.9), pz = cz + rr.range(-0.9, 0.9), sc = rr.range(0.12, 0.38) * (i === 0 ? 1.6 : 1);
-        b.instance('pebble-' + (i % 3), peb[i % 3], 'strata', mat(px, heightAt(px, pz) - sc * 0.35, pz, rr.range(0, 6), rr.range(-0.2, 0.2), 0, sc, sc * rr.range(0.6, 0.9), sc), 0xffffff);
+        b.instance('pebble-' + (i % 3), peb[i % 3], 'strata', mat(px, heightAt(px, pz) - sc * 0.35, pz, rr.range(0, 6), rr.range(-0.2, 0.2), 0, sc, sc * rr.range(0.6, 0.9), sc), new Color(0x5a4a68).multiplyScalar(rr.range(0.8, 1.2)));
         pebbles++;
       }
     }
