@@ -359,7 +359,34 @@ Il ne voyait pas sur les captures trois corrections annoncées en §10 : les tac
 - labo : 12/12 en qualité basse (82 appels / 465 k triangles) et haute (88 / 706 k) ;
 - suites `visual`, `export`, `district` : 5/5, 5/5, 14/14.
 
-**En attente :** revue de l'AD sur C13.
+**Méthode de mesure :** moyenne de la luminance (niveaux de gris PIL, mode « L », de 0 à 255) sur la capture `lview` en qualité haute.
+- Sol de la rue : tiers inférieur de l'image, moitié centrale en largeur.
+- L'AD mesure avec sa propre méthode. Ses valeurs absolues diffèrent (57,4 / 67,0), mais les écarts relatifs concordent (−14 % contre −16 % ; sol −28 %).
+
+**« Le Chapitre I ne change pas » :** vérifié par la suite `visual`, qui compare des captures du Chapitre I aux références (5/5). Aucune capture n'est jointe ici.
+
+### Cinquième revue de l'AD (après C13)
+**Note globale : 6/10** (moyenne des zones 6,25). E passe de 7 à 7,5 et devient « ACCEPTÉ avec réserves, nuit comprise ». Les autres notes sont inchangées : A 6,5, B 7, C 5,5, D 5, F 6.
+
+**Les 4 priorités :**
+- Écume : levé. 160 → 81, contre 135 pour la cascade. Réserve : les monticules évoquent des galets.
+- Fin de chemin : levé.
+- Rue de nuit : levé avec réserve, à cause du ciel plus clair et de l'anneau visible en `23`. Le halo de lune « réduit » n'est pas visible.
+- Pavé de nuit : levé en `21` (environ 40 contre 29 pour l'herbe), partiel au loin en `22`.
+
+**Intégrable au Chapitre I selon l'AD :**
+- B ;
+- E avec ses 4 préréglages ;
+- l'extérieur de A ;
+- des éléments isolés de C et F.
+
+C, D et F ne le sont pas en tant que zones.
+
+**Réserves avant intégration :**
+- vérification sur le S24 (qualité basse) ;
+- ciel de nuit de `Sky.js`, chantier séparé à valider, car le fichier est partagé avec le Chapitre I ;
+- chemin lointain en vue ouverte.
+
 
 ## 9. Recommandations
 1. **Mesurer sur le S24** avec le protocole du §6, avant toute intégration. Il faut d'abord choisir la voie de l'étape 1 : un APK de test ou une page web.

@@ -171,7 +171,10 @@ Arbres ramifiés en 9 familles, flore à pétales, falaises stratifiées, île e
   - Régression de C12 : le chemin redevient illisible la nuit.
   - Écume et fins de chemin : partiellement levées.
   - Passe C13 sur ces 4 priorités (rapport §13).
-- **Statut :** TECHNIQUE (application de la constitution). Revue de l'AD sur C13 en attente.
+- **Revue v5 (après C13) :** 4 priorités levées. E passe à 7,5, nuit comprise. Note globale de l'AD : 6/10.
+  - Intégrable selon l'AD : B, E, l'extérieur de A, et des éléments isolés de C et F.
+  - L'intégration reste soumise à la décision de l'auteur (D-004).
+- **Statut :** TECHNIQUE (application de la constitution).
 
 ### D-019 — Passe corrective C10
 - **Tests :**
