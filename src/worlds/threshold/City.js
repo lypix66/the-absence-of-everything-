@@ -20,7 +20,7 @@ import { house, stall, lampPost, bench, lantern } from './buildings.js';
 import { createFlowers, createGrass, createWaterfalls } from './nature.js';
 import { Ground } from './Ground.js';
 import { rockGeometry, rockMaterial } from '../awakening/Rocks.js';
-import { buildVegetation } from './vegetation.js';
+import { buildVegetation, lampPools } from './vegetation.js';
 import { columnGeometry } from '../awakening/Colonnade.js';
 
 export const Y = { city: 10, temple: 12.4, upper: 12, obs: 17, shore: 0.5, look: 9 };
@@ -456,6 +456,7 @@ export function buildCity(game, M) {
   // ---------------------------------------------------------------- build
   kit.build(group);
   const flowers = createFlowers(kit.flowers, q); if (flowers) group.add(flowers);
+  if (kit.lamps?.length) group.add(lampPools(kit.lamps, { quality: engine.qualityKey }));
   for (const b of kit.boxes) ground.solid(b);
   for (const c of kit.circles) ground.post(c);
 

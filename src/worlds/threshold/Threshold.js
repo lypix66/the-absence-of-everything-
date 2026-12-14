@@ -61,9 +61,10 @@ export class Threshold {
     G.uIris.value = 0.15; G.uFlow.value = 0; G.uWorldGlow.value = 1; G.uReality.value = 0; G.uLayer.value = 0;
     this.fogBase = new Color(0x2a1a44); this.fogMirror = new Color(0x3a1440); this.fogLayer = new Color(0x0e2a3e);
 
-    const hemi = new HemisphereLight(0x8a70d0, 0x1a3a40, 1.25);
+    // phase 07 (D-004 step 2): the lab's dusk rig: violet ground bounce (#3F2F7B family) and a teal fill opposite the sun
+    const hemi = new HemisphereLight(0x8a70d0, 0x3a1f48, 1.25);
     const sun = new DirectionalLight(0xffc29a, 2.2); sun.position.copy(G.uSunDir.value).multiplyScalar(200);
-    const fill = new DirectionalLight(0x5a7ad0, 0.6); fill.position.set(-0.6, 0.5, 0.8).multiplyScalar(200);
+    const fill = new DirectionalLight(0x5aa8c8, 0.8); fill.position.set(-0.6, 0.5, 0.8).multiplyScalar(200);
     this.root.add(hemi, sun, fill);
     this.hemi = hemi; this.sun = sun;
     this.pool = [];

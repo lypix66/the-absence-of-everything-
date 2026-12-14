@@ -39,6 +39,8 @@ export function lampPost(kit, x, y, z, ry = 0, rng = Math.random) {
   kit.add('metal', new CylinderGeometry(0.012, 0.012, 0.3, 4).translate(0, 3.2, 0.62), f(0, 0, 0));
   lantern(kit, f(0, 2.62, 0.62), { scale: 1.1, rng });
   kit.post(x, z, 0.3);
+  // phase 07: where the lantern hangs, for the warm pool it throws on the paving (lampPools in vegetation.js)
+  (kit.lamps ||= []).push([x + Math.sin(ry) * 0.62, y, z + Math.cos(ry) * 0.62]);
 }
 
 export function bench(kit, x, y, z, ry = 0) {

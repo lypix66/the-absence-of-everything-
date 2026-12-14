@@ -11,6 +11,7 @@
 // shaders read the height above the ground from the local position (grass roots stay put).
 // Deterministic: tree placement hashes its position, the meadow uses the stand's seed.
 import { Group, Color } from 'three';
+import { CircleGeometry, InstancedMesh, Matrix4 } from 'three';
 import { MaterialLibrary } from '../../procgen/core/MaterialLibrary.js';
 import { GeometryBatch } from '../../procgen/core/GeometryBatch.js';
 import { TreeGenerator } from '../../procgen/evolution/TreeGenerator.js';
@@ -59,4 +60,15 @@ export function buildVegetation(stands, { quality = 'medium' } = {}) {
     group.add(g);
   }
   return { group, colliders, stats };
+}
+
+// phase 07 (D-004 step 2, dusk rendering of the lab): the warm pool each street lantern throws on the paving.
+// One instanced additive disc per lantern, the lab's 'lightpool' material (uLamps stays 1: Chapter I is dusk).
+export function lampPools(points, { quality = 'medium', r = 2.6 } = {}) {
+  const lib = library(quality), m = lib.get('lightpool');
+  const geo = new CircleGeometry(r, 20).rotateX(-Math.PI / 2);
+  const mesh = new InstancedMesh(geo, m, points.length), mx = new Matrix4();
+  points.forEach(([x, y, z], i) => mesh.setMatrixAt(i, mx.makeTranslation(x, y + 0.06, z)));
+  mesh.instanceMatrix.needsUpdate = true; mesh.name = 'lamp-pools'; mesh.renderOrder = 1; mesh.frustumCulled = false; mesh.layers.set(1);
+  return mesh;
 }
