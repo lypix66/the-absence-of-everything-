@@ -20,7 +20,7 @@ import { house, stall, lampPost, bench, lantern } from './buildings.js';
 import { createFlowers, createGrass, createWaterfalls } from './nature.js';
 import { Ground } from './Ground.js';
 import { rockGeometry, rockMaterial } from '../awakening/Rocks.js';
-import { createGrove } from '../awakening/Trees.js';
+import { buildVegetation } from './vegetation.js';
 import { columnGeometry } from '../awakening/Colonnade.js';
 
 export const Y = { city: 10, temple: 12.4, upper: 12, obs: 17, shore: 0.5, look: 9 };
@@ -382,14 +382,44 @@ export function buildCity(game, M) {
   balustrade(kit, new Vector3(8.3, R, 41.6), new Vector3(3.9, R, 41.6));
   balustrade(kit, new Vector3(-8.3, R, 41.6), new Vector3(-3.9, R, 41.6));
 
-  // ---------------------------------------------------------------- trees
-  const groves = [];
-  const addGrove = (y, layout) => { const g = createGrove(new Vector3(0, 0, 0), q, layout); g.position.y = y; group.add(g); groves.push(g); g.userData.colliders.forEach((c) => ground.post({ x: c.x, z: c.z, r: c.r })); return g; };
-  addGrove(R, [[-9.5, -9.5, 24, 7], [-24, 20.5, 9, 31], [-38.5, 16.5, 10, 33], [-14, 22, 7, 35]]);
-  addGrove(Y.shore, [[-4.5, 81.5, 13, 51]]);
-  addGrove(O, [[8.5, -66, 7, 61]]);
-  addGrove(Y.look, [[-64.5, 31.5, 6, 71]]);
-  addGrove(Y.upper, [[-38, -14.5, 6, 81]]);
+  // ---------------------------------------------------------------- trees and ground flora (phase 07, D-004 step 1)
+  // The grown trees of the lab's zone B replace the old groves at the same places, same footprint.
+  // `r` is the old grove's trunk collider (height × 0.045 × 1.05): a collider is never thinner.
+  // Each meadow keeps the walking lines clear (`away` from the path polylines and the furniture).
+  const away = (x, z, lines, d) => lines.every((pts) => distPolyline(pts, x, z) > d);
+  const far = (x, z, spots) => spots.every(([px, pz, r]) => Math.hypot(x - px, z - pz) > r);
+  const vegetation = buildVegetation([
+    { id: 'plaza', y: R, // the great tree in the plaza's NW corner: monumental
+      trees: [{ family: 'monumental', x: -9.5, z: -9.5, scale: 1.2, r: 1.13, sink: 0.2, bark: 0.5 }],
+      meadow: { x: -9.5, z: -9.5, r: 4.6, mix: { moss: 3, fern: 3, grass: 2, mushrooms: 1, flower: 0.6 }, density: 0.55, seed: 701, flowers: ['moonflower', 'violetbell'], palettes: ['violet', 'teal'],
+        accept: (x, z) => far(x, z, [[-9.5, -9.5, 1.7], [-4.95, -4.95, 1.4], [-5.1, -8.83, 1.0], [-12.2, -5.05, 0.6], [-5.05, -12.2, 0.6]]) && x > -16.6 && z > -16.6 } },
+    { id: 'garden', y: R,
+      trees: [
+        { family: 'blossom', x: -24, z: 20.5, scale: 1.3, r: 0.43, variant: 1, bark: 0.75 },
+        { family: 'biolum', x: -38.5, z: 16.5, scale: 1.3, r: 0.47 },
+        { family: 'slender', x: -14, z: 22, scale: 0.75, r: 0.33, variant: 2 }, // narrow crown: the market houses are 1 m behind
+      ],
+      meadow: { x: -31, z: 18.5, r: 15, mix: { grass: 4, fern: 2, moss: 2, flower: 1.5 }, density: 0.16, seed: 702, flowers: ['starbloom', 'moonflower', 'violetbell', 'starlily'], palettes: ['violet', 'teal'],
+        accept: (x, z) => x > -45.4 && x < -16.6 && z > 12.6 && z < 24.4 && away(x, z, [[[-16, 14.5], [-24, 16], [-36, 18.5], [-45.5, 21.5]]], 1.6) && far(x, z, [[-22, 21, 1.4], [-37, 22.5, 1.4], [-24, 20.5, 0.8], [-38.5, 16.5, 0.8], [-14, 22, 0.6]]) } },
+    { id: 'shore', y: Y.shore, // the awakening islet: a willow leaning over the mirror sea
+      trees: [{ family: 'willow', x: -4.5, z: 81.5, scale: 1.6, r: 0.61, bark: 0.75 }],
+      meadow: { x: 0, z: 78, r: 10.5, mix: { grass: 4, moss: 2, fern: 1.5, flower: 1 }, density: 0.12, seed: 703, flowers: ['starbloom', 'moonflower'], palettes: ['teal'],
+        accept: (x, z) => away(x, z, [[[2.5, 84], [1, 76], [0, 67.5]]], 1.5) && far(x, z, [[-4.5, 81.5, 0.9], [-7, 74, 1], [-8.5, 78.5, 1], [7.5, 75, 1], [6, 85, 1], [2.5, 83, 1.6], [-1.5, 76, 1.2]]) } },
+    { id: 'observatory', y: O, // at the island's rim, outside the ring of posts
+      trees: [{ family: 'spiral', x: 8.5, z: -66, scale: 0.85, r: 0.33 }],
+      meadow: { x: 8.5, z: -66, r: 2.4, mix: { moss: 3, fern: 2, flower: 1 }, density: 0.6, seed: 704, flowers: ['moonflower'], palettes: ['violet'],
+        accept: (x, z) => far(x, z, [[8.5, -66, 0.7]]) && Math.hypot(x, z + 58) > 10.8 && Math.hypot(x, z + 58) < 13.2 } },
+    { id: 'lookout', y: Y.look,
+      trees: [{ family: 'biolum', x: -64.5, z: 31.5, scale: 0.8, r: 0.28, variant: 2 }],
+      meadow: { x: -62, z: 34, r: 6, mix: { grass: 4, moss: 2, fern: 1, flower: 1.2 }, density: 0.2, seed: 705, flowers: ['starbloom', 'violetbell'], palettes: ['teal'],
+        accept: (x, z) => away(x, z, [[[-57, 30.5], [-62, 34], [-63.5, 36.5]]], 1.3) && far(x, z, [[-64.5, 31.5, 0.6], [-63.5, 36.5, 1.4]]) } },
+    { id: 'upper', y: Y.upper, // the upper square: a broad tree by the house with the balcony
+      trees: [{ family: 'broad', x: -38, z: -14.5, scale: 0.8, r: 0.28, variant: 1, bark: 0.75 }],
+      meadow: { x: -38, z: -14.5, r: 2.2, mix: { moss: 3, fern: 2, grass: 1 }, density: 0.6, seed: 706, palettes: ['green', 'teal'],
+        accept: (x, z) => x > -40.8 && z > -16.5 && z < -11.8 && far(x, z, [[-38, -14.5, 0.6]]) } },
+  ], { quality: engine.qualityKey });
+  group.add(vegetation.group);
+  vegetation.colliders.forEach((c) => ground.post(c));
 
   // ---------------------------------------------------------------- living details
   const grass = createGrass([
@@ -430,9 +460,20 @@ export function buildCity(game, M) {
   for (const c of kit.circles) ground.post(c);
 
   return {
-    group, ground, anim, lights: kit.lights, groves, portal, bridge, bridgeOn, membrane,
-    prTargets: [...anim.prTargets, ...groves.map((g) => g.userData)],
+    group, ground, anim, lights: kit.lights, portal, bridge, bridgeOn, membrane, vegetation: vegetation.stats,
+    prTargets: [...anim.prTargets],
   };
+}
+
+// distance from (x, z) to a polyline [[x, z], ...]
+function distPolyline(pts, x, z) {
+  let best = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+  }
+  return best;
 }
 
 // A gently sagging plank bridge between two points.
