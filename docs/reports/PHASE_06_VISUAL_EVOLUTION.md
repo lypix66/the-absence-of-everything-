@@ -363,7 +363,12 @@ Il ne voyait pas sur les captures trois corrections annoncées en §10 : les tac
 - Sol de la rue : tiers inférieur de l'image, moitié centrale en largeur.
 - L'AD mesure avec sa propre méthode. Ses valeurs absolues diffèrent (57,4 / 67,0), mais les écarts relatifs concordent (−14 % contre −16 % ; sol −28 %).
 
-**« Le Chapitre I ne change pas » :** vérifié par la suite `visual`, qui compare des captures du Chapitre I aux références (5/5). Aucune capture n'est jointe ici.
+**« Le Chapitre I ne change pas » :** *correction (phase 07).* J'avais écrit que la suite `visual` le vérifiait : c'est faux. Elle ne rend que le bac à sable du studio, jamais le Chapitre I. Ce qui le soutient réellement :
+- l'uniforme `uPave` vaut 0 par défaut ;
+- le Chapitre I a ses propres matériaux (`threshold/materials.js`) ;
+- la smoke du Chapitre I passe, mais elle ne compare pas d'images.
+
+Ce n'est donc pas une preuve par l'image.
 
 ### Cinquième revue de l'AD (après C13)
 **Note globale : 6/10** (moyenne des zones 6,25). E passe de 7 à 7,5 et devient « ACCEPTÉ avec réserves, nuit comprise ». Les autres notes sont inchangées : A 6,5, B 7, C 5,5, D 5, F 6.

@@ -58,7 +58,9 @@ Chromium exécute les vrais générateurs. Ensuite :
 6. avec `--catalog`, le fichier va dans `src/assets/models/procgen/`, une entrée au catalogue est créée (licence `original`) et le `LICENSES.md` est régénéré.
 
 ## Générateurs de la phase 06 (`src/procgen/evolution/`)
-Branchés sur `WorldBuilder` : `wb.trees`, `wb.flora`, `wb.land`, `wb.arch`. Utilisés par le laboratoire `?world=lab` seulement. **Pas encore utilisés par le Chapitre I ni par le quartier.**
+Branchés sur `WorldBuilder` : `wb.trees`, `wb.flora`, `wb.land`, `wb.arch`. Utilisés par le laboratoire `?world=lab` seulement. **Chapitre I : `trees` et `flora.meadow` y sont utilisés depuis la phase 07 (`threshold/vegetation.js`, D-004 étape 1). Le quartier ne les utilise pas encore.**
+
+Piège du vent : une flore fusionnée doit être générée à y = 0, dans un groupe remonté ensuite à la hauteur du sol, car les shaders de vent lisent la hauteur locale.
 
 | Générateur | Méthodes | Règles |
 |---|---|---|

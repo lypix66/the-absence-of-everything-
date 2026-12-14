@@ -44,6 +44,11 @@ _Mis à jour : 11 décembre 2026, phase 06 du studio._
 - Tests : `npm run test:lab` (12 contrôles, basse, moyenne et haute), exports GLB des nouveaux générateurs. Rapport : `docs/reports/PHASE_06_VISUAL_EVOLUTION.md`.
 - **Non intégré au Chapitre I ni au quartier** : à valider par l'auteur, après une mesure sur le S24.
 
+## Intégration au Chapitre I (phase 07, branche `studio/phase-07-integration`, non fusionnée)
+- Étape 1 : forêt de la phase 06 (arbres et prairies) dans le Chapitre I. Revue de l'AD en cours.
+- Étape 2 : rendu crépuscule du labo dans le Chapitre I. À faire.
+- Étape 3 : extérieur de A dans le Chapitre I. À faire.
+
 ## Points faibles connus (repris du rapport final)
 - Habitants stylisés, simples de près.
 - Salle du temple sobre.

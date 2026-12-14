@@ -66,7 +66,12 @@ _Tenu selon l'article 6 de la constitution (`GOVERNANCE.md`), depuis le 11 déce
   1. Intégration par étapes, chacune sur sa branche : végétation dans le quartier, puis toits, puis eau, puis masques des habitants du Chapitre I. Les masques demandent de modifier `Inhabitant.js`, donc une validation, car c'est une modification importante des personnages.
   2. Tout d'un bloc.
 - **Solution proposée :** la 1, après la validation du laboratoire par l'auteur et une mesure sur le S24 (D-003).
-- **Statut :** OUVERTE.
+- **Décision de l'auteur (14/12/2026) :** « Oui » à l'intégration de ce que l'AD juge intégrable : B, E et l'extérieur de A.
+  - Pour E : **crépuscule seulement**. Le Chapitre I garde son crépuscule et ses variations d'actes, et ne reçoit que le rendu du crépuscule du labo.
+  - La mesure sur le S24 se fera sur l'APK officiel, après fusion (D-003).
+- **Étape 1, faite sur `studio/phase-07-integration` :** arbres `TreeGenerator` et prairies dans le Chapitre I, aux 8 emplacements des anciens bosquets (`vegetation.js`). Smoke en qualité basse : moins d'appels et de triangles dans les 4 vues. Partie complète : OK.
+  - Perte signalée : les feuillages cristallins aux spores lumineuses des anciens bosquets disparaissent, et l'ambiance devient plus naturelle, moins « magique ». Revue de l'AD demandée.
+- **Statut :** VALIDÉE par l'auteur, en cours. Les étapes 2 (rendu crépuscule) et 3 (extérieur de A) suivent.
 
 ---
 
