@@ -51,6 +51,9 @@ export class MaterialLibrary {
     this.mats = new Map();
     this.textures = [];
     this.uWind = { value: 1 };
+    // moonlight on the paving: a share of the stones' own colour stays visible when the scene is dark
+    // (0 by default: only the lab's night preset raises it; AD v4: the path must read between the lanterns)
+    this.uPave = { value: 0 };
   }
   tex(url, srgb) {
     const t = this.loader.load(url);
@@ -75,6 +78,7 @@ export class MaterialLibrary {
       const arm = this.tex(a, false);
       const m = new MeshStandardMaterial({ map: this.tex(d, true), roughnessMap: arm, metalnessMap: arm, aoMap: arm, aoMapIntensity: 0.8, vertexColors: true, roughness: 1, metalness: key === 'wood' ? 0 : 0.02 });
       if (!lowNormals) m.normalMap = this.tex(n, false);
+      if (key === 'cobble') return patchStandard(m, { key: 'pg-cobble', uniforms: { uPave: this.uPave }, fragHead: 'uniform float uPave;', emissive: 'diffuseColor.rgb * vec3(0.78, 0.84, 1.1) * uPave' });
       return patchStandard(m, { key: 'pg-' + key });
     }
     switch (key) {

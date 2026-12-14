@@ -166,7 +166,12 @@ Arbres ramifiés en 9 familles, flore à pétales, falaises stratifiées, île e
     - Façade et cella levées.
     - Nouveaux défauts introduits par C10 : galets presque blancs, liseré blanc des berges, bornes à pas fixe, dents de scie, couture sur les colonnes du temple.
     - L'AD ne voit pas sur les captures trois corrections annoncées : terre battue, écume en deux anneaux, taches de sol.
-- **Statut :** TECHNIQUE (application de la constitution). Passe C11 en cours sur ces points.
+- **Revues v3 (après C11) et v4 (après C12) :** l'AD reste à 6/10.
+  - v4 : E monte à 7, avec la nuit exclue et l'aube admise.
+  - Régression de C12 : le chemin redevient illisible la nuit.
+  - Écume et fins de chemin : partiellement levées.
+  - Passe C13 sur ces 4 priorités (rapport §13).
+- **Statut :** TECHNIQUE (application de la constitution). Revue de l'AD sur C13 en attente.
 
 ### D-019 — Passe corrective C10
 - **Tests :**

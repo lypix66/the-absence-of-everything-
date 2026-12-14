@@ -20,34 +20,34 @@ export const PRESETS_V2 = {
     hemiSky: 0xf0c8e8, hemiGround: 0x3f2f7b, hemi: 1.3, sun: 0xffc8a8, sunI: 2.3, sunDir: [-0.7, 0.22, -0.55],
     fill: 0x7ab8d8, fillI: 0.6, fog: 0x6a5a82, fogSun: 0xffb890, density: 0.0040,
     sat: 0.94, gain: [1.04, 0.95, 1.04], lift: [0.03, 0.012, 0.04], vignette: 0.45, bloom: 0.5, bloomT: 1.0,
-    lamps: 0.55, deep: 0x1a2c5a, shallow: 0x4a8a9a, glow: 0.9, iris: 0.12,
+    lamps: 0.55, pave: 0, deep: 0x1a2c5a, shallow: 0x4a8a9a, glow: 0.9, iris: 0.12,
   },
   dusk: {
     label: 'Crépuscule', zenith: 0x0c0a26, mid: 0x3f2f7b, horizon: 0xe07a6a, opp: 0x0b8fa3,
     hemiSky: 0xb8a6ff, hemiGround: 0x3a1f48, hemi: 1.25, sun: 0xffb88a, sunI: 2.2, sunDir: [0.8, 0.2, -0.45],
     fill: 0x5aa8c8, fillI: 0.85, fog: 0x2a1a44, fogSun: 0xf0a080, density: 0.0040,
     sat: 1.06, gain: [1.0, 0.98, 1.0], lift: [0.012, 0.004, 0.03], vignette: 0.5, bloom: 0.7, bloomT: 1.0,
-    lamps: 1.0, deep: 0x0c1a40, shallow: 0x2a7a8a, glow: 1.0, iris: 0.15,
+    lamps: 1.0, pave: 0.02, deep: 0x0c1a40, shallow: 0x2a7a8a, glow: 1.0, iris: 0.15,
   },
   night: {
     label: 'Nuit', zenith: 0x02020c, mid: 0x0e1236, horizon: 0x223a5a, opp: 0x1a2a4a,
-    hemiSky: 0x5a6ab0, hemiGround: 0x140c28, hemi: 0.55, sun: 0xa8c0ff, sunI: 0.5, sunDir: [-0.35, 0.6, -0.7],
-    fill: 0x5b3a8c, fillI: 0.45, fog: 0x0c0e26, fogSun: 0x3a4a8a, density: 0.0055,
-    sat: 1.08, gain: [0.9, 0.93, 1.0], lift: [0.008, 0.012, 0.035], vignette: 0.6, bloom: 0.95, bloomT: 0.95,
-    lamps: 0.95, deep: 0x060c26, shallow: 0x1a4a6a, glow: 1.15, iris: 0.22,
+    hemiSky: 0x5a6ab0, hemiGround: 0x140c28, hemi: 0.42, sun: 0xa8c0ff, sunI: 0.4, sunDir: [-0.35, 0.6, -0.7],
+    fill: 0x5b3a8c, fillI: 0.3, fog: 0x0c0e26, fogSun: 0x3a4a8a, density: 0.0055,
+    sat: 1.08, gain: [0.9, 0.93, 1.0], lift: [0.008, 0.012, 0.035], vignette: 0.6, bloom: 0.8, bloomT: 0.95,
+    lamps: 0.95, pave: 0.08, deep: 0x060c26, shallow: 0x1a4a6a, glow: 0.95, iris: 0.1,
   },
   cosmic: {
     label: 'Cosmique', zenith: 0x0a0420, mid: 0x3f2f7b, horizon: 0xaf3db6, opp: 0x0b8fa3,
     hemiSky: 0x9a8af0, hemiGround: 0x22103a, hemi: 1.1, sun: 0xa0f0ff, sunI: 1.7, sunDir: [0.15, 0.55, -0.8],
     fill: 0xaf3db6, fillI: 0.55, fog: 0x180c30, fogSun: 0x40c0e0, density: 0.0032,
     sat: 1.12, gain: [1.0, 0.98, 1.05], lift: [0.03, 0.01, 0.05], vignette: 0.5, bloom: 1.0, bloomT: 0.95,
-    lamps: 1.1, deep: 0x140a40, shallow: 0x3a5aaa, glow: 1.35, iris: 0.5,
+    lamps: 1.1, pave: 0.04, deep: 0x140a40, shallow: 0x3a5aaa, glow: 1.35, iris: 0.5,
   },
 };
 export const PRESET_ORDER = ['dawn', 'dusk', 'night', 'cosmic'];
 
 const COLORS = ['zenith', 'mid', 'horizon', 'opp', 'hemiSky', 'hemiGround', 'sun', 'fill', 'fog', 'fogSun', 'deep', 'shallow'];
-const NUMS = ['hemi', 'sunI', 'fillI', 'density', 'sat', 'vignette', 'bloom', 'bloomT', 'lamps', 'glow', 'iris'];
+const NUMS = ['hemi', 'sunI', 'fillI', 'density', 'sat', 'vignette', 'bloom', 'bloomT', 'lamps', 'glow', 'iris', 'pave'];
 
 export class Atmosphere {
   constructor({ engine, lighting, sky = null, lib = null, root = null }) {
@@ -94,6 +94,7 @@ export class Atmosphere {
     for (const em of L.emitters) em.intensity = (em.base ?? em.intensity) * c.lamps;
     // falling water and foam take a little of the preset's light (not pure white in every ambience)
     const cs = this.lib?.mats.get('cascade'); if (cs?.uniforms?.uFoam) cs.uniforms.uFoam.value.set(0xf4f0ff).lerp(c.fogSun, 0.25).lerp(c.hemiSky, 0.35).multiplyScalar(0.55 + 0.45 * Math.min(1, c.hemi));
+    if (this.lib?.uPave) this.lib.uPave.value = c.pave;
     const lp = this.lib?.mats.get('lightpool'); if (lp?.uniforms?.uLamps) lp.uniforms.uLamps.value = c.lamps;
     for (const k of ['water', 'water6', 'cascade']) { const w = this.lib?.mats.get(k); if (w?.uniforms?.uDeep) { w.uniforms.uDeep.value.copy(c.deep); w.uniforms.uShallow.value.copy(c.shallow); } }
   }

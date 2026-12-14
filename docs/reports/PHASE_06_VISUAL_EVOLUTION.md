@@ -306,12 +306,12 @@ Il ne voyait pas sur les captures trois corrections annoncées en §10 : les tac
 
 **Passe C12**, qui traite les 4 corrections peu coûteuses demandées par l'AD :
 - **Halos :** petite flaque chaude dans la palette, presque éteinte à l'aube. Les lanternes des bornes sont moins brillantes.
-- **Écume :** ramenée sous la cascade.
+- **Écume :** atténuée (201 → 160 la nuit). *Correction après la revue v4 : elle restait plus claire que la cascade la nuit (160 contre 109). L'affirmation « ramenée sous la cascade » n'était vraie qu'à l'aube.*
 - **Nuit en rue :** lampes moins dominantes. Mesure : rue 55,4 de nuit contre 59,6 au crépuscule (64 contre 67 avant). En vue ouverte : 40,1 contre 76,3.
 - **Aube :** rebond violet (#3F2F7B), saturation réduite. L'herbe n'est plus vert pré.
 - **Fins de chemin :** arrondies par un disque pavé.
 - **Tests :** `npm test` OK ; labo 12/12 en qualité basse et haute.
-- **En attente :** la revue de l'AD sur C12.
+- **Revue de l'AD sur C12 :** voir §13.
 
 **Chantiers lourds restants** (hors C12) :
 - face du bord du monde encore en strates régulières ;
@@ -322,6 +322,44 @@ Il ne voyait pas sur les captures trois corrections annoncées en §10 : les tac
 - ruines et pont ;
 - couture des colonnes du temple ;
 - chemin entre deux bornes, la nuit.
+
+## 13. Quatrième revue de l'AD (après C12), puis passe C13
+**AD : 6/10** (moyenne des zones 6,2). E passe de 6,5 à 7 ; les autres notes sont inchangées.
+
+| Zone | Verdict |
+|---|---|
+| A | REFUSÉ (extérieur accepté avec réserves) |
+| B | ACCEPTÉ avec réserves (pas de borne près de la caméra) |
+| C, D, F | REFUSÉ |
+| E | ACCEPTÉ avec réserves ; nuit exclue (aube admise) |
+
+**Levés :**
+- halos ;
+- aube (herbe teal, falaise rose-magenta).
+
+**Partiellement levés :**
+- écume ;
+- fins de chemin : une fin restait en trapèze en `20-F-4`.
+
+**Régression introduite par C12 :** le chemin était redevenu illisible la nuit. En réduisant les flaques des bornes, C12 avait retiré la seule chose qui le rendait visible (54 → 35 dans l'ancienne flaque, rivière 34, herbe 29). Le §12 présentait ce point comme « restant », à tort.
+
+**Passe C13**, qui traite les quatre priorités de l'AD :
+
+| Priorité | Correction | Mesure |
+|---|---|---|
+| 1. Pavé lisible la nuit sans compter sur les bornes | Un « clair de lune » sur le pavé : une part de sa propre couleur, bleuie, reste visible quand la scène est sombre. Réglé par le préréglage : 0 à l'aube, 0,08 la nuit. Matériau `cobble`, uniforme à 0 par défaut : le Chapitre I ne change pas. | Visible sur `apres-c13/21-nuit-chemin-pont.jpg`. Pas de mesure isolée du pavé. |
+| 2. Écume sous la cascade, sans couronne | L'écume n'est plus émissive. Matériau éclairé : elle suit l'ambiance, et la nuit l'amplifiait jusque-là (lueur du monde × 1,15). Monticules bas, irréguliers et à plusieurs lobes. | Écume sombre de nuit, blanche à l'aube. |
+| 3. Fin de chemin en `20-F-4` | Le disque d'extrémité suit le terrain sommet par sommet. Le disque plat de C12 s'enfonçait dans la pente. | Contrôlé sur `20-F-4`. |
+| 4. Capture de la rue de nuit | Nuit assombrie : ambiance 0,42, lune 0,4, remplissage 0,3, lueur 0,95, halo de lune réduit (iris 0,1). Les lampes et les fenêtres ne changent pas. | Rue, image entière : 59,0 de nuit contre 70,4 au crépuscule (−16 %). Sol de la rue : 67,6 contre 94,4 (−28 %). Vue ouverte : 37,4. |
+
+**Limite.** Dans la vue de rue, le ciel de nuit (79) est plus clair qu'au crépuscule (71). La nébuleuse vient du ciel partagé avec le Chapitre I (`Sky.js`), que je n'ai pas modifié.
+
+**Tests :**
+- `npm test` : 33 réussis sur 33, smoke à 0 erreur ;
+- labo : 12/12 en qualité basse (82 appels / 465 k triangles) et haute (88 / 706 k) ;
+- suites `visual`, `export`, `district` : 5/5, 5/5, 14/14.
+
+**En attente :** revue de l'AD sur C13.
 
 ## 9. Recommandations
 1. **Mesurer sur le S24** avec le protocole du §6, avant toute intégration. Il faut d'abord choisir la voie de l'étape 1 : un APK de test ou une page web.

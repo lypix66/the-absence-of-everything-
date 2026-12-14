@@ -271,7 +271,13 @@ export function buildLab({ quality = 'medium' } = {}) {
       // the walking path is the lightest ground surface (art-director review: the river read as the path)
       b.add('cobble', ribbon(pts, P.width, { heightAt, lift: 0.04 }), null, { color: P.id === 'A' ? new Color(1.2, 1.12, 1.18) : new Color(1.4, 1.22, 1.05), uvScale: 1.6 });
       // rounded ends: a path never stops on a hard rectangle (AD review: 13, 16, 20-F-4)
-      for (const [ex, ez] of [P.pts[0], P.pts[P.pts.length - 1]]) b.add('cobble', new CircleGeometry(P.width / 2, 16).rotateX(-Math.PI / 2), mat(ex, heightAt(ex, ez) + 0.035, ez), { color: P.id === 'A' ? new Color(1.2, 1.12, 1.18) : new Color(1.4, 1.22, 1.05), uvScale: 1.6 });
+      // the cap follows the terrain vertex by vertex (C12's flat disc sank into slopes: 20-F-4 kept a straight edge)
+      for (const [ex, ez] of [P.pts[0], P.pts[P.pts.length - 1]]) {
+        const cap = new CircleGeometry(P.width / 2, 16).rotateX(-Math.PI / 2), cp = cap.attributes.position;
+        for (let k = 0; k < cp.count; k++) { const x = ex + cp.getX(k), z = ez + cp.getZ(k); cp.setXYZ(k, x, heightAt(x, z) + 0.035, z); }
+        cap.computeVertexNormals();
+        b.add('cobble', cap, null, { color: P.id === 'A' ? new Color(1.2, 1.12, 1.18) : new Color(1.4, 1.22, 1.05), uvScale: 1.6 });
+      }
       // low path lanterns every ~8 m, alternating sides: the path stays readable at night on a phone
       if (P.id !== 'A') {
         const lr = new Rng(P.id.length * 31 + 7); let side = 1;

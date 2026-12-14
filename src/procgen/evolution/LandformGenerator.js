@@ -391,13 +391,15 @@ export class LandformGenerator {
       // foam: two rings of white mounds (inner tall, outer low and wide) where the fall hits
       for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, rr = width * 0.45 * rng.range(0.5, 1.0); lumps.push([impact.x + Math.cos(a) * rr, impact.z + Math.sin(a) * rr, rng.range(0.4, 0.75) * Math.min(1.4, width / 2)]); }
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + 0.2, rr = width * 0.9 * rng.range(0.8, 1.2); lumps.push([impact.x + Math.cos(a) * rr, impact.z + Math.sin(a) * rr, rng.range(0.3, 0.55)]); }
+      // foam is lit by the scene (not emissive): it follows the ambience and never outshines the fall at night
+      // (AD v4). Mounds are low, irregular and multi-lobed: no crown of hard spikes.
       for (const [fx, fz, s] of lumps) {
-        const pos = [], col = [], idx = [];
-        for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI * 2; pos.push(fx + Math.cos(a) * s * 1.3, impact.y + 0.3, fz + Math.sin(a) * s * 1.3); col.push(0.42, 0.46, 0.52); }
-        // foam stays below the falling water's brightness (AD v3: the foam was the brightest point of the night)
-        pos.push(fx, impact.y + 0.3 + s * 0.55, fz); col.push(0.62, 0.66, 0.72);
-        for (let i = 0; i < 6; i++) idx.push(i, 7, i + 1);
-        batch.add('glow', geo(pos, col, idx), null, { uv: 'keep' });
+        const pos = [], col = [], idx = [], n = 9, ax = fx + rng.range(-0.3, 0.3) * s, az = fz + rng.range(-0.3, 0.3) * s;
+        for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, rr = s * 1.3 * rng.range(0.75, 1.15); pos.push(fx + Math.cos(a) * rr, impact.y + 0.28, fz + Math.sin(a) * rr); col.push(0.72, 0.76, 0.82); }
+        for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI * 2, rr = s * 0.65 * rng.range(0.7, 1.1); pos.push(fx + Math.cos(a) * rr, impact.y + 0.3 + s * rng.range(0.18, 0.3), fz + Math.sin(a) * rr); col.push(0.82, 0.86, 0.9); }
+        const top = pos.length / 3; pos.push(ax, impact.y + 0.3 + s * rng.range(0.3, 0.4), az); col.push(0.9, 0.93, 0.96);
+        for (let i = 0; i < n; i++) { const m = n + 1 + i, m2 = n + 1 + ((i + 1) % n); idx.push(i, m, i + 1, i + 1, m, m2, m, top, m2); }
+        batch.add('plain', geo(pos, col, idx), null, { uv: 'keep' });
       }
       if (mist) this.mist(batch, { x: impact.x, y: impact.y, z: impact.z, r: width * 1.3, n: 12, seed });
     }
