@@ -12,10 +12,28 @@
 // Deterministic: tree placement hashes its position, the meadow uses the stand's seed.
 import { Group, Color } from 'three';
 import { CircleGeometry, InstancedMesh, Matrix4 } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Points, ShaderMaterial, Vector3 } from 'three';
+import { G, FOG_PARS } from '../../render/glsl.js';
 import { MaterialLibrary } from '../../procgen/core/MaterialLibrary.js';
 import { GeometryBatch } from '../../procgen/core/GeometryBatch.js';
-import { TreeGenerator } from '../../procgen/evolution/TreeGenerator.js';
+import { TreeGenerator, TREE_FAMILIES } from '../../procgen/evolution/TreeGenerator.js';
 import { FloraGenerator } from '../../procgen/evolution/FloraGenerator.js';
+import { Rng } from '../../procgen/core/rng.js';
+import { mat } from '../../procgen/core/geometry.js';
+
+// Chapter I variants of two phase-06 families (AD review of step 1, corrections 3 to 5), registered as
+// NEW keys of TREE_FAMILIES: the lab's families are untouched. Same growth rules, palette of the plates:
+//   'seuil-great'  the plaza's great tree of plate 01: rose-magenta crown (#d43a8a, glints #ff7ac0),
+//                  violet-brown trunk that reads against the sky;
+//   'seuil-biolum' a lighter biolum (#5b3a8c masses) whose leaf tips are cyan (#40e0ff): no dark silhouette.
+TREE_FAMILIES['seuil-great'] ||= { ...TREE_FAMILIES.monumental, bark: 0x3a2434,
+  leaf: { ...TREE_FAMILIES.monumental.leaf, colors: [0xd43a8a, 0xc22e7c, 0xe8559e, 0xff7ac0] } };
+TREE_FAMILIES['seuil-biolum'] ||= { ...TREE_FAMILIES.biolum, bark: 0x3a3050,
+  leaf: { ...TREE_FAMILIES.biolum.leaf, colors: [0x5b3a8c, 0x6e4aa6, 0x7a58b8, 0x40e0ff] } };
+
+// same orientation as TreeGenerator.place when no ry is given (FNV hash of the position)
+const hashStr = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const placeRy = (x, z) => new Rng(hashStr(`${x.toFixed(2)},${z.toFixed(2)}`)).range(0, 6.28);
 
 const LIBS = {};
 const library = (quality) => (LIBS[quality] ||= new MaterialLibrary({ quality }));
@@ -27,13 +45,15 @@ export function buildVegetation(stands, { quality = 'medium' } = {}) {
   const host = { lib, shared: (key, make) => { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); } };
   const trees = new TreeGenerator(host), flora = new FloraGenerator(host);
   const group = new Group(); group.name = 'vegetation';
-  const colliders = [], stats = { trees: 0, plants: 0, tris: 0 };
+  const colliders = [], stats = { trees: 0, plants: 0, tris: 0 }, lives = [];
   for (const s of stands) {
     const g = new Group(); g.name = 'veg:' + s.id; g.position.y = s.y;
-    const tb = new GeometryBatch(lib, null);
+    const tb = new GeometryBatch(lib, null), life = { pos: [], seed: [] };
     for (const t of s.trees) {
       const lod = (low && t.lodLow) || t.lod || 'hi';
-      const v = trees.place(tb, { family: t.family, x: t.x, z: t.z, y: -(t.sink ?? 0.1), ry: t.ry ?? null, scale: t.scale, variant: t.variant ?? 0, lod, tint: t.tint ?? 1 });
+      const ry = t.ry ?? placeRy(t.x, t.z), y = -(t.sink ?? 0.1);
+      const v = trees.place(tb, { family: t.family, x: t.x, z: t.z, y, ry, scale: t.scale, variant: t.variant ?? 0, lod, tint: t.tint ?? 1 });
+      if (t.life) lifeOf(life, v, mat(t.x, y, t.z, ry, 0, 0, t.scale, t.scale, t.scale), t.life, quality, hashStr(`${s.id}:${t.family}:${t.x}`));
       colliders.push({ x: t.x, z: t.z, r: Math.max(t.r ?? 0, v.trunkR * t.scale * 1.15) });
       stats.trees++; stats.tris += v.tris;
     }
@@ -47,6 +67,7 @@ export function buildVegetation(stands, { quality = 'medium' } = {}) {
       });
       g.add(built);
     }
+    if (life.pos.length) { const p = lifePoints(life); p.name = 'veg-life:' + s.id; g.add(p); lives.push(p.userData); stats.life = (stats.life || 0) + life.pos.length / 3; }
     if (s.meadow) {
       const m = s.meadow, fb = new GeometryBatch(lib, null);
       const placed = flora.meadow(fb, { variants: 2, ...m, heightAt: () => 0, density: (m.density ?? 0.3) * (low ? 0.6 : 1) });
@@ -59,7 +80,80 @@ export function buildVegetation(stands, { quality = 'medium' } = {}) {
     }
     group.add(g);
   }
-  return { group, colliders, stats };
+  return { group, colliders, stats, prTargets: lives };
+}
+
+// ---------------------------------------------------------------- living light (AD corrections 1 and 2)
+// The old groves' spores and luminous bead strands (awakening/Trees.js), rebuilt for the grown trees:
+// that system lives inside createGrove and is not exported, so its shader is re-expressed here
+// (same breathing, drift, fog fade and point size law). Anchors are taken on the tree's own leaves,
+// so the strands hang from the foliage and the spores float in the crown.
+//   life: { beads: strands, spores: count, len: [min, max], colors: [hex...] }
+const PART = { bead: 0, tip: 1, spore: 2 };
+function lifeOf(out, v, m, L, quality, seed) {
+  if (!v.leaves) return;
+  const rng = new Rng(seed), lp = v.leaves.attributes.position, k = quality === 'low' ? 0.6 : quality === 'high' ? 1 : 0.8;
+  const at = () => { const i = rng.int(0, lp.count - 1); return new Vector3(lp.getX(i), lp.getY(i), lp.getZ(i)).applyMatrix4(m); };
+  const cols = (L.colors || [0x40e0ff, 0xff7ac0]).map((c) => new Color(c));
+  const push = (p, t, len, ph, kind, c) => { out.pos.push(p.x, p.y, p.z); out.seed.push(t, len, ph, kind, c.r, c.g, c.b); };
+  for (let s = 0, n = Math.round((L.beads || 0) * k); s < n; s++) { // a strand of beads hanging under the foliage, a brighter drop at its end
+    const a = at(), len = rng.range(...(L.len || [0.6, 1.8])), ph = rng.next(), c = rng.pick(cols), nb = Math.max(3, Math.round(len / 0.32));
+    for (let i = 0; i <= nb; i++) push(a, i / nb, len, ph, i === nb ? PART.tip : PART.bead, c);
+  }
+  // spores: in the crown volume around the leaves, drifting (about a third of the old groves' density)
+  for (let i = 0, n = Math.round((L.spores || 0) * k); i < n; i++) {
+    const a = at(); a.x += rng.range(-1, 1) * 1.2; a.y += rng.range(-0.6, 1) * 1.0; a.z += rng.range(-1, 1) * 1.2;
+    push(a, rng.next(), 0, rng.next(), PART.spore, rng.pick(cols));
+  }
+}
+
+function lifePoints({ pos, seed }) {
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  const sd = [], col = []; for (let i = 0; i < seed.length; i += 7) { sd.push(seed[i], seed[i + 1], seed[i + 2], seed[i + 3]); col.push(seed[i + 4], seed[i + 5], seed[i + 6]); }
+  g.setAttribute('aSeed', new Float32BufferAttribute(sd, 4)); g.setAttribute('aCol', new Float32BufferAttribute(col, 3));
+  g.computeBoundingSphere(); g.boundingSphere.radius += 3; // strands hang and spores drift beyond their anchors
+  const m = new ShaderMaterial({
+    uniforms: { ...G, uPR: { value: 1 } }, transparent: true, depthWrite: false,
+    vertexShader: /* glsl */ `
+      attribute vec4 aSeed; attribute vec3 aCol; uniform float uTime, uBreath, uStill, uPR; uniform vec3 uPlayer;
+      varying vec3 vC; varying float vA; varying vec3 vW;
+      void main(){
+        float t = aSeed.x, len = aSeed.y, ph = aSeed.z * 6.2832, kind = aSeed.w;
+        vec3 p = position; float size;
+        if (kind < 1.5) { // bead strand: hangs, sways more at its end
+          p.y -= t * len;
+          p.x += sin(uTime * 0.5 + ph) * t * t * 0.35; p.z += cos(uTime * 0.43 + ph * 1.3) * t * t * 0.3;
+          size = kind > 0.5 ? 0.5 : 0.34;
+        } else { // spore: slow drift around its anchor
+          p += vec3(sin(uTime * 0.4 + ph), sin(uTime * 0.33 + ph * 1.3) * 0.6, cos(uTime * 0.37 + ph)) * (0.4 + t * 0.6);
+          size = 0.12 + t * 0.14;
+        }
+        vW = (modelMatrix * vec4(p, 1.0)).xyz;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = clamp(size * uPR * (420.0 / -mv.z), 2.0 * uPR, 26.0 * uPR);
+        gl_Position = projectionMatrix * mv;
+        // breathing: each strand pulses along its length, the whole forest follows uBreath
+        float pulse = kind < 1.5 ? 0.7 + 0.3 * pow(0.5 + 0.5 * sin(t * 9.0 - uTime * 1.3 + ph * 3.0), 2.0) : 0.6 + 0.4 * sin(uTime * (0.7 + t * 1.6) + ph * 3.0);
+        float d = length(vW.xz - uPlayer.xz);
+        vA = pulse * (1.0 + uBreath * 0.35 + uStill * 0.5) * (0.85 + 0.5 * exp(-d * d / 400.0)) * (kind > 0.5 && kind < 1.5 ? 1.25 : 1.0);
+        vC = aCol;
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec3 vC; varying float vA; varying vec3 vW;
+      ${FOG_PARS}
+      void main(){
+        float r = length(gl_PointCoord - 0.5); if (r > 0.5) discard;
+        float a = smoothstep(0.5, 0.42, r);
+        vec3 dd = vW - cameraPosition; float f = 1.0 - exp(-pow(uFogDensity * length(dd), 2.0));
+        // opaque coloured core (normal blending): a bead keeps its hue against a bright sky; the bloom adds the halo
+        vec3 c = vC * vA * 1.3; c /= max(1.0, max(c.r, max(c.g, c.b))); // brighter without bleaching: the hue is kept
+        gl_FragColor = vec4(c, a * (1.0 - f));
+      }`,
+  });
+  const pts = new Points(g, m);
+  pts.userData.setPR = (pr) => (m.uniforms.uPR.value = pr);
+  return pts;
 }
 
 // phase 07 (D-004 step 2, dusk rendering of the lab): the warm pool each street lantern throws on the paving.

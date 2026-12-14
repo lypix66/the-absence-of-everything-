@@ -389,32 +389,32 @@ export function buildCity(game, M) {
   const away = (x, z, lines, d) => lines.every((pts) => distPolyline(pts, x, z) > d);
   const far = (x, z, spots) => spots.every(([px, pz, r]) => Math.hypot(x - px, z - pz) > r);
   const vegetation = buildVegetation([
-    { id: 'plaza', y: R, // the great tree in the plaza's NW corner: monumental
-      trees: [{ family: 'monumental', x: -9.5, z: -9.5, scale: 1.2, r: 1.13, sink: 0.2, bark: 0.5 }],
+    { id: 'plaza', y: R, // the great tree in the plaza's NW corner: monumental, rose-magenta as on plate 01
+      trees: [{ family: 'seuil-great', x: -9.5, z: -9.5, scale: 1.2, r: 1.13, sink: 0.2, bark: 0.55, tint: 1.45, life: { beads: 120, spores: 520, len: [0.8, 2.4] } }],
       meadow: { x: -9.5, z: -9.5, r: 4.6, mix: { moss: 3, fern: 3, grass: 2, mushrooms: 1, flower: 0.6 }, density: 0.55, seed: 701, flowers: ['moonflower', 'violetbell'], palettes: ['violet', 'teal'],
         accept: (x, z) => far(x, z, [[-9.5, -9.5, 1.7], [-4.95, -4.95, 1.4], [-5.1, -8.83, 1.0], [-12.2, -5.05, 0.6], [-5.05, -12.2, 0.6]]) && x > -16.6 && z > -16.6 } },
     { id: 'garden', y: R,
       trees: [
-        { family: 'blossom', x: -24, z: 20.5, scale: 1.3, r: 0.43, variant: 1, bark: 0.75 },
-        { family: 'biolum', x: -38.5, z: 16.5, scale: 1.3, r: 0.47 },
-        { family: 'slender', x: -14, z: 22, scale: 0.75, r: 0.33, variant: 2 }, // narrow crown: the market houses are 1 m behind
+        { family: 'blossom', x: -24, z: 20.5, scale: 1.3, r: 0.43, variant: 1, bark: 0.75, tint: 1.2, life: { beads: 30, colors: [0xff7ac0, 0x40e0ff] } },
+        { family: 'seuil-biolum', x: -38.5, z: 16.5, scale: 1.3, r: 0.47, life: { beads: 44, spores: 220, colors: [0x40e0ff, 0x40e0ff, 0xff7ac0] } },
+        { family: 'slender', x: -14, z: 22, scale: 0.75, r: 0.33, variant: 2, life: { beads: 12, colors: [0x40e0ff] } }, // narrow crown: the market houses are 1 m behind
       ],
       meadow: { x: -31, z: 18.5, r: 15, mix: { grass: 4, fern: 2, moss: 2, flower: 1.5 }, density: 0.16, seed: 702, flowers: ['starbloom', 'moonflower', 'violetbell', 'starlily'], palettes: ['violet', 'teal'],
         accept: (x, z) => x > -45.4 && x < -16.6 && z > 12.6 && z < 24.4 && away(x, z, [[[-16, 14.5], [-24, 16], [-36, 18.5], [-45.5, 21.5]]], 1.6) && far(x, z, [[-22, 21, 1.4], [-37, 22.5, 1.4], [-24, 20.5, 0.8], [-38.5, 16.5, 0.8], [-14, 22, 0.6]]) } },
     { id: 'shore', y: Y.shore, // the awakening islet: a willow leaning over the mirror sea
-      trees: [{ family: 'willow', x: -4.5, z: 81.5, scale: 1.6, r: 0.61, bark: 0.75 }],
+      trees: [{ family: 'willow', x: -4.5, z: 81.5, scale: 1.6, r: 0.61, bark: 0.75, life: { beads: 40, len: [0.8, 2.6], colors: [0x40e0ff, 0x40e0ff, 0xff7ac0] } }],
       meadow: { x: 0, z: 78, r: 10.5, mix: { grass: 4, moss: 2, fern: 1.5, flower: 1 }, density: 0.12, seed: 703, flowers: ['starbloom', 'moonflower'], palettes: ['teal'],
         accept: (x, z) => away(x, z, [[[2.5, 84], [1, 76], [0, 67.5]]], 1.5) && far(x, z, [[-4.5, 81.5, 0.9], [-7, 74, 1], [-8.5, 78.5, 1], [7.5, 75, 1], [6, 85, 1], [2.5, 83, 1.6], [-1.5, 76, 1.2]]) } },
-    { id: 'observatory', y: O, // at the island's rim, outside the ring of posts
-      trees: [{ family: 'spiral', x: 8.5, z: -66, scale: 0.85, r: 0.33 }],
+    { id: 'observatory', y: O, // at the island's rim, outside the ring of posts: a blossom, the view's coloured mass
+      trees: [{ family: 'blossom', x: 8.5, z: -66, scale: 1.1, r: 0.33, variant: 2, bark: 0.75, tint: 1.2, life: { beads: 64, spores: 90, colors: [0xff7ac0, 0x40e0ff] } }],
       meadow: { x: 8.5, z: -66, r: 2.4, mix: { moss: 3, fern: 2, flower: 1 }, density: 0.6, seed: 704, flowers: ['moonflower'], palettes: ['violet'],
         accept: (x, z) => far(x, z, [[8.5, -66, 0.7]]) && Math.hypot(x, z + 58) > 10.8 && Math.hypot(x, z + 58) < 13.2 } },
     { id: 'lookout', y: Y.look,
-      trees: [{ family: 'biolum', x: -64.5, z: 31.5, scale: 0.8, r: 0.28, variant: 2 }],
+      trees: [{ family: 'seuil-biolum', x: -64.5, z: 31.5, scale: 0.8, r: 0.28, variant: 2, life: { beads: 24, spores: 160, colors: [0x40e0ff, 0x40e0ff, 0xff7ac0] } }],
       meadow: { x: -62, z: 34, r: 6, mix: { grass: 4, moss: 2, fern: 1, flower: 1.2 }, density: 0.2, seed: 705, flowers: ['starbloom', 'violetbell'], palettes: ['teal'],
         accept: (x, z) => away(x, z, [[[-57, 30.5], [-62, 34], [-63.5, 36.5]]], 1.3) && far(x, z, [[-64.5, 31.5, 0.6], [-63.5, 36.5, 1.4]]) } },
     { id: 'upper', y: Y.upper, // the upper square: a broad tree by the house with the balcony
-      trees: [{ family: 'broad', x: -38, z: -14.5, scale: 0.8, r: 0.28, variant: 1, bark: 0.75 }],
+      trees: [{ family: 'broad', x: -38, z: -14.5, scale: 0.8, r: 0.28, variant: 1, bark: 0.75, life: { beads: 44, colors: [0x40e0ff, 0xff7ac0] } }],
       meadow: { x: -38, z: -14.5, r: 2.2, mix: { moss: 3, fern: 2, grass: 1 }, density: 0.6, seed: 706, palettes: ['green', 'teal'],
         accept: (x, z) => x > -40.8 && z > -16.5 && z < -11.8 && far(x, z, [[-38, -14.5, 0.6]]) } },
   ], { quality: engine.qualityKey });
@@ -462,7 +462,7 @@ export function buildCity(game, M) {
 
   return {
     group, ground, anim, lights: kit.lights, portal, bridge, bridgeOn, membrane, vegetation: vegetation.stats,
-    prTargets: [...anim.prTargets],
+    prTargets: [...anim.prTargets, ...vegetation.prTargets],
   };
 }
 
