@@ -21,7 +21,6 @@ import { createFlowers, createGrass, createWaterfalls } from './nature.js';
 import { Ground } from './Ground.js';
 import { rockGeometry, rockMaterial } from '../awakening/Rocks.js';
 import { buildVegetation, lampPools } from './vegetation.js';
-import { TownhouseRow } from './townhouse.js';
 import { columnGeometry } from '../awakening/Colonnade.js';
 
 export const Y = { city: 10, temple: 12.4, upper: 12, obs: 17, shore: 0.5, look: 9 };
@@ -206,16 +205,9 @@ export function buildCity(game, M) {
   ground.rect(-31.5, 1, 33, 50, 0, R, 'stone');
   kit.box('cobble', 33, 0.6, 37, -31.5, R - 0.6, -5.5);
   const rowA = [[-19.8, 5], [-25.2, 5], [-36, 6], [-42.6, 6]];
-  // phase 07 (D-004 step 3): the residential rows take the lab's procedural townhouses (zone A exterior)
-  const town = new TownhouseRow(engine.qualityKey);
-  // the hand-built house is still generated into a throwaway kit: the city's rng sequence stays the same, so every
-  // later random choice (window colours, flowers, props) is unchanged
-  const ghost = new Kit(M);
-  rowA.forEach(([x, w], i) => { house(ghost, { x, y: R, z: -6.6, ry: 0, w, d: 5, floors: 2 + (i % 2), rng, balcony: i % 2 === 0 }); town.add(kit, { x, y: R, z: -6.6, ry: 0, w, d: 5, floors: 2 + (i % 2), balcony: i % 2 === 0 }); });
+  rowA.forEach(([x, w], i) => house(kit, { x, y: R, z: -6.6, ry: 0, w, d: 5, floors: 2 + (i % 2), rng, balcony: i % 2 === 0 }));
   const rowC = [[-20, 5.5], [-26.5, 5.5], [-33, 5.5], [-41.2, 6]];
-  rowC.forEach(([x, w], i) => { house(ghost, { x, y: R, z: 6.6, ry: Math.PI, w, d: 5, floors: 2 + ((i + 1) % 2), rng, balcony: i === 1 }); town.add(kit, { x, y: R, z: 6.6, ry: Math.PI, w, d: 5, floors: 2 + ((i + 1) % 2), balcony: i === 1 }); });
-  for (const geos of Object.values(ghost.parts)) for (const g of geos) g.dispose();
-  group.add(town.build());
+  rowC.forEach(([x, w], i) => house(kit, { x, y: R, z: 6.6, ry: Math.PI, w, d: 5, floors: 2 + ((i + 1) % 2), rng, balcony: i === 1 }));
   for (const x of [-17, -29.5, -38.5, -46]) lampPost(kit, x, R, -3.1, 0, rng);
   // the upper square (y 12), reached by a stair through the gap in row A
   ground.ramp(-30, -3.5, -30, -11.5, 3.2, R, Y.upper, 'stone');
@@ -418,7 +410,7 @@ export function buildCity(game, M) {
       meadow: { x: 8.5, z: -66, r: 2.4, mix: { moss: 3, fern: 2, flower: 1 }, density: 0.6, seed: 704, flowers: ['moonflower'], palettes: ['violet'],
         accept: (x, z) => far(x, z, [[8.5, -66, 0.7]]) && Math.hypot(x, z + 58) > 10.8 && Math.hypot(x, z + 58) < 13.2 } },
     { id: 'lookout', y: Y.look,
-      trees: [{ family: 'seuil-biolum', x: -64.5, z: 31.5, scale: 0.8, r: 0.28, variant: 2, life: { beads: 24, spores: 450, colors: [0x40e0ff, 0x40e0ff, 0xff7ac0] } }],
+      trees: [{ family: 'seuil-biolum', x: -64.5, z: 31.5, scale: 0.8, r: 0.28, variant: 2, life: { beads: 24, colors: [0x40e0ff, 0x40e0ff, 0xff7ac0] } }],
       meadow: { x: -62, z: 34, r: 6, mix: { grass: 4, moss: 2, fern: 1, flower: 1.2 }, density: 0.2, seed: 705, flowers: ['starbloom', 'violetbell'], palettes: ['teal'],
         accept: (x, z) => away(x, z, [[[-57, 30.5], [-62, 34], [-63.5, 36.5]]], 1.3) && far(x, z, [[-64.5, 31.5, 0.6], [-63.5, 36.5, 1.4]]) } },
     { id: 'upper', y: Y.upper, // the upper square: a broad tree by the house with the balcony
