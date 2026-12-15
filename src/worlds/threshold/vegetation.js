@@ -36,7 +36,7 @@ const hashStr = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h 
 const placeRy = (x, z) => new Rng(hashStr(`${x.toFixed(2)},${z.toFixed(2)}`)).range(0, 6.28);
 
 const LIBS = {};
-const library = (quality) => (LIBS[quality] ||= new MaterialLibrary({ quality }));
+export const library = (quality) => (LIBS[quality] ||= new MaterialLibrary({ quality }));
 
 // stands: [{ id, y, trees: [{ family, x, z, scale, variant, r, lod, lodLow, ry, tint, sink, bark }], meadow: { x, z, r, mix, density, seed, accept, flowers, palettes } }]
 // returns { group, colliders: [{ x, z, r }] (one per trunk, never thinner than the old grove's), stats }
@@ -97,11 +97,11 @@ function lifeOf(out, sporesOut, v, m, L, quality, seed) {
   if (!v.leaves) return;
   const rng = new Rng(seed), lp = v.leaves.attributes.position, k = quality === 'low' ? 0.6 : quality === 'high' ? 1 : 0.8;
   const at = () => { const i = rng.int(0, lp.count - 1); return new Vector3(lp.getX(i), lp.getY(i), lp.getZ(i)).applyMatrix4(m); };
-  const cols = (L.colors || [0x40e0ff, 0xff7ac0]).map((c) => new Color(c));
+  const cols = (L.colors || [0x40e0ff, 0x40e0ff, 0xff7ac0]).map((c) => new Color(c));
   const push = (p, t, len, ph, kind, c, o = out) => { o.pos.push(p.x, p.y, p.z); o.seed.push(t, len, ph, kind, c.r, c.g, c.b); };
   for (let s = 0, n = Math.round((L.beads || 0) * k); s < n; s++) { // a strand of beads hanging under the foliage, a brighter drop at its end
     const a = at(), len = rng.range(...(L.len || [0.6, 1.8])), ph = rng.next(), c = rng.pick(cols), nb = Math.max(3, Math.round(len / 0.32));
-    for (let i = 0; i <= nb; i++) push(a, i / nb, len, ph, i === nb ? PART.tip : PART.bead, c);
+    for (let i = 0; i <= nb; i++) { if (i < nb && i > 0 && rng.chance(0.3)) continue; push(a, i === nb ? 1 : Math.min(0.97, (i + rng.range(-0.35, 0.35)) / nb), len, i === nb ? ph : rng.next(), i === nb ? PART.tip : PART.bead, c); }
   }
   // spores: in the crown volume around the leaves, drifting; soft additive specks as in the old groves, about a third
   // of their density (old plaza grove: 90 canopy tips x 82 = 7380 at medium quality; here 3000 x 0.8 = 2400)
@@ -131,7 +131,7 @@ function lifePoints({ pos, seed }, spores = false) {
         if (kind < 1.5) { // bead strand: hangs, sways more at its end
           p.y -= t * len;
           p.x += sin(uTime * 0.5 + ph) * t * t * 0.35; p.z += cos(uTime * 0.43 + ph * 1.3) * t * t * 0.3;
-          size = kind > 0.5 ? 0.5 : 0.34;
+          size = (kind > 0.5 ? 0.3 : 0.2) * (0.6 + 0.8 * fract(aSeed.z * 7.13)); // AD v2: half the size, ±40 %
         } else { // spore: slow drift around its anchor
           p += vec3(sin(uTime * 0.4 + ph), sin(uTime * 0.33 + ph * 1.3) * 0.6, cos(uTime * 0.37 + ph)) * (0.4 + t * 0.6);
           size = mix(0.18, 0.45, t) + len * 1.6; // len = 1: one of the rare big warm motes
@@ -141,7 +141,7 @@ function lifePoints({ pos, seed }, spores = false) {
         #ifdef SPORES
         gl_PointSize = min(size * uPR * (420.0 / -mv.z), 9.0 * uPR);
         #else
-        gl_PointSize = clamp(size * uPR * (420.0 / -mv.z), 2.0 * uPR, 26.0 * uPR);
+        gl_PointSize = clamp(size * uPR * (420.0 / -mv.z), 2.0 * uPR, 14.0 * uPR);
         #endif
         gl_Position = projectionMatrix * mv;
         // breathing: each strand pulses along its length, the whole forest follows uBreath
@@ -159,9 +159,9 @@ function lifePoints({ pos, seed }, spores = false) {
         #ifdef SPORES
         float s = smoothstep(0.5, 0.0, r); gl_FragColor = vec4(vC * vA * s * s * 1.6 * (1.0 - f), 1.0); return;
         #endif
-        float a = smoothstep(0.5, 0.42, r);
-        // opaque coloured core (normal blending): a bead keeps its hue against a bright sky; the bloom adds the halo
-        vec3 c = vC * vA * 1.3; c /= max(1.0, max(c.r, max(c.g, c.b))); // brighter without bleaching: the hue is kept
+        float a = smoothstep(0.5, 0.12, r); // AD v2: soft edge, a bright core rather than a flat disc
+        // coloured core (normal blending): a bead keeps its hue against a bright sky; the bloom adds the halo
+        vec3 c = vC * vA * (1.5 + 1.6 * (1.0 - smoothstep(0.0, 0.3, r))); // AD v2: smaller beads, brightness compensates: above 1 the core feeds the bloom, which draws a coloured halo
         gl_FragColor = vec4(c, a * (1.0 - f));
       }`,
   });
