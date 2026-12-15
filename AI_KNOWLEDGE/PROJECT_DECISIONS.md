@@ -69,7 +69,7 @@ _Tenu selon l'article 6 de la constitution (`GOVERNANCE.md`), depuis le 11 déce
 - **Décision de l'auteur (14/12/2026) :** « Oui » à l'intégration de ce que l'AD juge intégrable : B, E et l'extérieur de A.
   - Pour E : **crépuscule seulement**. Le Chapitre I garde son crépuscule et ses variations d'actes, et ne reçoit que le rendu du crépuscule du labo.
   - La mesure sur le S24 se fera sur l'APK officiel, après fusion (D-003).
-- **Étape 1, faite sur `studio/phase-07-integration` :** arbres `TreeGenerator` et prairies dans le Chapitre I, aux 8 emplacements des anciens bosquets (`vegetation.js`). Smoke en qualité basse : moins d'appels et de triangles dans les 4 vues. Partie complète : OK.
+- **Étape 1, faite sur `studio/phase-07-integration` :** arbres `TreeGenerator` et prairies dans le Chapitre I, aux 8 emplacements des anciens bosquets (`vegetation.js`). Smoke en qualité basse (v1) : moins d'appels et de triangles dans les 4 vues. *Correction QA : en v3, la vue du marché monte, de 232 à 234 appels en basse et de 269 à 277 en moyenne (89 % du budget), avec 4 programmes de plus.* Partie complète : OK.
   - Perte signalée : les feuillages cristallins aux spores lumineuses des anciens bosquets disparaissent, et l'ambiance devient plus naturelle, moins « magique ». Revue de l'AD demandée.
 - **Revue AD de l'étape 1 :** 6,5/10, ACCEPTÉ avec réserves. La fusion est bloquée par 4 corrections : perles lumineuses, spores, grand arbre rose, biolum lisible.
 - **Étape 1 v2 :** corrections 1 à 6 faites. Points lumineux par vue : 0,49 à 2,23 %, contre 0,03 à 0,27 % en v1 (objectif de l'AD : 0,5 %).
@@ -90,7 +90,7 @@ _Tenu selon l'article 6 de la constitution (`GOVERNANCE.md`), depuis le 11 déce
   - Façades aveugles visibles depuis le jardin.
   - Vitrines mortes au rez-de-chaussée.
   - Jardinières en série.
-  - **Solution :** le pilote est sorti sur la branche `studio/phase-07-rue` (`townhouse.js` et ses captures y restent, inutilisés sur la branche d'intégration). Les rangées faites à la main sont restaurées.
+  - **Solution :** le pilote est sorti sur la branche `studio/phase-07-rue`. `townhouse.js` et `docs/reports/phase-07/rue/` restent aussi sur la branche d'intégration, comme code mort non importé et absent de `game.js` (vérifié par la QA). Leur retrait avant fusion est soumis à l'auteur. Les rangées faites à la main sont restaurées.
   - Corrections demandées avant toute reprise :
     1. fenêtres sur toutes les faces visibles ;
     2. vitres de couleurs variées ;
@@ -100,7 +100,15 @@ _Tenu selon l'article 6 de la constitution (`GOVERNANCE.md`), depuis le 11 déce
   - Le marché reste fait à la main.
 - **Statut :** VALIDÉE par l'auteur.
   - La branche d'intégration porte les étapes 1 (forêt) et 2 (crépuscule).
-  - L'étape 3 est reportée sur `studio/phase-07-rue`.
+  - L'étape 3 est reportée sur `studio/phase-07-rue`. Ce report est une décision du Directeur sur l'avis de l'AD ; il reste à confirmer par l'auteur.
+  - L'étape 2 n'a pas eu de revue AD propre : le changement est discret, et seules les captures de la forêt le montrent.
+- **Verdict QA (15/12/2026) : PRÊT, sous conditions.**
+  - La fusion emporte 45 commits (phases 01 à 07), 414 fichiers, en avance rapide.
+  - `game.js` passe de 2,31 à 2,66 Mo.
+  - Le risque pour l'APK est modéré et non mesuré : jamais testé dans une WebView, ni sur le S24.
+  - Il n'existe aucun point de restauration : il faut taguer `main` (`57eb6a0`) avant la fusion, avec l'accord de l'auteur.
+  - `main` n'est pas protégée.
+  - Remarque non bloquante : les matériaux des perles et des spores ne sont pas libérés au `dispose` (même défaut que les anciens bosquets ; une destruction par session).
 
 ---
 
