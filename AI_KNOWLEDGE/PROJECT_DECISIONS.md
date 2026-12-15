@@ -71,7 +71,16 @@ _Tenu selon l'article 6 de la constitution (`GOVERNANCE.md`), depuis le 11 déce
   - La mesure sur le S24 se fera sur l'APK officiel, après fusion (D-003).
 - **Étape 1, faite sur `studio/phase-07-integration` :** arbres `TreeGenerator` et prairies dans le Chapitre I, aux 8 emplacements des anciens bosquets (`vegetation.js`). Smoke en qualité basse : moins d'appels et de triangles dans les 4 vues. Partie complète : OK.
   - Perte signalée : les feuillages cristallins aux spores lumineuses des anciens bosquets disparaissent, et l'ambiance devient plus naturelle, moins « magique ». Revue de l'AD demandée.
-- **Statut :** VALIDÉE par l'auteur, en cours. Les étapes 2 (rendu crépuscule) et 3 (extérieur de A) suivent.
+- **Revue AD de l'étape 1 :** 6,5/10, ACCEPTÉ avec réserves. La fusion est bloquée par 4 corrections : perles lumineuses, spores, grand arbre rose, biolum lisible.
+- **Étape 1 v2 :** corrections 1 à 6 faites. Points lumineux par vue : 0,49 à 2,23 %, contre 0,03 à 0,27 % en v1 (objectif de l'AD : 0,5 %).
+  - `npm test` : 33/33, smoke sans erreur ni dépassement.
+  - Partie complète en qualité basse : EXIT 0, actes I à VI, fin « accept ».
+  - Re-revue de l'AD demandée.
+- **Étape 2, faite :** rendu crépuscule du labo.
+  - Rebond violet `0x3a1f48`, appoint teal `0x5aa8c8` à 0,8.
+  - Flaques chaudes `lightpool` sous les 20 lampadaires.
+  - L'étalonnage par défaut était déjà celui du crépuscule du labo.
+- **Statut :** VALIDÉE par l'auteur, en cours. L'étape 3 (extérieur de A) suit.
 
 ---
 
