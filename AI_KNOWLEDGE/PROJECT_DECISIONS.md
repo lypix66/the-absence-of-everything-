@@ -80,7 +80,27 @@ _Tenu selon l'article 6 de la constitution (`GOVERNANCE.md`), depuis le 11 déce
   - Rebond violet `0x3a1f48`, appoint teal `0x5aa8c8` à 0,8.
   - Flaques chaudes `lightpool` sous les 20 lampadaires.
   - L'étalonnage par défaut était déjà celui du crépuscule du labo.
-- **Statut :** VALIDÉE par l'auteur, en cours. L'étape 3 (extérieur de A) suit.
+- **Revue AD de la forêt v2 :** 7/10. Les perles étaient trop grosses et en chapelets, les spores trop denses.
+- **Forêt v3 :** perles petites, variées et irrégulières, à cœur lumineux ; spores proportionnées.
+  - **Revue AD : ACCEPTÉ avec réserves, 7,5/10.** L'AD retire son seuil de 0,5 % de pixels lumineux, qui récompensait les grosses taches. Nouveau critère : à l'œil en 640×360, plus 1,5 fois les points lumineux de la version sans magie. Les 8 vues le tiennent.
+  - Le nuage de points sur le petit arbre lointain est corrigé.
+  - Le tronc du monumental n'est pas traité (non bloquant).
+- **Étape 3, pilote de l'extérieur de A** (immeubles BuildingGenerator dans le quartier résidentiel) : **REFUSÉ en l'état, 5,5/10**.
+  - Plus de structure, mais moins de lumière colorée.
+  - Façades aveugles visibles depuis le jardin.
+  - Vitrines mortes au rez-de-chaussée.
+  - Jardinières en série.
+  - **Solution :** le pilote est sorti sur la branche `studio/phase-07-rue` (`townhouse.js` et ses captures y restent, inutilisés sur la branche d'intégration). Les rangées faites à la main sont restaurées.
+  - Corrections demandées avant toute reprise :
+    1. fenêtres sur toutes les faces visibles ;
+    2. vitres de couleurs variées ;
+    3. jardinières variées et lumineuses ;
+    4. vitrines garnies ;
+    5. vitres en dégradé.
+  - Le marché reste fait à la main.
+- **Statut :** VALIDÉE par l'auteur.
+  - La branche d'intégration porte les étapes 1 (forêt) et 2 (crépuscule).
+  - L'étape 3 est reportée sur `studio/phase-07-rue`.
 
 ---
 
